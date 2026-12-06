@@ -146,3 +146,16 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+<!-- Project-Specific AI Rules (outside Boost block so updates stay clear) -->
+<project-rules>
+# Mobile Device Responsiveness Rules (Pikolbol)
+
+Native mobile apps (Flutter) are deferred to Phase 3, so **every web view (both Customer and Staff/Admin) MUST always anticipate mobile devices**:
+
+- **Mobile-first (`360px`+)**: Author Tailwind layouts mobile-first (base rules for phones, enhanced with `sm:` / `md:` / `lg:`). Zero page-level horizontal overflow on `360px–430px` viewports.
+- **Touch targets & controls**: Minimum `48px` tap targets on customer screens and `44px` on admin/staff screens. Every hover, drag, or keyboard-shortcut action (`N`, `/`, `T`, etc.) must have a clear tap button equivalent.
+- **Mobile browser behavior**: Use `100dvh` (not `100vh`) for full-height overlays/bottom sheets, respect `env(safe-area-inset-*)`, keep mobile form inputs `>= 16px` font size to prevent iOS Safari zoom, and avoid sticky `:hover` / tap-flash traps.
+- **Responsive admin surfaces**: Collapse sidebars to slide-over drawers on `< 768px`; give multi-column calendars, boards, and wide data tables mobile agenda/card layouts or contained horizontal scroll with sticky headers.
+- **Reduced motion & lightweight assets**: Honor `prefers-reduced-motion` and keep pages fast on mobile data. Activate `.agents/skills/mobile-native/SKILL.md`, `.agents/skills/tailwindcss-development/SKILL.md`, and `.agents/skills/ui-a11y/SKILL.md` when working on UI.
+</project-rules>

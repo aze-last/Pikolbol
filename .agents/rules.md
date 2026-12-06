@@ -40,3 +40,11 @@ All roles and agents reference this file. Never paste copies into role files or 
   - `BLOCKING`: Fed back as a concise fix list (item + file:line + fix). Max 2 review cycles, then escalate to human dev.
   - `ADVISORY`: Recorded for tech-debt tracking, never causes an execution loop.
   - Exit = Deterministic scripts GREEN + Zero BLOCKING findings.
+
+## 6. Mobile Device Responsiveness (Project UI Standard)
+Although native mobile apps are deferred to a later phase, **every web page, component, modal, and admin/staff screen MUST always anticipate mobile devices**:
+- **Mobile-First Breakpoints**: Build base styles for `360px` phone viewports first, then enhance upward (`sm:`, `md:`, `lg:`, `xl:`). Never allow unintended horizontal page overflow (`overflow-x`) on any viewport.
+- **Touch Ergonomics**: Interactive tap targets must be `>= 48px` on public/player UI and `>= 44px` on staff/admin UI. Never lock functionality behind `:hover`, drag-and-drop only, or desktop keyboard shortcuts — always provide an explicit tap control.
+- **Mobile Browser & Viewport Hygiene**: Use `100dvh` instead of `100vh` for full-height sheets/drawers, respect `env(safe-area-inset-*)`, set form inputs to `>= 16px` font size on mobile to prevent iOS Safari auto-zoom, and eliminate tap-highlight glitches (`-webkit-tap-highlight-color: transparent` / `touch-action: manipulation`).
+- **Adaptive Data & Navigation**: Sidebars collapse into accessible slide-over drawers on `< 768px`; wide tables, multi-column calendars, and Kanban boards must adapt into stacked cards, single-column/agenda views, or self-contained scroll containers.
+- **Performance & Motion**: Keep mobile payloads lightweight (4G-friendly) and wrap non-essential animations in `@media (prefers-reduced-motion: reduce)`. Apply `.agents/skills/mobile-native/SKILL.md` and `.agents/skills/ui-a11y/SKILL.md` whenever building or reviewing UI.
