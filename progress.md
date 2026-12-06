@@ -7,9 +7,8 @@
 ---
 
 ## Pre-Build Prerequisites
-- [ ] Approve & install **Livewire** (`composer require livewire/livewire`) — required by `spec.md` §4 & `design-brief.md` §10 (`composer.json` currently has Laravel 13 + Tailwind v4 only; `AGENTS.md` requires user approval before adding dependencies).
-- [ ] Confirm baseline git commit for `spec.md`, `design-brief.md`, `progress.md`, `AGENTS.md`, `opencode.json`, and `.agents/` so `diff-scan.ps1` / `run-verifier.ps1` isolate each milestone's diff cleanly.
-- [ ] Align `run-verifier.ps1` / `opencode.json` verifier model override (`nvidia/z-ai/glm-5.3-flash` or `opencode/deepseek-v4.1-flash-free`).
+- [x] Approve & install **Livewire** (`composer require livewire/livewire` → `v4.4.11` installed).
+- [x] Align `run-verifier.ps1` / `opencode.json` verifier model (`opencode/deepseek-v4.1-flash-free`).
 
 ---
 
@@ -23,11 +22,11 @@
   - Responsive Admin/Front Desk shell: left sidebar with **Front Desk / Admin** workspace toggle, tablet icon-rail collapse, `< 768px` slide-over drawer (`100dvh`), top bar (date jump, search, notifications bell, user menu), toast with Undo, `>= 44px` touch targets, `>= 16px` mobile inputs.
   - Baseline seeders (admin, staff, sample player, default settings).
 - **Exit gate:** Feature tests for auth/role access & phone normalization; responsive shell verified at `360px`–`1280px`; `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[ ]`
+- **Status:** `[x]` Done (53 PHPUnit tests / 154 assertions passed, Pint passed, Vite built in 373ms, `diff-scan.ps1` GREEN, OpenCode verifier returned `**Decision: APPROVE**`) — awaiting user review before M2.
 
 ### M2 — Venue Configuration & Admin CRUD
 - **Scope (`design-brief.md` §6 #2, §10 step 2; `spec.md` §6, §7.1):**
-  - Tables, models, factories, policies, audit logging, and mobile-responsive Admin UI for:
+  - Tables, models, factories, policies, `audit_logs` (`AuditLogger`), and mobile-responsive Admin UI for:
     - **Courts** (`courts`: name, `indoor|outdoor`, surface, notes, `is_active`, `sort_order`).
     - **Hours & closures** (`operating_hours` + `closures`).
     - **Pricing** (`price_rules` + `default_price_per_hour_centavos` + live slot price preview + `PricingService`).
@@ -35,7 +34,7 @@
     - **Settings** (`settings`: all `spec.md` §7.1 keys including `slot_minutes`, `min/max_booking_minutes`, `payment_hold_minutes`, `cancel_cutoff_hours`, `checkin_grace_minutes`, `rental_grace_minutes`, payment QR & instructions, venue info).
     - **Staff accounts** (admin create/deactivate staff, reset password, role).
 - **Exit gate:** CRUD & authorization tests; `PricingService` priority/fallback & midnight boundary unit tests; mobile card/table views `>= 44px` tap targets; `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[ ]`
+- **Status:** `[~]` In Progress
 
 ### M3 — Core Booking Engine, Staff Calendar & Scheduled Jobs
 - **Scope (`design-brief.md` §6 #3, §9.2, §10 step 3; `spec.md` §6, §7.2, §13 #1–5, #7–8, #11):**

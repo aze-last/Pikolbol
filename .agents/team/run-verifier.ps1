@@ -22,7 +22,7 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
-$DefaultVerifierModel = "opencode/deepseek-v4-flash-free"
+$DefaultVerifierModel = "opencode/deepseek-v4.1-flash-free"
 $InlineLimit = 16000
 $MaxPacketChars = 4 * 1024 * 1024
 

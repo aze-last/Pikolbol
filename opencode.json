@@ -15,7 +15,7 @@
         "verifier": {
             "description": "Read-only diff verification gate with zero tool permissions",
             "mode": "subagent",
-            "model": "opencode/deepseek-v4-flash-free",
+            "model": "opencode/deepseek-v4.1-flash-free",
             "permissions": [
                 { "action": "edit", "resource": "*", "effect": "deny" },
                 { "action": "write", "resource": "*", "effect": "deny" },
