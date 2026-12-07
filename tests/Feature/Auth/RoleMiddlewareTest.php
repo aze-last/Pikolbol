@@ -11,60 +11,62 @@ class RoleMiddlewareTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_hitting_front_desk_or_admin_redirects_to_login(): void
+    public function test_guests_are_redirected_to_login_when_hitting_staff_or_admin_areas(): void
     {
-        $response = $this->get('/front-desk');
-        $response->assertRedirect('/login');
-        $response = $this->get('/admin');
-        $response->assertRedirect('/login');
+        $this->get('/front-desk')->assertRedirect('/login');
+        $this->get('/admin')->assertRedirect('/login');
     }
 
-    public function test_player_hitting_front_desk_returns_403(): void
+    public function test_players_cannot_access_staff_or_admin_areas(): void
     {
-        $user = User::factory()->create(['role' => 'player']);
-        $this->actingAs($user);
-        $response = $this->get('/front-desk');
-        $response->assertStatus(403);
+        $player = User::factory()->player()->create();
+
+        $this->actingAs($player);
+
+        $this->get('/front-desk')->assertForbidden();
+        $this->get('/admin')->assertForbidden();
     }
 
-    public function test_player_hitting_admin_returns_403(): void
+    public function test_staff_can_access_the_front_desk_but_not_the_admin_area(): void
     {
-        $user = User::factory()->create(['role' => 'player']);
-        $this->actingAs($user);
-        $response = $this->get('/admin');
-        $response->assertStatus(403);
+        $staff = User::factory()->staff()->create();
+
+        $this->actingAs($staff);
+
+        $this->get('/front-desk')->assertOk();
+        $this->get('/admin')->assertForbidden();
     }
 
-    public function test_staff_hitting_front_desk_returns_200_staff_hitting_admin_returns_403(): void
+    public function test_admins_can_access_both_the_front_desk_and_the_admin_area(): void
     {
-        $user = User::factory()->create(['role' => 'staff']);
-        $this->actingAs($user);
-        $response = $this->get('/front-desk');
-        $response->assertStatus(200);
-        $response = $this->get('/admin');
-        $response->assertStatus(403);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin);
+
+        $this->get('/front-desk')->assertOk();
+        $this->get('/admin')->assertOk();
     }
 
-    public function test_admin_hitting_front_desk_returns_200_admin_hitting_admin_returns_200(): void
+    public function test_the_admin_access_gate_only_allows_active_admins(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($user);
-        $response = $this->get('/front-desk');
-        $response->assertStatus(200);
-        $response = $this->get('/admin');
-        $response->assertStatus(200);
-    }
+        $this->assertFalse(
+            Gate::forUser(User::factory()->player()->create())->allows('admin-access'),
+            'Players must not pass the admin-access gate.'
+        );
 
-    public function test_gate_for_user_allows_admin_access_false_for_player_and_staff_true_for_admin_false_for_inactive_admin(): void
-    {
-        $player = User::factory()->create(['role' => 'player']);
-        $staff = User::factory()->create(['role' => 'staff']);
-        $admin = User::factory()->create(['role' => 'admin']);
-        $inactiveAdmin = User::factory()->inactive()->create(['role' => 'admin']);
+        $this->assertFalse(
+            Gate::forUser(User::factory()->staff()->create())->allows('admin-access'),
+            'Staff must not pass the admin-access gate.'
+        );
 
-        $this->assertFalse(Gate::forUser($player)->allows('admin-access'));
-        $this->assertFalse(Gate::forUser($staff)->allows('admin-access'));
-        $this->assertTrue(Gate::forUser($admin)->allows('admin-access'));
-        $this->assertFalse(Gate::forUser($inactiveAdmin)->allows('admin-access'));
+        $this->assertFalse(
+            Gate::forUser(User::factory()->admin()->inactive()->create())->allows('admin-access'),
+            'Inactive admins must not pass the admin-access gate.'
+        );
+
+        $this->assertTrue(
+            Gate::forUser(User::factory()->admin()->create())->allows('admin-access'),
+            'Active admins must pass the admin-access gate.'
+        );
     }
 }

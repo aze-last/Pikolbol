@@ -1,48 +1,37 @@
-# PLAN.md — Milestone M4: Manual Payments & Verification Queue
+# Milestone 7 — Customer-Facing Backend Contract & Full Acceptance Suite (`PLAN.md`)
 
-## Scope & Acceptance
-- `spec.md` §6 (`payments`), §8 (Payments v1: `PaymentGateway`, `ManualPaymentGateway`, private proof upload <= 5 MB image/PDF, MIME check, authorized serving), §11, §13 (#9–10).
-- `design-brief.md` §5.2 (`Payments queue`), §5.5, §6 #4, §10 step 4.
-- `designer-worker.md` 4 invariants (`min-h-11` / >= 44px tap targets, `text-base` >= 16px inputs, `100dvh` sheets/modals, `env(safe-area-inset-bottom)`, `truncate`/`break-words`, Pikolbol CSS variables only, zero horizontal overflow on 360px+).
+## Scope
+Implement the rate-limited versioned JSON contract (`/api/v1/*`) specified in `design-brief.md` §9 and verify every requirement in `spec.md` §11, §12, and §13 (#1–#11) before pausing for client review prior to Customer UI (M8).
 
-## Atomic Tasks (Vertical TDD Slices: RED -> GREEN -> IMPROVE)
+## Tasks
 
-### M4 T1 — Payment Enums, Schema, Model, Factory & Seeder
-- **Write surface:**
-  - `app/Enums/PaymentMethod.php` (`Gcash`, `Maya`, `Bank`, `Cash`)
-  - `app/Enums/PaymentStatus.php` (`Pending`, `Verified`, `Rejected`, `Refunded`)
-  - `database/migrations/2026_12_07_000003_create_payments_table.php`
-  - `app/Models/Payment.php`, `app/Models/Booking.php` (`payments()` relation)
-  - `database/factories/PaymentFactory.php`, `database/seeders/DemoBookingsSeeder.php`
-  - `tests/Feature/PaymentSchemaTest.php`
-- **Exit gate:** `php artisan test --compact tests/Feature/PaymentSchemaTest.php` passes.
+### T1 — Domain Polish: Neighbor Gap-Packing, Conflict Retry & Rental Public Code (TDD)
+- Migration `database/migrations/2026_12_07_000007_add_code_to_rental_items_table.php` + `App\Models\RentalItem` auto-generated unique `code` (`Str::slug`) so public API responses never expose sequential IDs.
+- Update `App\Services\BookingService`:
+  - `findAvailableCourts()`: neighbor gap-packing tie-breaker (`[$prefScore, $gapScore, $court->sort_order, $court->id]`) + optional `$strictPreference` filter for `indoor`/`outdoor`.
+  - `createBooking()`: retry auto-assignment across remaining candidate courts if `reserveSlots()` catches `SlotConflictException`.
+  - `cancel(Booking $booking, ?User $actor = null, ?string $reason = null)`: support guest capability-token cancellations (`$actor === null`) with cutoff enforcement while protecting owned player bookings against other players.
 
-### M4 T2 — PaymentGateway Contract, ManualPaymentGateway & Upload Validation
-- **Write surface:**
-  - `app/Contracts/PaymentGateway.php`
-  - `app/Exceptions/PaymentRuleException.php`
-  - `app/Services/ManualPaymentGateway.php`
-  - `app/Providers/AppServiceProvider.php` (bind `PaymentGateway` -> `ManualPaymentGateway`)
-  - `tests/Feature/ManualPaymentGatewayTest.php`
-- **Exit gate:** Submit proof (valid image/PDF <= 5 MB stored on private `local` disk, non-image/PDF or > 5 MB rejected), verify (`Confirmed` + `paid_centavos` + audit log), reject (`PendingPayment` if hold remains else `Expired` + slots released + reason audit log), manual record, refund (`Refunded` + recalculated `paid_centavos`) all pass.
+### T2 — `GET /api/v1/venue` & `GET /api/v1/availability` (TDD)
+- `App\Services\CustomerAvailabilityService`: single-pass batched query computing available time slots grouped into `morning`, `afternoon`, `evening` + `first_available` + nearest alternative start times + live rental stock (`< 1.5s` for 10 courts).
+- Named rate limiters in `App\Providers\AppServiceProvider`: `public-read`, `public-hold`, `public-payment`, `public-cancel`.
+- Wire `routes/api.php` in `bootstrap/app.php` (`apiPrefix: 'api'`) with `GET /api/v1/venue` (`CustomerVenueController`) and `GET /api/v1/availability` (`CustomerAvailabilityController`). Zero sequential IDs in responses.
 
-### M4 T3 — PaymentPolicy & Private Proof Route
-- **Write surface:**
-  - `app/Policies/PaymentPolicy.php`
-  - `app/Http/Controllers/PaymentProofController.php`
-  - `routes/web.php` (`GET /payments/{payment}/proof` `payments.proof`)
-  - `tests/Feature/PaymentProofAuthorizationTest.php`
-- **Exit gate:** Player A cannot view Player B's proof (`403`), guest redirects to login, missing file returns `404`, owner & active staff/admin receive file with `X-Content-Type-Options: nosniff`.
+### T3 — `POST /api/v1/holds`, `GET/POST /api/v1/bookings/{token}` Contract (TDD)
+- FormRequests (`HoldBookingRequest`, `SubmitPublicPaymentRequest`, `CancelPublicBookingRequest`), `App\Http\Resources\CustomerBookingResource`, and `App\Http\Controllers\Api\V1\CustomerBookingController` & `CustomerHoldController`:
+  - `POST /api/v1/holds`: normalized phone, auto-assigned court, optional rentals inside one DB transaction, returns `201` with `public_token`, `hold_expires_at`, breakdown; `409` + `nearest_times` on conflict; `422` on rule errors.
+  - `GET /api/v1/bookings/{token}`: pass payload (`status`, assigned court name/type, Manila + UTC times, QR payload, totals, rentals, cancel eligibility); zero sequential IDs; `403`/`404` when an authenticated user accesses another user's booking.
+  - `POST /api/v1/bookings/{token}/payment`: MIME (`jpg,jpeg,png,pdf`) & 5 MB guard -> `PaymentGateway::submitProof` -> `pending_verification`.
+  - `POST /api/v1/bookings/{token}/cancel`: cutoff policy enforcement via `BookingService::cancel`.
 
-### M4 T4 — Front Desk Payments Queue, Calendar Drawer Payment & Sidebar Nav
-- **Write surface:**
-  - `app/Livewire/FrontDesk/PaymentsQueue.php`
-  - `resources/views/livewire/front-desk/payments-queue.blade.php`
-  - `app/Livewire/FrontDesk/Calendar.php` & `resources/views/livewire/front-desk/calendar.blade.php` (`?booking=` query support + Record Payment & payment list in drawer)
-  - `resources/views/layouts/admin.blade.php` (`Payments` nav link)
-  - `routes/web.php` (`GET /front-desk/payments` `front-desk.payments`)
-  - `tests/Feature/FrontDesk/PaymentsQueueTest.php`
-- **Exit gate:** Staff/Admin access (200), Player/inactive/guest denied, verify/reject/refund + validation + proof modal + drawer manual payment + mobile responsive classes pass.
+### T4 — Spec §13 Acceptance Matrix (#1–#11) & Non-Functional Tests
+- `tests/Feature/Api/CustomerBookingContractTest.php`
+- `tests/Feature/SpecAcceptanceMatrixTest.php`: explicit end-to-end verification of all 11 criteria in `spec.md` §13, Manila/UTC midnight boundary tests, and 10-court `< 1.5s` availability benchmark.
 
-### M4 T5 — M4 Acceptance, Full Suite, Vite Build, MySQL & Team Gates
-- **Exit gate:** Pint passes, full `php artisan test --compact` green, `pnpm run build` clean, local MySQL migrated & seeded, `.agents/team/diff-scan.ps1` GREEN, verifier passes, `progress.md` updated to `[x]` Done.
+### T5 — Final M7 Verification & Exit Gate
+- `rtk pint --dirty --format agent`
+- `rtk php artisan test --compact`
+- `rtk pnpm run build`
+- `rtk php artisan migrate --no-interaction; rtk php artisan db:seed --no-interaction`
+- `rtk run powershell -NoProfile -ExecutionPolicy Bypass -File .\.agents\team\diff-scan.ps1` -> `RESULT: GREEN`
+- Mark M7 `[x]` Done in `progress.md` and stop for client review before M8.

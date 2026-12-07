@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Contracts\PaymentGateway;
+use App\Models\BookingRental;
 use App\Policies\AdminAccessPolicy;
+use App\Policies\RentalPolicy;
+use App\Services\ManualPaymentGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -16,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(PaymentGateway::class, ManualPaymentGateway::class);
     }
 
     /**
@@ -25,9 +29,26 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('admin-access', [AdminAccessPolicy::class, 'access']);
+        Gate::policy(BookingRental::class, RentalPolicy::class);
 
         RateLimiter::for('login', function (Request $request): Limit {
             return Limit::perMinute(5)->by($request->ip().'|'.strtolower((string) $request->input('identifier', '')));
+        });
+
+        RateLimiter::for('public-read', function (Request $request): Limit {
+            return Limit::perMinute(60)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('public-hold', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('public-payment', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('public-cancel', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) $request->ip());
         });
     }
 }

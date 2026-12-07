@@ -20,6 +20,11 @@ class Login extends Component
 
     public bool $remember = false;
 
+    public function submit(): void
+    {
+        $this->authenticate();
+    }
+
     public function authenticate(): void
     {
         $this->validate([

@@ -331,7 +331,10 @@
                         <p class="text-[var(--ink-soft)]">
                             {{ $selectedBooking->start_at->setTimezone('Asia/Manila')->format('D, M j, g:i A') }}–{{ $selectedBooking->end_at->setTimezone('Asia/Manila')->format('g:i A') }}
                         </p>
-                        <p class="mt-1 font-semibold text-[var(--court)]">₱{{ number_format($selectedBooking->total_centavos / 100, 2) }}</p>
+                        <p class="mt-1 font-semibold text-[var(--court)] tabular-nums">
+                            Total ₱{{ number_format($selectedBooking->total_centavos / 100, 2) }}
+                            · Paid ₱{{ number_format($selectedBooking->paid_centavos / 100, 2) }}
+                        </p>
                     </div>
 
                     <div class="grid grid-cols-1 gap-2">
@@ -367,6 +370,104 @@
                             Cancel Booking
                         </button>
                     </form>
+
+                    <form wire:submit="recordPayment" class="space-y-2 rounded-xl border border-[var(--line)] p-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-[var(--ink)]">Record Payment</h3>
+                            <a href="{{ route('front-desk.payments') }}" class="min-h-11 inline-flex items-center px-2 text-xs font-medium text-[var(--court)] sm:hover:underline">
+                                Queue
+                            </a>
+                        </div>
+                        <select wire:model="paymentMethod" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                            <option value="cash">Cash</option>
+                            <option value="gcash">GCash</option>
+                            <option value="maya">Maya</option>
+                            <option value="bank">Bank Transfer</option>
+                        </select>
+                        <input type="number" step="0.01" min="0.01" wire:model="paymentAmountPesos" placeholder="Amount (PHP)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
+                        @error('paymentAmountPesos') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        <input type="text" wire:model="paymentReferenceNo" placeholder="Reference / OR number (optional)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <input type="text" wire:model="paymentNote" placeholder="Note (optional)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <button type="submit" class="min-h-11 w-full rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+                            Record Payment
+                        </button>
+                    </form>
+
+                    @if ($selectedBooking->payments->isNotEmpty())
+                        <div class="space-y-2">
+                            <h3 class="text-sm font-semibold text-[var(--ink)]">Payments</h3>
+                            @foreach ($selectedBooking->payments as $paymentItem)
+                                <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs">
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-[var(--ink)] tabular-nums">
+                                            {{ $paymentItem->method->label() }} · ₱{{ number_format($paymentItem->amount_centavos / 100, 2) }}
+                                        </p>
+                                        <p class="truncate text-[var(--ink-soft)]">
+                                            {{ $paymentItem->status->label() }}
+                                            @if ($paymentItem->reference_no)
+                                                · {{ $paymentItem->reference_no }}
+                                            @endif
+                                        </p>
+                                    </div>
+                                    @if ($paymentItem->proof_path)
+                                        <a href="{{ route('payments.proof', $paymentItem) }}" target="_blank" rel="noopener" class="min-h-11 inline-flex shrink-0 items-center rounded-lg px-2 font-semibold text-[var(--court)]">
+                                            Proof
+                                        </a>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <form wire:submit="attachRental" class="space-y-2 rounded-xl border border-[var(--line)] p-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-[var(--ink)]">Add Rental</h3>
+                            <a href="{{ route('front-desk.rentals') }}" class="min-h-11 inline-flex items-center px-2 text-xs font-medium text-[var(--court)] sm:hover:underline">
+                                Board
+                            </a>
+                        </div>
+                        <select wire:model="rentalItemId" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                            @foreach ($availableRentalItems as $entry)
+                                <option value="{{ $entry['item']->id }}">
+                                    {{ $entry['item']->name }} ({{ $entry['available'] }} left)
+                                </option>
+                            @endforeach
+                        </select>
+                        <input type="number" min="1" wire:model="rentalQty" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
+                        @error('rentalQty') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        <button type="submit" class="min-h-11 w-full rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+                            Add Rental
+                        </button>
+                    </form>
+
+                    @if ($selectedBooking->rentals->isNotEmpty())
+                        <div class="space-y-2">
+                            <h3 class="text-sm font-semibold text-[var(--ink)]">Rentals</h3>
+                            @foreach ($selectedBooking->rentals as $rentalItem)
+                                <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs">
+                                    <div class="min-w-0">
+                                        <p class="truncate font-semibold text-[var(--ink)]">
+                                            {{ $rentalItem->rentalItem?->name }} &times; {{ $rentalItem->qty }}
+                                        </p>
+                                        <p class="text-[var(--ink-soft)] tabular-nums">
+                                            {{ $rentalItem->status->label() }} · ₱{{ number_format($rentalItem->price_centavos / 100, 2) }}
+                                        </p>
+                                    </div>
+                                    <div class="flex shrink-0 gap-1">
+                                        @if ($rentalItem->status->value === 'reserved')
+                                            <button type="button" wire:click="issueBookingRental({{ $rentalItem->id }})" class="min-h-11 rounded-lg bg-[var(--court)] px-3 font-semibold text-white">
+                                                Issue
+                                            </button>
+                                        @elseif (in_array($rentalItem->status->value, ['out', 'late'], true))
+                                            <button type="button" wire:click="returnBookingRental({{ $rentalItem->id }})" class="min-h-11 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 font-semibold text-[var(--ink)]">
+                                                Return
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
 
                     <div class="space-y-2">
                         <h3 class="text-sm font-semibold text-[var(--ink)]">Audit History</h3>

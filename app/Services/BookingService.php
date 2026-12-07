@@ -134,7 +134,8 @@ class BookingService
         CarbonInterface $startUtc,
         int $durationMinutes,
         ?CourtType $preference = null,
-        ?int $excludeBookingId = null
+        ?int $excludeBookingId = null,
+        bool $strictPreference = false
     ): Collection {
         $slotMinutes = $this->settings->getInt('slot_minutes', 30);
         $bufferMinutes = $this->settings->getInt('buffer_minutes', 0);
@@ -146,25 +147,31 @@ class BookingService
 
         $manilaDate = $start->setTimezone('Asia/Manila')->format('Y-m-d');
 
-        $allCourts = Court::where('is_active', true)->get();
-
-        // Order: preference first, then sort_order, then id
-        $sortedCourts = $allCourts->sortBy(function ($court) use ($preference) {
-            $prefScore = ($preference !== null && $court->type === $preference) ? 0 : 1;
-
-            return [$prefScore, $court->sort_order, $court->id];
-        });
+        $allCourts = Court::where('is_active', true)
+            ->when($strictPreference && $preference !== null, fn ($q) => $q->where('type', $preference))
+            ->get();
 
         // Filter out courts closed by Closure on Manila date
-        $filteredCourts = $sortedCourts->filter(function ($court) use ($manilaDate) {
-            $isClosed = Closure::whereDate('date', $manilaDate)
-                ->where(function ($q) use ($court) {
-                    $q->whereNull('court_id')->orWhere('court_id', $court->id);
-                })
-                ->exists();
+        $closedCourtIds = Closure::whereDate('date', $manilaDate)
+            ->where(function ($q): void {
+                $q->whereNull('court_id')->orWhereNotNull('court_id');
+            })
+            ->get(['court_id']);
 
-            return ! $isClosed;
-        });
+        $hasVenueClosure = $closedCourtIds->contains(fn ($closure): bool => $closure->court_id === null);
+        $specificClosedIds = $closedCourtIds->pluck('court_id')->filter()->all();
+
+        $filteredCourts = $hasVenueClosure
+            ? collect()
+            : $allCourts->reject(fn ($court): bool => in_array($court->id, $specificClosedIds, true));
+
+        // Check neighbor slots to pack bookings adjacent to existing reservations and avoid fragmented gaps
+        $prevSlot = $start->subMinutes($slotMinutes);
+        $neighborCourts = BookingSlot::query()
+            ->whereIn('slot_start', [$prevSlot, $end])
+            ->when($excludeBookingId, fn ($q) => $q->where('booking_id', '!=', $excludeBookingId))
+            ->pluck('court_id')
+            ->flip();
 
         // Filter out courts with overlapping BookingSlots (including buffer)
         $availableCourts = $filteredCourts->filter(function ($court) use (
@@ -196,7 +203,15 @@ class BookingService
             return ! $hasOverlap;
         });
 
-        return new Collection($availableCourts->values()->all());
+        // Order: preference first, neighbor gap-packing next, then sort_order, then id
+        $sortedCourts = $availableCourts->sortBy(function ($court) use ($preference, $neighborCourts): array {
+            $prefScore = ($preference !== null && $court->type === $preference) ? 0 : 1;
+            $gapScore = $neighborCourts->has($court->id) ? 0 : 1;
+
+            return [$prefScore, $gapScore, $court->sort_order, $court->id];
+        });
+
+        return new Collection($sortedCourts->values()->all());
     }
 
     public function createBooking(array $data, ?User $actor = null): Booking
@@ -247,9 +262,19 @@ class BookingService
         // Determine source and court
         $source = $data['source'] ?? BookingSource::Online;
 
+        if ($source === BookingSource::Online) {
+            if ($actor !== null && ! $actor->is_active) {
+                throw new BookingRuleException('This account is blocked from online booking.');
+            }
+
+            if (User::where('phone', $data['customer_phone'])->where('is_active', false)->exists()) {
+                throw new BookingRuleException('This account is blocked from online booking.');
+            }
+        }
+
         // Determine court
         $courtId = $data['court_id'] ?? null;
-        $court = null;
+        $candidateCourts = new Collection;
 
         if ($courtId !== null) {
             $court = Court::where('is_active', true)->find($courtId);
@@ -259,22 +284,21 @@ class BookingService
             }
 
             $this->assertWindowOpen($court, $startUtc, $startUtc->copy()->addMinutes($durationMinutes));
+            $candidateCourts->push($court);
         } else {
-            $availableCourts = $this->findAvailableCourts(
+            $candidateCourts = $this->findAvailableCourts(
                 $startUtc,
                 $durationMinutes,
                 $data['court_preference'] ?? $data['court_type'] ?? null,
-                $data['exclude_booking_id'] ?? null
+                $data['exclude_booking_id'] ?? null,
+                (bool) ($data['strict_preference'] ?? false)
             );
 
-            if ($availableCourts->isEmpty()) {
+            if ($candidateCourts->isEmpty()) {
                 throw new SlotConflictException('No available courts for the requested time');
             }
 
-            // Prefer the first court from available results
-            $court = $availableCourts->first();
-
-            $this->assertWindowOpen($court, $startUtc, $startUtc->copy()->addMinutes($durationMinutes));
+            $this->assertWindowOpen($candidateCourts->first(), $startUtc, $startUtc->copy()->addMinutes($durationMinutes));
         }
 
         // Source-specific validations
@@ -320,54 +344,61 @@ class BookingService
             $source === BookingSource::Online && $actor !== null ? $actor->id : null
         );
 
-        // Quote total centavos
-        $totalCentavos = $this->pricing->quoteRangeCentavos(
-            $court,
-            $startUtc,
-            $durationMinutes
-        );
+        $lastConflict = null;
 
-        // DB transaction
-        return DB::transaction(function () use (
-            $data,
-            $actor,
-            $startUtc,
-            $durationMinutes,
-            $source,
-            $court,
-            $userId,
-            $totalCentavos
+        foreach ($candidateCourts->take(2) as $court) {
+            $this->assertWindowOpen($court, $startUtc, $startUtc->copy()->addMinutes($durationMinutes));
 
-        ) {
-            // Create Booking
-            $booking = Booking::create([
-                'user_id' => $userId,
-                'customer_name' => $data['customer_name'],
-                'customer_phone' => $data['customer_phone'] ?? '',
-                'court_id' => $court->id,
-                'start_at' => $startUtc,
-                'end_at' => $startUtc->copy()->addMinutes($durationMinutes),
-                'status' => $source === BookingSource::Staff ? BookingStatus::Confirmed : BookingStatus::PendingPayment,
-                'source' => $source,
-                'total_centavos' => $totalCentavos,
-                'hold_expires_at' => $source === BookingSource::Staff
-                    ? null
-                    : now('UTC')->addMinutes(
-                        $this->settings->getInt('payment_hold_minutes', 30)
-                    ),
-            ]);
+            $totalCentavos = $this->pricing->quoteRangeCentavos(
+                $court,
+                $startUtc,
+                $durationMinutes
+            );
 
-            // Insert BookingSlot rows
-            $this->reserveSlots($booking, $court, $startUtc, $durationMinutes);
+            try {
+                return DB::transaction(function () use (
+                    $data,
+                    $actor,
+                    $startUtc,
+                    $durationMinutes,
+                    $source,
+                    $court,
+                    $userId,
+                    $totalCentavos
+                ) {
+                    $booking = Booking::create([
+                        'user_id' => $userId,
+                        'customer_name' => $data['customer_name'],
+                        'customer_phone' => $data['customer_phone'] ?? '',
+                        'court_id' => $court->id,
+                        'start_at' => $startUtc,
+                        'end_at' => $startUtc->copy()->addMinutes($durationMinutes),
+                        'status' => $source === BookingSource::Staff ? BookingStatus::Confirmed : BookingStatus::PendingPayment,
+                        'source' => $source,
+                        'total_centavos' => $totalCentavos,
+                        'hold_expires_at' => $source === BookingSource::Staff
+                            ? null
+                            : now('UTC')->addMinutes(
+                                $this->settings->getInt('payment_hold_minutes', 30)
+                            ),
+                    ]);
 
-            // Log booking.created via AuditLogger
-            $this->audit->log($actor, 'booking.created', $booking);
+                    $this->reserveSlots($booking, $court, $startUtc, $durationMinutes);
+                    $this->audit->log($actor, 'booking.created', $booking);
 
-            // Return fresh booking with court and slots
-            $booking->load(['court', 'slots']);
+                    $booking->load(['court', 'slots']);
 
-            return $booking;
-        });
+                    return $booking;
+                });
+            } catch (SlotConflictException $e) {
+                $lastConflict = $e;
+                if ($courtId !== null) {
+                    throw $e;
+                }
+            }
+        }
+
+        throw $lastConflict ?? new SlotConflictException('No available courts for the requested time');
     }
 
     public function checkIn(Booking $booking, User $actor): Booking
@@ -501,16 +532,25 @@ class BookingService
 
     public function cancel(
         Booking $booking,
-        User $actor,
-        ?string $reason = null
+        ?User $actor = null,
+        ?string $reason = null,
+        bool $viaPublicToken = false
     ): Booking {
         if (! $booking->status->holdsSlots()) {
             throw new BookingRuleException('Booking does not hold slots');
         }
 
-        // If not staff/admin, requires user_id match and cutoff check
-        if (! $actor->isStaffOrAdmin()) {
-            if ($booking->user_id !== $actor->id) {
+        // Staff/admin bypass owner + cutoff checks; guests & players must match owner & cutoff
+        if ($actor === null || ! $actor->isStaffOrAdmin()) {
+            if ($actor !== null && $booking->user_id !== null && $booking->user_id !== $actor->id) {
+                throw new BookingRuleException('You can only cancel your own bookings');
+            }
+
+            if ($actor !== null && $booking->user_id === null && ! $viaPublicToken) {
+                throw new BookingRuleException('You can only cancel your own bookings');
+            }
+
+            if ($actor === null && $booking->user_id !== null && ! $viaPublicToken) {
                 throw new BookingRuleException('You can only cancel your own bookings');
             }
 
@@ -538,6 +578,7 @@ class BookingService
 
             // Delete slots
             $booking->slots()->delete();
+            $booking->unsetRelation('slots');
 
             // Log booking.cancelled via AuditLogger
             $this->audit->log($actor, 'booking.cancelled', $booking);
@@ -557,6 +598,7 @@ class BookingService
 
         // Delete slots
         $booking->slots()->delete();
+        $booking->unsetRelation('slots');
 
         // Log booking.no_show via AuditLogger (actor = $actor, which can be null)
         $this->audit->log($actor, 'booking.no_show', $booking);
@@ -575,6 +617,7 @@ class BookingService
 
         // Delete slots
         $booking->slots()->delete();
+        $booking->unsetRelation('slots');
 
         // Log booking.expired with $actor = null
         $this->audit->log(null, 'booking.expired', $booking);

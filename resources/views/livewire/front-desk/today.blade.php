@@ -1,59 +1,82 @@
-<div class="space-y-6 min-w-0">
+<div class="space-y-6 min-w-0" wire:poll.15s>
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
-            <h1 class="text-xl font-semibold text-[var(--ink)] sm:text-2xl">Front Desk</h1>
+            <h1 class="text-xl font-semibold text-[var(--ink)] sm:text-2xl">Front Desk — Today</h1>
             <p class="mt-1 text-sm text-[var(--ink-soft)]">
                 {{ now('Asia/Manila')->format('l, F j, Y') }} &middot; all times in Manila
             </p>
         </div>
-        <a href="{{ route('front-desk.calendar') }}" class="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white">
-            Open Calendar
-        </a>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('front-desk.calendar') }}" class="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+                Open Calendar
+            </a>
+        </div>
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
-            <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Active courts</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--ink)]">{{ $activeCourtsCount }}</p>
+            <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Courts in use</p>
+            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--ink)]">{{ $courtsInUseCount }}</p>
         </div>
         <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Today&rsquo;s bookings</p>
             <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--ink)]">{{ $todayBookingsCount }}</p>
         </div>
-        <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
-            <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Checked in</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--ink)]">{{ $checkedInCount }}</p>
-        </div>
-        <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
-            <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Pending holds</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--ink)]">{{ $pendingHoldsCount }}</p>
-        </div>
+        <a href="{{ route('front-desk.payments') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors sm:hover:border-[var(--court)]">
+            <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Pending payments</p>
+            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--amber)]">{{ $pendingPaymentsCount }}</p>
+        </a>
+        <a href="{{ route('front-desk.rentals') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors sm:hover:border-[var(--court)]">
+            <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Overdue rentals</p>
+            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--clay)]">{{ $overdueRentalsCount }}</p>
+        </a>
     </div>
 
-    <section class="space-y-3">
-        <div class="flex items-center justify-between gap-3">
-            <h2 class="text-base font-semibold text-[var(--ink)]">Today&rsquo;s schedule</h2>
-            <span class="text-xs text-[var(--ink-soft)] tabular-nums">{{ $upcomingBookings->count() }} booking(s)</span>
-        </div>
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section class="space-y-3 lg:col-span-2">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="text-base font-semibold text-[var(--ink)]">Today&rsquo;s schedule</h2>
+                <span class="text-xs text-[var(--ink-soft)] tabular-nums">{{ $upcomingBookings->count() }} booking(s)</span>
+            </div>
 
-        @forelse ($upcomingBookings as $booking)
-            <div class="flex flex-col gap-2 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="min-w-0">
-                    <p class="text-sm font-semibold tabular-nums text-[var(--ink)]">
-                        {{ $booking->start_at->timezone('Asia/Manila')->format('g:i A') }}
-                    </p>
-                    <p class="truncate text-sm text-[var(--ink)]">{{ $booking->customer_name }}</p>
-                    <p class="truncate text-xs text-[var(--ink-soft)]">{{ $booking->court?->name ?? 'Unassigned court' }}</p>
+            @forelse ($upcomingBookings as $booking)
+                <a href="{{ route('front-desk.calendar', ['booking' => $booking->id]) }}" class="flex min-h-11 flex-col gap-2 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between sm:hover:border-[var(--court)]">
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold tabular-nums text-[var(--ink)]">
+                            {{ $booking->start_at->timezone('Asia/Manila')->format('g:i A') }}&ndash;{{ $booking->end_at->timezone('Asia/Manila')->format('g:i A') }}
+                        </p>
+                        <p class="truncate text-sm font-medium text-[var(--ink)]">{{ $booking->customer_name }}</p>
+                        <p class="truncate text-xs text-[var(--ink-soft)]">{{ $booking->court?->name ?? 'Unassigned court' }}</p>
+                    </div>
+                    <span class="shrink-0 inline-flex w-fit items-center rounded-full bg-[var(--paper)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">
+                        {{ $booking->status->label() }}
+                    </span>
+                </a>
+            @empty
+                <div class="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] p-8 text-center">
+                    <p class="text-sm font-medium text-[var(--ink)]">No bookings for today</p>
+                    <p class="mt-1 text-xs text-[var(--ink-soft)]">New reservations will appear here as they come in.</p>
                 </div>
-                <span class="inline-flex w-fit items-center rounded-full bg-[var(--paper)] px-3 py-1 text-xs font-medium text-[var(--ink-soft)]">
-                    {{ $booking->status->value }}
-                </span>
+            @endforelse
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="text-base font-semibold text-[var(--ink)]">Recent activity</h2>
+            <div class="space-y-2 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
+                @forelse ($recentActivity as $log)
+                    <div class="border-b border-[var(--line)] pb-2 last:border-b-0 last:pb-0">
+                        <p class="truncate text-xs font-semibold text-[var(--ink)]">{{ $log->action }}</p>
+                        <p class="text-xs text-[var(--ink-soft)] tabular-nums">
+                            {{ optional($log->created_at)->setTimezone('Asia/Manila')->format('g:i A') }}
+                            @if ($log->user)
+                                &middot; {{ $log->user->name }}
+                            @endif
+                        </p>
+                    </div>
+                @empty
+                    <p class="text-xs text-[var(--ink-soft)]">No activity recorded yet.</p>
+                @endforelse
             </div>
-        @empty
-            <div class="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] p-8 text-center">
-                <p class="text-sm font-medium text-[var(--ink)]">No bookings for today</p>
-                <p class="mt-1 text-xs text-[var(--ink-soft)]">New reservations will appear here as they come in.</p>
-            </div>
-        @endforelse
-    </section>
+        </section>
+    </div>
 </div>

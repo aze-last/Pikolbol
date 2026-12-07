@@ -2,14 +2,21 @@
 
 namespace App\Livewire\FrontDesk;
 
+use App\Contracts\PaymentGateway;
 use App\Enums\BookingSource;
+use App\Enums\PaymentMethod;
 use App\Exceptions\BookingRuleException;
+use App\Exceptions\PaymentRuleException;
+use App\Exceptions\RentalRuleException;
 use App\Exceptions\SlotConflictException;
 use App\Models\AuditLog;
 use App\Models\Booking;
+use App\Models\BookingRental;
 use App\Models\Court;
 use App\Models\OperatingHour;
+use App\Models\RentalItem;
 use App\Services\BookingService;
+use App\Services\RentalService;
 use App\Services\SettingService;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
@@ -51,6 +58,18 @@ class Calendar extends Component
 
     public string $cancelReason = '';
 
+    public string $paymentMethod = 'cash';
+
+    public string $paymentAmountPesos = '';
+
+    public string $paymentReferenceNo = '';
+
+    public string $paymentNote = '';
+
+    public int|string|null $rentalItemId = null;
+
+    public int $rentalQty = 1;
+
     public ?string $drawerError = null;
 
     public function authorizeStaff(): void
@@ -64,6 +83,15 @@ class Calendar extends Component
 
         $this->date = now('Asia/Manila')->toDateString();
         $this->mobileCourtId = Court::where('is_active', true)->orderBy('sort_order')->value('id');
+
+        $bookingId = request()->query('booking');
+        if ($bookingId !== null && is_numeric($bookingId)) {
+            $booking = Booking::find((int) $bookingId);
+            if ($booking !== null) {
+                $this->date = $booking->start_at->setTimezone('Asia/Manila')->toDateString();
+                $this->selectBooking($booking->id);
+            }
+        }
     }
 
     public function previousDay(): void
@@ -140,6 +168,12 @@ class Calendar extends Component
         $this->moveCourtId = $booking->court_id;
         $this->moveStartTime = $booking->start_at->setTimezone('Asia/Manila')->format('H:i');
         $this->cancelReason = '';
+        $balanceCentavos = max(0, $booking->total_centavos - $booking->paid_centavos);
+        $this->paymentAmountPesos = number_format(($balanceCentavos > 0 ? $balanceCentavos : $booking->total_centavos) / 100, 2, '.', '');
+        $this->paymentReferenceNo = '';
+        $this->paymentNote = '';
+        $this->rentalItemId = RentalItem::where('is_active', true)->orderBy('name')->value('id');
+        $this->rentalQty = 1;
         $this->drawerError = null;
     }
 
@@ -246,7 +280,106 @@ class Calendar extends Component
         session()->flash('status', 'Booking cancelled.');
     }
 
-    public function render(SettingService $settings): View
+    public function recordPayment(PaymentGateway $gateway): void
+    {
+        $this->authorizeStaff();
+
+        $this->validate([
+            'paymentMethod' => 'required|in:gcash,maya,bank,cash',
+            'paymentAmountPesos' => 'required|numeric|min:0.01|max:500000',
+            'paymentReferenceNo' => 'nullable|string|max:120',
+            'paymentNote' => 'nullable|string|max:255',
+        ]);
+
+        $booking = $this->findSelectedBooking();
+        $amountCentavos = (int) round(((float) $this->paymentAmountPesos) * 100);
+
+        try {
+            $gateway->recordManualPayment(
+                $booking,
+                PaymentMethod::from($this->paymentMethod),
+                $amountCentavos,
+                $this->paymentReferenceNo !== '' ? $this->paymentReferenceNo : null,
+                auth()->user(),
+                $this->paymentNote !== '' ? $this->paymentNote : null,
+            );
+        } catch (PaymentRuleException $e) {
+            $this->drawerError = $e->getMessage();
+
+            return;
+        }
+
+        $booking->refresh();
+        $balanceCentavos = max(0, $booking->total_centavos - $booking->paid_centavos);
+        $this->paymentAmountPesos = number_format($balanceCentavos / 100, 2, '.', '');
+        $this->paymentReferenceNo = '';
+        $this->paymentNote = '';
+        $this->drawerError = null;
+        session()->flash('status', 'Payment recorded.');
+    }
+
+    public function attachRental(RentalService $rentals): void
+    {
+        $this->authorizeStaff();
+
+        $this->validate([
+            'rentalItemId' => 'required|integer|exists:rental_items,id',
+            'rentalQty' => 'required|integer|min:1|max:50',
+        ]);
+
+        $booking = $this->findSelectedBooking();
+        $item = RentalItem::findOrFail((int) $this->rentalItemId);
+
+        try {
+            $rentals->attachToBooking($item, $booking, (int) $this->rentalQty, auth()->user());
+        } catch (RentalRuleException $e) {
+            $this->drawerError = $e->getMessage();
+
+            return;
+        }
+
+        $this->rentalQty = 1;
+        $this->drawerError = null;
+        session()->flash('status', 'Rental added to booking.');
+    }
+
+    public function issueBookingRental(int $rentalId, RentalService $rentals): void
+    {
+        $this->authorizeStaff();
+        $booking = $this->findSelectedBooking();
+        $rental = BookingRental::where('booking_id', $booking->id)->findOrFail($rentalId);
+
+        try {
+            $rentals->issue($rental, auth()->user());
+        } catch (RentalRuleException $e) {
+            $this->drawerError = $e->getMessage();
+
+            return;
+        }
+
+        $this->drawerError = null;
+        session()->flash('status', 'Rental issued.');
+    }
+
+    public function returnBookingRental(int $rentalId, RentalService $rentals): void
+    {
+        $this->authorizeStaff();
+        $booking = $this->findSelectedBooking();
+        $rental = BookingRental::where('booking_id', $booking->id)->findOrFail($rentalId);
+
+        try {
+            $rentals->returnRental($rental, auth()->user(), $rental->deposit_centavos > 0);
+        } catch (RentalRuleException $e) {
+            $this->drawerError = $e->getMessage();
+
+            return;
+        }
+
+        $this->drawerError = null;
+        session()->flash('status', 'Rental returned.');
+    }
+
+    public function render(SettingService $settings, RentalService $rentals): View
     {
         $courts = Court::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
 
@@ -303,9 +436,20 @@ class Calendar extends Component
 
         $selectedBooking = null;
         $selectedAuditLogs = collect();
+        $availableRentalItems = collect();
 
         if ($this->selectedBookingId !== null) {
-            $selectedBooking = Booking::with(['court', 'user'])->find($this->selectedBookingId);
+            $selectedBooking = Booking::with(['court', 'user', 'payments.verifier', 'rentals.rentalItem'])->find($this->selectedBookingId);
+
+            if ($selectedBooking !== null) {
+                $availableRentalItems = RentalItem::where('is_active', true)
+                    ->orderBy('name')
+                    ->get()
+                    ->map(fn (RentalItem $item): array => [
+                        'item' => $item,
+                        'available' => $rentals->availableStockForWindow($item, $selectedBooking->start_at, $selectedBooking->end_at),
+                    ]);
+            }
 
             $selectedAuditLogs = AuditLog::with('user')
                 ->where('subject_type', Booking::class)
@@ -320,6 +464,7 @@ class Calendar extends Component
             'timeSlots' => $timeSlots,
             'selectedBooking' => $selectedBooking,
             'selectedAuditLogs' => $selectedAuditLogs,
+            'availableRentalItems' => $availableRentalItems,
             'slotMinutes' => $slotMinutes,
         ]);
     }

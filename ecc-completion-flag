@@ -1,0 +1,4 @@
+Both livewire admin views rewritten successfully:
+- courts-index.blade.php: Livewire 4 compliant, single root div, mobile-responsive, accessible
+- hours-index.blade.php: Livewire 4 compliant, correct grid structure, mobile-responsive, accessible
+All strict rules verified: exactly one root div, no DOCTYPE/html/head/body/extends, no comments outside root div, Blade @if/@foreach/{{ }} only, mobile-first with md:hidden/hidden md:block, min-h-11 touch targets, text-base min-h-11 form controls, session('status') banner with role="status", @error messages, CSS variable palette, min-w-0 for zero horizontal overflow at 360px.

@@ -49,6 +49,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user is a player.
+     */
+    public function player(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'role' => UserRole::Player,
+        ]);
+    }
+
+    /**
      * Indicate that the user is an admin.
      */
     public function admin(): static

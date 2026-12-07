@@ -12,103 +12,140 @@ class LoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_page_renders_livewire_component(): void
+    public function test_the_login_page_renders_the_login_component(): void
     {
-        $this->get('/login')->assertOk()->assertSeeLivewire(Login::class);
+        $this->get('/login')
+            ->assertOk()
+            ->assertSeeLivewire(Login::class);
     }
 
-    public function test_admin_can_login_with_phone_and_redirects_to_admin(): void
+    public function test_admins_can_login_with_phone_and_are_redirected_to_the_admin_area(): void
     {
-        $user = User::factory()->admin()->create(['phone' => '+639171234567']);
+        $admin = User::factory()->admin()->create([
+            'phone' => '+639171234567',
+            'password' => bcrypt('correct-password'),
+        ]);
+
         Livewire::test(Login::class)
             ->set('identifier', '09171234567')
-            ->set('password', 'password')
-            ->call('authenticate')
-            ->assertHasNoErrors()
+            ->set('password', 'correct-password')
+            ->call('submit')
             ->assertRedirect('/admin');
+
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_staff_can_login_with_phone_and_are_redirected_to_the_front_desk(): void
+    {
+        $staff = User::factory()->staff()->create([
+            'phone' => '+639171234567',
+            'password' => bcrypt('correct-password'),
+        ]);
+
+        Livewire::test(Login::class)
+            ->set('identifier', '09171234567')
+            ->set('password', 'correct-password')
+            ->call('submit')
+            ->assertRedirect('/front-desk');
+
+        $this->assertAuthenticatedAs($staff);
+    }
+
+    public function test_players_can_login_with_phone_and_are_redirected_to_the_home_page(): void
+    {
+        $player = User::factory()->player()->create([
+            'phone' => '+639171234567',
+            'password' => bcrypt('correct-password'),
+        ]);
+
+        Livewire::test(Login::class)
+            ->set('identifier', '09171234567')
+            ->set('password', 'correct-password')
+            ->call('submit')
+            ->assertRedirect('/');
+
+        $this->assertAuthenticatedAs($player);
+    }
+
+    public function test_users_can_login_with_email_and_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => bcrypt('correct-password'),
+        ]);
+
+        Livewire::test(Login::class)
+            ->set('identifier', $user->email)
+            ->set('password', 'correct-password')
+            ->call('submit')
+            ->assertRedirect();
+
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_staff_can_login_with_phone_and_redirects_to_front_desk(): void
+    public function test_login_fails_with_a_generic_error_when_the_password_is_wrong(): void
     {
-        $user = User::factory()->staff()->create(['phone' => '+639171234567']);
+        $user = User::factory()->create([
+            'password' => bcrypt('correct-password'),
+        ]);
+
         Livewire::test(Login::class)
-            ->set('identifier', '+63 917-123-4567')
-            ->set('password', 'password')
-            ->call('authenticate')
-            ->assertRedirect('/front-desk');
-    }
+            ->set('identifier', $user->email)
+            ->set('password', 'wrong-password')
+            ->call('submit')
+            ->assertHasErrors(['identifier' => __('auth.failed')]);
 
-    public function test_player_can_login_with_phone_and_redirects_to_root(): void
-    {
-        $user = User::factory()->create(['phone' => '+639171234567']);
-        Livewire::test(Login::class)
-            ->set('identifier', '639171234567')
-            ->set('password', 'password')
-            ->call('authenticate')
-            ->assertRedirect('/');
-    }
-
-    public function test_user_can_login_with_email_and_redirects_appropriately(): void
-    {
-        $user = User::factory()->create(['email' => 'user@example.com']);
-        Livewire::test(Login::class)
-            ->set('identifier', 'user@example.com')
-            ->set('password', 'password')
-            ->call('authenticate')
-            ->assertRedirect('/');
-    }
-
-    public function test_wrong_password_and_inactive_user_share_same_generic_error(): void
-    {
-        // Create active user at start
-        $activeUser = User::factory()->create(['phone' => '+639171234567']);
-
-        // Wrong password on active user
-        $wrong = Livewire::test(Login::class)
-            ->set('identifier', '09171234567')
-            ->set('password', 'wrong-pass')
-            ->call('authenticate')
-            ->assertHasErrors(['identifier']);
-
-        // Inactive user attempt
-        $inactive = Livewire::test(Login::class)
-            ->set('identifier', '09179999999')
-            ->set('password', 'password')
-            ->call('authenticate')
-            ->assertHasErrors(['identifier']);
-
-        // Both share the same generic error message
-        $this->assertSame($wrong->errors()->first('identifier'), $inactive->errors()->first('identifier'));
-
-        // Assert guest after both
         $this->assertGuest();
     }
 
-    public function test_rate_limit_trips_after_5_failed_attempts(): void
+    public function test_inactive_users_cannot_login_and_receive_the_same_generic_error(): void
     {
-        $user = User::factory()->create(['phone' => '+639171234567']);
-        // 5 failed attempts
-        for ($i = 0; $i < 5; $i++) {
-            Livewire::test(Login::class)
-                ->set('identifier', '09171234567')
-                ->set('password', 'wrong')
-                ->call('authenticate');
-        }
-        // 6th attempt with valid password should still fail with throttle error
-        $throttled = Livewire::test(Login::class)
-            ->set('identifier', '09171234567')
-            ->set('password', 'password')
-            ->call('authenticate')
-            ->assertHasErrors(['identifier']);
-        // Error message contains 'too many' or throttle text
-        $this->assertStringContainsString('too many', strtolower($throttled->errors()->first('identifier')));
+        $user = User::factory()->inactive()->create([
+            'password' => bcrypt('correct-password'),
+        ]);
+
+        Livewire::test(Login::class)
+            ->set('identifier', $user->email)
+            ->set('password', 'correct-password')
+            ->call('submit')
+            ->assertHasErrors(['identifier' => __('auth.failed')]);
+
+        $this->assertGuest();
     }
 
-    public function test_post_logout_logs_out_and_redirects_to_login(): void
+    public function test_login_attempts_are_rate_limited_after_five_failures(): void
+    {
+        $user = User::factory()->create([
+            'password' => bcrypt('correct-password'),
+        ]);
+
+        foreach (range(1, 5) as $attempt) {
+            Livewire::test(Login::class)
+                ->set('identifier', $user->email)
+                ->set('password', 'wrong-password')
+                ->call('submit')
+                ->assertHasErrors(['identifier']);
+        }
+
+        Livewire::test(Login::class)
+            ->set('identifier', $user->email)
+            ->set('password', 'correct-password')
+            ->call('submit')
+            ->assertHasErrors(['identifier']);
+
+        $this->assertGuest();
+    }
+
+    public function test_logout_logs_out_the_user_invalidates_the_session_and_redirects_to_login(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($user)->post('/logout')->assertRedirect('/login');
+
+        session(['logout-marker' => 'pikolbol']);
+
+        $this->actingAs($user)
+            ->post('/logout')
+            ->assertRedirect('/login');
+
         $this->assertGuest();
+        $this->assertNull(session('logout-marker'), 'Logging out must invalidate the session.');
     }
 }

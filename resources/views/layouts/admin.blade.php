@@ -105,6 +105,15 @@
                     <a href="{{ route('front-desk.calendar') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('front-desk.calendar') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
                         Calendar
                     </a>
+                    <a href="{{ route('front-desk.payments') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('front-desk.payments') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                        Payments
+                    </a>
+                    <a href="{{ route('front-desk.rentals') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('front-desk.rentals') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                        Rentals
+                    </a>
+                    <a href="{{ route('front-desk.customers') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('front-desk.customers') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                        Customers
+                    </a>
                     @if (auth()->user()?->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.dashboard') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
                             Overview
@@ -126,6 +135,15 @@
                         </a>
                         <a href="{{ route('admin.staff') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.staff') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
                             Staff
+                        </a>
+                        <a href="{{ route('admin.reports') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.reports') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Reports
+                        </a>
+                        <a href="{{ route('admin.audit-log') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.audit-log') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Audit Log
+                        </a>
+                        <a href="{{ route('admin.branding') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.branding') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Site &amp; Branding
                         </a>
                     @endif
                 </nav>
@@ -149,12 +167,15 @@
 
                             <div class="flex items-center gap-1">
                                 <button type="button" @click="prevDay()" class="min-h-11 px-3 rounded-xl border border-[var(--line)] text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]">
+                                    <span class="sr-only sm:not-sr-only">Previous day</span>
                                     Previous day
                                 </button>
                                 <button type="button" @click="today()" class="min-h-11 px-3 rounded-xl border border-[var(--line)] text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]">
+                                    <span class="sr-only sm:not-sr-only">Today</span>
                                     Today
                                 </button>
                                 <button type="button" @click="nextDay()" class="min-h-11 px-3 rounded-xl border border-[var(--line)] text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]">
+                                    <span class="sr-only sm:not-sr-only">Next day</span>
                                     Next day
                                 </button>
                             </div>
@@ -169,12 +190,14 @@
                                 aria-label="Global search"
                             >
                             <button type="button" @click="focusSearch()" class="min-h-11 px-4 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">
+                                <span class="sr-only sm:not-sr-only">Search</span>
                                 Search
                             </button>
                         </div>
 
                         <div class="flex items-center gap-2">
                             <button type="button" @click="showToast('New booking ready')" class="min-h-11 px-4 rounded-full bg-[var(--court)] text-white text-sm font-semibold sm:hover:bg-[var(--court-dark)]">
+                                <span class="sr-only sm:not-sr-only">New booking</span>
                                 New booking
                             </button>
                             <button type="button" @click="showToast('No new notifications')" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)]" aria-label="Notifications">

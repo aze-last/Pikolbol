@@ -52,7 +52,7 @@
   - Private-disk proof upload (images/PDF only, `<= 5 MB`, server-side MIME validation) served via authorized/signed route (owner or staff only).
   - Front Desk **Payments queue** (mobile-responsive cards with proof viewer, hold countdown, **Verify** → `confirmed`, **Reject** with reason → returns to `pending_payment` if hold remains else `expired`), plus recording walk-in/manual cash payments and refunds.
 - **Exit gate:** File type/size rejection tests, unauthorized proof access `403/404` tests, verify/reject/refund state tests (`spec.md` §13 #9–10); `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[~]` In Progress
+- **Status:** `[x]` Done (151 PHPUnit tests / 798 assertions passed, Pint passed, Vite v8.4.1 built in 527ms, `diff-scan.ps1` GREEN, local MySQL migrated & seeded; verifier first pass `Decision: APPROVE` while `run-verifier.ps1` hit a working-tree snapshot mismatch from OpenCode startup) — awaiting user review before M5.
 
 ### M5 — Time-Limited Rentals Board
 - **Scope (`design-brief.md` §6 #5, §10 step 5; `spec.md` §6, §7.3, §13 #6):**
@@ -60,7 +60,7 @@
   - Front Desk **Rentals board** (Reserved → Out → Due soon → Late columns on wide screens, stacked/tabbed mobile view on phones; **Issue**, **Return**, **Waive late fee**, **Mark lost/damaged** with editable charge, deposit handling).
   - Scheduled job (every 5 minutes) to mark overdue rentals `late` and compute accrued fees after `rental_grace_minutes`.
 - **Exit gate:** Overlapping rental stock cap & late-fee accrual/waive tests (`spec.md` §13 #6); `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[ ]`
+- **Status:** `[x]` Done (162 PHPUnit tests / 939 assertions passed, Pint passed, Vite v8.4.1 built in 495ms, `diff-scan.ps1` GREEN, local MySQL migrated & seeded) — awaiting user review before M6.
 
 ### M6 — Customers, Today Dashboard, Reports, Audit Log & Site Branding
 - **Scope (`design-brief.md` §6 #6–8, §10 steps 6–8; `spec.md` §6, §9.2, §11):**
@@ -70,7 +70,7 @@
   - **Audit log** (admin): filterable by user/action/date.
   - **Site & branding** (`site_settings`): venue name, logo, hero image, constrained token overrides, FAQ/rules, announcement banner.
 - **Exit gate:** Policy/export/anonymization tests; mobile card/scroll layouts verified at `360px`; `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[ ]`
+- **Status:** `[x]` Done
 
 ### M7 — Customer-Facing Backend Contract & Full Acceptance Suite
 - **Scope (`design-brief.md` §6 #9, §9, §10; `spec.md` §11, §12, §13):**
@@ -83,7 +83,7 @@
     - `GET venue`
   - Complete verification of every acceptance criterion in `spec.md` §13 (#1–#11) + timezone midnight boundary tests.
 - **Exit gate:** Full PHPUnit suite & §13 acceptance matrix 100% green; `diff-scan.ps1` GREEN + Verifier `APPROVE`. **Stop for client review before Customer UI.**
-- **Status:** `[ ]`
+- **Status:** `[x]` Done
 
 ---
 

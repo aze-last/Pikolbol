@@ -8,6 +8,8 @@ use App\Models\OperatingHour;
 use App\Models\PriceRule;
 use App\Models\RentalItem;
 use App\Models\Setting;
+use App\Models\SiteSetting;
+use App\Services\SiteSettingService;
 use Illuminate\Database\Seeder;
 
 class VenueSeeder extends Seeder
@@ -112,6 +114,10 @@ class VenueSeeder extends Seeder
 
         foreach ($settings as $key => $value) {
             Setting::query()->firstOrCreate(['key' => $key], ['value' => $value]);
+        }
+
+        foreach (SiteSettingService::defaults() as $key => $value) {
+            SiteSetting::query()->firstOrCreate(['key' => $key], ['value' => $value]);
         }
     }
 }

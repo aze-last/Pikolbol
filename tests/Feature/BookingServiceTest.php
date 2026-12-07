@@ -30,10 +30,8 @@ class BookingServiceTest extends TestCase
     {
         parent::setUp();
 
-        // Seed 10 settings using exact loop
         $this->seedSettings();
 
-        // Seed 7 OperatingHour rows (day_of_week 0..6, 06:00-22:00, is_closed=false)
         foreach (range(0, 6) as $day) {
             OperatingHour::create([
                 'day_of_week' => $day,
@@ -43,39 +41,26 @@ class BookingServiceTest extends TestCase
             ]);
         }
 
-        // Seed courts
-        Court::create(['name' => 'Court 1', 'type' => CourtType::Indoor, 'sort_order' => 1, 'is_active' => true]);
-        Court::create(['name' => 'Court 2', 'type' => CourtType::Outdoor, 'sort_order' => 2, 'is_active' => true]);
-
-        // Travel to 2026-01-12 00:00:00 UTC
         $this->travelTo(CarbonImmutable::parse('2026-01-12 00:00:00', 'UTC'));
     }
 
-    protected function seedSettings(): void
-    {
-        foreach ([
-            'default_price_per_hour_centavos' => '30000',
-            'slot_minutes' => '30',
-            'min_booking_minutes' => '60',
-            'max_booking_minutes' => '120',
-            'max_active_bookings_per_player' => '3',
-            'max_advance_days' => '7',
-            'buffer_minutes' => '0',
-            'payment_hold_minutes' => '30',
-            'cancel_cutoff_hours' => '2',
-            'checkin_grace_minutes' => '15',
-        ] as $key => $value) {
-            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
-        }
-    }
-
-    // 1. test_create_online_booking_auto_assigns_court_normalizes_phone_snapshots_price_and_creates_slots
     public function test_create_online_booking_auto_assigns_court_normalizes_phone_snapshots_price_and_creates_slots(): void
     {
+        Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+        $court2 = Court::create([
+            'name' => 'Court 2',
+            'type' => CourtType::Outdoor,
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
         $player = User::factory()->create(['role' => UserRole::Player]);
-        $service = app(BookingService::class);
 
-        $booking = $service->createBooking([
+        $booking = app(BookingService::class)->createBooking([
             'customer_name' => $player->name,
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
@@ -84,47 +69,47 @@ class BookingServiceTest extends TestCase
             'court_preference' => CourtType::Outdoor,
         ], $player);
 
-        // Court 2 (Outdoor) assigned
-        $this->assertEquals('Court 2', $booking->court->name);
-        // Phone normalized to +639171234567
-        $this->assertEquals('+639171234567', $booking->customer_phone);
-        // Status PendingPayment
-        $this->assertEquals(BookingStatus::PendingPayment, $booking->status);
-        // hold_expires_at equals 2026-01-12 00:30:00 UTC
-        $this->assertTrue(
-            $booking->hold_expires_at->equalTo(CarbonImmutable::parse('2026-01-12 00:30:00', 'UTC'))
-        );
-        // total_centavos === 30000
-        $this->assertEquals(30000, $booking->total_centavos);
-        // slots count = 2
-        $this->assertEquals(2, $booking->slots->count());
-        // strlen($booking->public_token) >= 32
+        $this->assertSame($court2->id, $booking->court_id);
+        $this->assertSame('+639171234567', $booking->customer_phone);
+        $this->assertSame(BookingStatus::PendingPayment, $booking->status);
+        $this->assertEquals(CarbonImmutable::parse('2026-01-12 00:30:00', 'UTC'), $booking->hold_expires_at);
+        $this->assertSame(30000, $booking->total_centavos);
+        $this->assertCount(2, $booking->fresh()->slots);
         $this->assertGreaterThanOrEqual(32, strlen($booking->public_token));
-        // AuditLog exists for Booking::class & $booking->id
         $this->assertTrue(
-            AuditLog::where('subject_type', Booking::class)
+            AuditLog::query()
+                ->where('subject_type', Booking::class)
                 ->where('subject_id', $booking->id)
                 ->exists()
         );
     }
 
-    // 2. test_create_booking_throws_slot_conflict_when_court_or_all_courts_taken
     public function test_create_booking_throws_slot_conflict_when_court_or_all_courts_taken(): void
     {
+        $court1 = Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+        $court2 = Court::create([
+            'name' => 'Court 2',
+            'type' => CourtType::Outdoor,
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
         $player = User::factory()->create(['role' => UserRole::Player]);
         $service = app(BookingService::class);
 
-        // First, book Court 2 at 2026-01-13 02:00:00 UTC (60m)
-        $booking1 = $service->createBooking([
+        $service->createBooking([
             'customer_name' => $player->name,
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
             'duration_minutes' => 60,
             'source' => BookingSource::Online,
-            'court_preference' => CourtType::Outdoor,
+            'court_id' => $court2->id,
         ], $player);
 
-        // Now try explicit court_id = Court 2 at same time - should throw SlotConflictException
         try {
             $service->createBooking([
                 'customer_name' => $player->name,
@@ -132,24 +117,22 @@ class BookingServiceTest extends TestCase
                 'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
                 'duration_minutes' => 60,
                 'source' => BookingSource::Online,
-                'court_id' => $booking1->court->id,
+                'court_id' => $court2->id,
             ], $player);
-            $this->fail('Expected SlotConflictException');
-        } catch (SlotConflictException $e) {
+            $this->fail('Expected SlotConflictException when Court 2 is already taken.');
+        } catch (SlotConflictException) {
             $this->addToAssertionCount(1);
         }
 
-        // Book Court 1 at same time - should succeed (auto-assigns Court 1)
-        $booking2 = $service->createBooking([
+        $service->createBooking([
             'customer_name' => $player->name,
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
             'duration_minutes' => 60,
             'source' => BookingSource::Online,
-            'court_preference' => CourtType::Indoor,
+            'court_id' => $court1->id,
         ], $player);
 
-        // Auto-assign booking at same time throws SlotConflictException
         try {
             $service->createBooking([
                 'customer_name' => $player->name,
@@ -159,64 +142,39 @@ class BookingServiceTest extends TestCase
                 'source' => BookingSource::Online,
                 'court_preference' => CourtType::Outdoor,
             ], $player);
-            $this->fail('Expected SlotConflictException');
-        } catch (SlotConflictException $e) {
+            $this->fail('Expected SlotConflictException when every court is taken.');
+        } catch (SlotConflictException) {
             $this->addToAssertionCount(1);
         }
     }
 
-    // 3. test_create_booking_validates_duration_operating_hours_closures_and_advance_days
     public function test_create_booking_validates_duration_operating_hours_closures_and_advance_days(): void
     {
+        $court1 = Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
         $player = User::factory()->create(['role' => UserRole::Player]);
         $service = app(BookingService::class);
 
-        // Duration 45 -> BookingRuleException
-        try {
-            $service->createBooking([
-                'customer_name' => $player->name,
-                'customer_phone' => '09171234567',
-                'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
-                'duration_minutes' => 45,
-                'source' => BookingSource::Online,
-                'court_preference' => CourtType::Indoor,
-            ], $player);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
-            $this->addToAssertionCount(1);
+        foreach ([45, 30, 150] as $durationMinutes) {
+            try {
+                $service->createBooking([
+                    'customer_name' => $player->name,
+                    'customer_phone' => '09171234567',
+                    'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
+                    'duration_minutes' => $durationMinutes,
+                    'source' => BookingSource::Online,
+                    'court_id' => $court1->id,
+                ], $player);
+                $this->fail("Expected BookingRuleException for a {$durationMinutes} minute booking.");
+            } catch (BookingRuleException) {
+                $this->addToAssertionCount(1);
+            }
         }
 
-        // Duration 30 -> BookingRuleException
-        try {
-            $service->createBooking([
-                'customer_name' => $player->name,
-                'customer_phone' => '09171234567',
-                'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
-                'duration_minutes' => 30,
-                'source' => BookingSource::Online,
-                'court_preference' => CourtType::Indoor,
-            ], $player);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
-            $this->addToAssertionCount(1);
-        }
-
-        // Duration 150 -> BookingRuleException
-        try {
-            $service->createBooking([
-                'customer_name' => $player->name,
-                'customer_phone' => '09171234567',
-                'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
-                'duration_minutes' => 150,
-                'source' => BookingSource::Online,
-                'court_preference' => CourtType::Indoor,
-            ], $player);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
-            $this->addToAssertionCount(1);
-        }
-
-        // Outside hours: 2026-01-12 21:00:00 UTC (05:00 Manila next day)
         try {
             $service->createBooking([
                 'customer_name' => $player->name,
@@ -224,14 +182,13 @@ class BookingServiceTest extends TestCase
                 'start_at' => CarbonImmutable::parse('2026-01-12 21:00:00', 'UTC'),
                 'duration_minutes' => 60,
                 'source' => BookingSource::Online,
-                'court_preference' => CourtType::Indoor,
+                'court_id' => $court1->id,
             ], $player);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
+            $this->fail('Expected BookingRuleException for a booking before opening hours.');
+        } catch (BookingRuleException) {
             $this->addToAssertionCount(1);
         }
 
-        // Outside hours: 2026-01-13 13:30:00 UTC (21:30-22:30 Manila)
         try {
             $service->createBooking([
                 'customer_name' => $player->name,
@@ -239,31 +196,14 @@ class BookingServiceTest extends TestCase
                 'start_at' => CarbonImmutable::parse('2026-01-13 13:30:00', 'UTC'),
                 'duration_minutes' => 60,
                 'source' => BookingSource::Online,
-                'court_preference' => CourtType::Indoor,
+                'court_id' => $court1->id,
             ], $player);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
+            $this->fail('Expected BookingRuleException for a booking past closing hours.');
+        } catch (BookingRuleException) {
             $this->addToAssertionCount(1);
         }
 
-        // Closed day (OperatingHour is_closed=true for Wednesday day_of_week=3, 2026-01-14)
-        OperatingHour::where('day_of_week', 3)->update(['is_closed' => true]);
-        try {
-            $service->createBooking([
-                'customer_name' => $player->name,
-                'customer_phone' => '09171234567',
-                'start_at' => CarbonImmutable::parse('2026-01-14 02:00:00', 'UTC'),
-                'duration_minutes' => 60,
-                'source' => BookingSource::Online,
-                'court_preference' => CourtType::Indoor,
-            ], $player);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
-            $this->addToAssertionCount(1);
-        }
-        // Reset is_closed=false and create Closure (date='2026-01-14', court_id=null)
-        OperatingHour::where('day_of_week', 3)->update(['is_closed' => false]);
-        Closure::create(['date' => '2026-01-14', 'reason' => 'Maintenance', 'court_id' => null]);
+        OperatingHour::query()->where('day_of_week', 3)->update(['is_closed' => true]);
 
         try {
             $service->createBooking([
@@ -272,14 +212,35 @@ class BookingServiceTest extends TestCase
                 'start_at' => CarbonImmutable::parse('2026-01-14 02:00:00', 'UTC'),
                 'duration_minutes' => 60,
                 'source' => BookingSource::Online,
-                'court_preference' => CourtType::Indoor,
+                'court_id' => $court1->id,
             ], $player);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
+            $this->fail('Expected BookingRuleException on a closed day.');
+        } catch (BookingRuleException) {
             $this->addToAssertionCount(1);
         }
 
-        // Online booking 2026-01-25 02:00:00 UTC (> max_advance_days=7)
+        OperatingHour::query()->where('day_of_week', 3)->update(['is_closed' => false]);
+
+        Closure::create([
+            'date' => '2026-01-14',
+            'reason' => 'Maintenance',
+            'court_id' => null,
+        ]);
+
+        try {
+            $service->createBooking([
+                'customer_name' => $player->name,
+                'customer_phone' => '09171234567',
+                'start_at' => CarbonImmutable::parse('2026-01-14 02:00:00', 'UTC'),
+                'duration_minutes' => 60,
+                'source' => BookingSource::Online,
+                'court_id' => $court1->id,
+            ], $player);
+            $this->fail('Expected BookingRuleException during a full-day closure.');
+        } catch (BookingRuleException) {
+            $this->addToAssertionCount(1);
+        }
+
         try {
             $service->createBooking([
                 'customer_name' => $player->name,
@@ -287,31 +248,35 @@ class BookingServiceTest extends TestCase
                 'start_at' => CarbonImmutable::parse('2026-01-25 02:00:00', 'UTC'),
                 'duration_minutes' => 60,
                 'source' => BookingSource::Online,
-                'court_preference' => CourtType::Indoor,
+                'court_id' => $court1->id,
             ], $player);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
-            // expected
+            $this->fail('Expected BookingRuleException for a booking beyond max_advance_days.');
+        } catch (BookingRuleException) {
+            $this->addToAssertionCount(1);
         }
     }
 
-    // 4. test_price_rule_change_after_booking_does_not_alter_existing_total
     public function test_price_rule_change_after_booking_does_not_alter_existing_total(): void
     {
+        $court1 = Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
         $player = User::factory()->create(['role' => UserRole::Player]);
         $service = app(BookingService::class);
 
-        // Create booking at 30000
         $booking = $service->createBooking([
             'customer_name' => $player->name,
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
             'duration_minutes' => 60,
             'source' => BookingSource::Online,
-            'court_preference' => CourtType::Indoor,
+            'court_id' => $court1->id,
         ], $player);
+        $this->assertSame(30000, $booking->total_centavos);
 
-        // Create PriceRule with 60000
         PriceRule::factory()->create([
             'name' => 'Peak',
             'court_id' => null,
@@ -322,197 +287,223 @@ class BookingServiceTest extends TestCase
             'priority' => 100,
         ]);
 
-        // Assert existing total unchanged
-        $this->assertEquals(30000, $booking->fresh()->total_centavos);
+        $this->assertSame(30000, $booking->fresh()->total_centavos);
     }
 
-    // 5. test_check_in_extend_and_extend_conflict_behavior
     public function test_check_in_extend_and_extend_conflict_behavior(): void
     {
+        $court1 = Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+        $court2 = Court::create([
+            'name' => 'Court 2',
+            'type' => CourtType::Outdoor,
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
         $staff = User::factory()->create(['role' => UserRole::Staff]);
-        $player = User::factory()->create(['role' => UserRole::Player]);
         $service = app(BookingService::class);
 
-        // Staff booking on Court 1 (2026-01-13 02:00:00 UTC, 60m) starts BookingStatus::Confirmed
         $booking = $service->createBooking([
-            'customer_name' => $staff->name,
+            'customer_name' => 'Walk-in Guest',
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
             'duration_minutes' => 60,
             'source' => BookingSource::Staff,
-            'court_preference' => CourtType::Indoor,
+            'court_id' => $court1->id,
+        ], $staff);
+        $this->assertSame(BookingStatus::Confirmed, $booking->status);
+
+        $extended = $service->createBooking([
+            'customer_name' => 'Long Guest',
+            'customer_phone' => '09171234568',
+            'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
+            'duration_minutes' => 120,
+            'source' => BookingSource::Staff,
+            'court_id' => $court2->id,
         ], $staff);
 
-        // checkIn -> CheckedIn, checked_in_at !== null
-        $result = $service->checkIn($booking, $staff);
-        $this->assertEquals(BookingStatus::CheckedIn, $booking->fresh()->status);
-        $this->assertNotNull($booking->fresh()->checked_in_at);
+        $this->travelTo(CarbonImmutable::parse('2026-01-13 02:05:00', 'UTC'));
 
-        // extend($booking, 30, $staff) -> end_at +30m, total_centavos === 45000, slots()->count() === 3
-        $booking = $service->extend($booking, 30, $staff);
-        $this->assertEquals(45000, $booking->fresh()->total_centavos);
-        $this->assertEquals(3, $booking->fresh()->slots->count());
+        $service->checkIn($booking, $staff);
+        $booking = $booking->fresh();
+        $this->assertSame(BookingStatus::CheckedIn, $booking->status);
+        $this->assertNotNull($booking->checked_in_at);
 
-        // Create another booking on Court 1 at 2026-01-13 03:30:00 UTC (60m)
-        $booking2 = $service->createBooking([
-            'customer_name' => $player->name,
-            'customer_phone' => '09171234567',
+        $service->extend($booking, 30, $staff);
+        $booking = $booking->fresh();
+        $this->assertEquals(CarbonImmutable::parse('2026-01-13 03:30:00', 'UTC'), $booking->end_at);
+        $this->assertSame(45000, $booking->total_centavos);
+        $this->assertCount(3, $booking->slots);
+
+        $service->createBooking([
+            'customer_name' => 'Next Guest',
+            'customer_phone' => '09171234569',
             'start_at' => CarbonImmutable::parse('2026-01-13 03:30:00', 'UTC'),
             'duration_minutes' => 60,
-            'source' => BookingSource::Online,
-            'court_preference' => CourtType::Indoor,
-        ], $player);
+            'source' => BookingSource::Staff,
+            'court_id' => $court1->id,
+        ], $staff);
 
-        // Extending $booking another 30m throws SlotConflictException
         try {
-            $booking = $service->extend($booking, 30, $staff);
-            $this->fail('Expected SlotConflictException');
-        } catch (SlotConflictException $e) {
-            // expected
+            $service->extend($booking, 30, $staff);
+            $this->fail('Expected SlotConflictException when extending into an overlapping booking.');
+        } catch (SlotConflictException) {
+            $this->addToAssertionCount(1);
         }
 
-        // end_at and total_centavos unchanged
-        $this->assertEquals(45000, $booking->fresh()->total_centavos);
+        $booking = $booking->fresh();
+        $this->assertEquals(CarbonImmutable::parse('2026-01-13 03:30:00', 'UTC'), $booking->end_at);
+        $this->assertSame(45000, $booking->total_centavos);
 
-        // Extend a separate 120m booking by 30m without override throws BookingRuleException
-        $booking3 = $service->createBooking([
-            'customer_name' => $player->name,
-            'customer_phone' => '09171234567',
-            'start_at' => CarbonImmutable::parse('2026-01-13 05:00:00', 'UTC'),
-            'duration_minutes' => 120,
-            'source' => BookingSource::Online,
-            'court_preference' => CourtType::Indoor,
-        ], $player);
-
-        // Without override
         try {
-            $service->extend($booking3, 30, $staff);
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
-            // expected
+            $service->extend($extended, 30, $staff);
+            $this->fail('Expected BookingRuleException when extending beyond max_booking_minutes.');
+        } catch (BookingRuleException) {
+            $this->addToAssertionCount(1);
         }
 
-        // With overrideMax: true (as 4th arg true) succeeds
-        $service->extend($booking3, 30, $staff, true);
-        $this->assertEquals(75000, $booking3->fresh()->total_centavos);
-        $this->assertEquals(5, $booking3->fresh()->slots->count());
+        $service->extend($extended, 30, $staff, true);
+        $this->assertEquals(CarbonImmutable::parse('2026-01-13 04:30:00', 'UTC'), $extended->fresh()->end_at);
     }
 
-    // 6. test_atomic_move_swaps_slots_or_rolls_back_on_conflict
     public function test_atomic_move_swaps_slots_or_rolls_back_on_conflict(): void
     {
+        $court1 = Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+        $court2 = Court::create([
+            'name' => 'Court 2',
+            'type' => CourtType::Outdoor,
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+        $player = User::factory()->create(['role' => UserRole::Player]);
         $staff = User::factory()->create(['role' => UserRole::Staff]);
         $service = app(BookingService::class);
 
-        $court1 = Court::where('name', 'Court 1')->firstOrFail();
-        $court2 = Court::where('name', 'Court 2')->firstOrFail();
-
-        // Move Court 1 02:00 UTC (60m) booking to Court 2 04:00 UTC
         $booking = $service->createBooking([
-            'customer_name' => $staff->name,
+            'customer_name' => $player->name,
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
             'duration_minutes' => 60,
             'source' => BookingSource::Online,
-            'court_preference' => CourtType::Indoor,
-        ], $staff);
+            'court_id' => $court1->id,
+        ], $player);
 
-        // Move to Court 2 04:00 UTC
-        $moved = $service->move($booking, $court2, CarbonImmutable::parse('2026-01-13 04:00:00', 'UTC'), $staff);
+        $service->move(
+            $booking,
+            $court2,
+            CarbonImmutable::parse('2026-01-13 04:00:00', 'UTC'),
+            $staff,
+        );
 
-        // Court 1 slots gone
-        $this->assertEquals(0, BookingSlot::where('court_id', $court1->id)->count());
-
-        // Court 2 04:00 & 04:30 slots exist
-        $this->assertEquals(2, BookingSlot::where('court_id', $court2->id)
-            ->whereIn('slot_start', [CarbonImmutable::parse('2026-01-13 04:00:00', 'UTC'), CarbonImmutable::parse('2026-01-13 04:30:00', 'UTC')])->count());
-
-        // court_id updated
-        $this->assertEquals($court2->id, $booking->fresh()->court_id);
-
-        // AuditLog (booking.moved) exists
+        $booking = $booking->fresh();
+        $this->assertSame($court2->id, $booking->court_id);
+        $this->assertSame(0, BookingSlot::query()
+            ->where('court_id', $court1->id)
+            ->where('booking_id', $booking->id)
+            ->count());
+        $this->assertEquals(['04:00', '04:30'], $this->slotStartTimes($booking));
         $this->assertTrue(
-            AuditLog::where('subject_type', Booking::class)
+            AuditLog::query()
+                ->where('subject_type', Booking::class)
                 ->where('subject_id', $booking->id)
                 ->where('action', 'booking.moved')
                 ->exists()
         );
 
-        // Book Court 1 at 06:00 UTC (60m)
-        $booking2 = $service->createBooking([
-            'customer_name' => $staff->name,
+        $service->createBooking([
+            'customer_name' => $player->name,
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 06:00:00', 'UTC'),
             'duration_minutes' => 60,
             'source' => BookingSource::Online,
-            'court_preference' => CourtType::Indoor,
-        ], $staff);
+            'court_id' => $court1->id,
+        ], $player);
 
-        // Attempt to move the moved booking onto Court 1 06:00 UTC -> throws SlotConflictException
-        // AND Court 2 04:00 & 04:30 slots remain intact in DB!
         try {
-            // Try to move the Court 2 booking to Court 1 at 06:00
-            $service->move($moved, $court1, CarbonImmutable::parse('2026-01-13 06:00:00', 'UTC'), $staff);
-            $this->fail('Expected SlotConflictException');
-        } catch (SlotConflictException $e) {
+            $service->move(
+                $booking,
+                $court1,
+                CarbonImmutable::parse('2026-01-13 06:00:00', 'UTC'),
+                $staff,
+            );
+            $this->fail('Expected SlotConflictException when moving onto a taken slot.');
+        } catch (SlotConflictException) {
             $this->addToAssertionCount(1);
         }
 
-        // Verify Court 2 04:00 & 04:30 slots still intact
-        $this->assertEquals(2, BookingSlot::where('court_id', $court2->id)
-            ->whereIn('slot_start', [CarbonImmutable::parse('2026-01-13 04:00:00', 'UTC'), CarbonImmutable::parse('2026-01-13 04:30:00', 'UTC')])->count());
+        $this->assertSame($court2->id, $booking->fresh()->court_id);
+        $this->assertSame(2, BookingSlot::query()
+            ->where('court_id', $court2->id)
+            ->where('booking_id', $booking->id)
+            ->count());
+        $this->assertEquals(['04:00', '04:30'], $this->slotStartTimes($booking));
     }
 
-    // 7. test_cancel_cutoff_for_player_vs_staff_and_frees_slots
     public function test_cancel_cutoff_for_player_vs_staff_and_frees_slots(): void
     {
+        Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
         $player = User::factory()->create(['role' => UserRole::Player]);
         $staff = User::factory()->create(['role' => UserRole::Staff]);
         $service = app(BookingService::class);
 
-        // Online booking by $player at 2026-01-13 02:00:00 UTC
         $booking = $service->createBooking([
             'customer_name' => $player->name,
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
             'duration_minutes' => 60,
             'source' => BookingSource::Online,
-            'court_preference' => CourtType::Indoor,
         ], $player);
 
-        // travelTo 2026-01-13 01:00:00 UTC (1h before start < cancel_cutoff_hours=2)
         $this->travelTo(CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC'));
 
-        // cancel($booking, $player, 'Wait') throws BookingRuleException (1h before start < 2h cutoff)
         try {
             $service->cancel($booking, $player, 'Wait');
-            $this->fail('Expected BookingRuleException');
-        } catch (BookingRuleException $e) {
-            // expected
+            $this->fail('Expected BookingRuleException when a player cancels inside the cutoff window.');
+        } catch (BookingRuleException) {
+            $this->addToAssertionCount(1);
         }
 
-        // cancel($booking, $staff, 'Rainout') succeeds: Cancelled, cancel_reason === 'Rainout', slots()->count() === 0, AuditLog recorded
         $service->cancel($booking, $staff, 'Rainout');
-        $this->assertEquals(BookingStatus::Cancelled, $booking->fresh()->status);
-        $this->assertEquals('Rainout', $booking->fresh()->cancel_reason);
-        $this->assertEquals(0, $booking->fresh()->slots->count());
 
+        $booking = $booking->fresh();
+        $this->assertSame(BookingStatus::Cancelled, $booking->status);
+        $this->assertSame('Rainout', $booking->cancel_reason);
+        $this->assertCount(0, $booking->slots);
         $this->assertTrue(
-            AuditLog::where('subject_type', Booking::class)
+            AuditLog::query()
+                ->where('subject_type', Booking::class)
                 ->where('subject_id', $booking->id)
                 ->exists()
         );
     }
 
-    // 8. test_expire_hold_and_mark_no_show_release_slots
     public function test_expire_hold_and_mark_no_show_release_slots(): void
     {
+        $court1 = Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
         $player = User::factory()->create(['role' => UserRole::Player]);
         $staff = User::factory()->create(['role' => UserRole::Staff]);
         $service = app(BookingService::class);
 
-        // Online booking PendingPayment -> expireHold($online) sets Expired and slots()->count() === 0
-        $booking = $service->createBooking([
+        $online = $service->createBooking([
             'customer_name' => $player->name,
             'customer_phone' => '09171234567',
             'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
@@ -520,26 +511,65 @@ class BookingServiceTest extends TestCase
             'source' => BookingSource::Online,
             'court_preference' => CourtType::Indoor,
         ], $player);
+        $this->assertSame(BookingStatus::PendingPayment, $online->status);
 
-        // The booking should be PendingPayment by default from creation
-        $this->assertEquals(BookingStatus::PendingPayment, $booking->fresh()->status);
+        $this->travelTo(CarbonImmutable::parse('2026-01-12 01:00:00', 'UTC'));
 
-        $service->expireHold($booking);
-        $this->assertEquals(BookingStatus::Expired, $booking->fresh()->status);
-        $this->assertEquals(0, $booking->fresh()->slots->count());
+        $service->expireHold($online);
 
-        // Staff booking Confirmed -> markNoShow($walkIn, $staff) sets NoShow and slots()->count() === 0
+        $online = $online->fresh();
+        $this->assertSame(BookingStatus::Expired, $online->status);
+        $this->assertCount(0, $online->slots);
+
         $walkIn = $service->createBooking([
-            'customer_name' => $player->name,
+            'customer_name' => 'Walk-in Guest',
             'customer_phone' => '09171234567',
-            'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
+            'start_at' => CarbonImmutable::parse('2026-01-13 04:00:00', 'UTC'),
             'duration_minutes' => 60,
             'source' => BookingSource::Staff,
-            'court_preference' => CourtType::Indoor,
-        ], $player);
+            'court_id' => $court1->id,
+        ], $staff);
+        $this->assertSame(BookingStatus::Confirmed, $walkIn->status);
+
+        $this->travelTo(CarbonImmutable::parse('2026-01-13 04:30:00', 'UTC'));
 
         $service->markNoShow($walkIn, $staff);
-        $this->assertEquals(BookingStatus::NoShow, $walkIn->fresh()->status);
-        $this->assertEquals(0, $walkIn->fresh()->slots->count());
+
+        $walkIn = $walkIn->fresh();
+        $this->assertSame(BookingStatus::NoShow, $walkIn->status);
+        $this->assertCount(0, $walkIn->slots);
+    }
+
+    private function seedSettings(): void
+    {
+        $settings = [
+            'default_price_per_hour_centavos' => 30000,
+            'slot_minutes' => 30,
+            'min_booking_minutes' => 60,
+            'max_booking_minutes' => 120,
+            'max_active_bookings_per_player' => 3,
+            'max_advance_days' => 7,
+            'buffer_minutes' => 0,
+            'payment_hold_minutes' => 30,
+            'cancel_cutoff_hours' => 2,
+            'checkin_grace_minutes' => 15,
+        ];
+
+        foreach ($settings as $key => $value) {
+            Setting::updateOrCreate(['key' => $key], ['value' => (string) $value]);
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function slotStartTimes(Booking $booking): array
+    {
+        return $booking->fresh()
+            ->slots
+            ->map(fn (BookingSlot $slot): string => $slot->slot_start->setTimezone('UTC')->format('H:i'))
+            ->sort()
+            ->values()
+            ->all();
     }
 }

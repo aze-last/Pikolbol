@@ -63,6 +63,11 @@ class Booking extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function rentals(): HasMany
+    {
+        return $this->hasMany(BookingRental::class);
+    }
+
     public function isHoldActive(): bool
     {
         return $this->status === BookingStatus::PendingPayment && $this->hold_expires_at !== null && $this->hold_expires_at->isFuture();

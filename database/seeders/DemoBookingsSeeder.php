@@ -2,14 +2,17 @@
 
 namespace Database\Seeders;
 
+use App\Enums\BookingRentalStatus;
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Booking;
+use App\Models\BookingRental;
 use App\Models\BookingSlot;
 use App\Models\Court;
 use App\Models\Payment;
+use App\Models\RentalItem;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -134,5 +137,63 @@ class DemoBookingsSeeder extends Seeder
                 'note' => null,
             ]
         );
+
+        $paddle = RentalItem::firstOrCreate(['name' => 'Carbon Paddle'], [
+            'stock_total' => 12,
+            'price_per_block_centavos' => 5000,
+            'block_minutes' => 60,
+            'late_fee_per_block_centavos' => 2500,
+            'deposit_centavos' => 10000,
+            'is_active' => true,
+        ]);
+
+        $ballSet = RentalItem::firstOrCreate(['name' => '3-Ball Set'], [
+            'stock_total' => 20,
+            'price_per_block_centavos' => 3000,
+            'block_minutes' => 60,
+            'late_fee_per_block_centavos' => 1500,
+            'deposit_centavos' => null,
+            'is_active' => true,
+        ]);
+
+        $walkInBooking = Booking::where('public_token', 'demo-walk-in-001')->first();
+        if ($walkInBooking !== null) {
+            BookingRental::firstOrCreate(
+                ['booking_id' => $walkInBooking->id, 'rental_item_id' => $paddle->id],
+                [
+                    'customer_name' => $walkInBooking->customer_name,
+                    'customer_phone' => $walkInBooking->customer_phone,
+                    'qty' => 2,
+                    'price_centavos' => 10000,
+                    'deposit_centavos' => 20000,
+                    'start_at' => $walkInBooking->start_at,
+                    'due_at' => $walkInBooking->end_at,
+                    'status' => BookingRentalStatus::Out,
+                    'issued_at' => $walkInBooking->start_at,
+                    'late_fee_centavos' => 0,
+                    'fee_waived' => false,
+                ]
+            );
+        }
+
+        $court2Booking = Booking::where('public_token', 'demo-court-2-002')->first();
+        if ($court2Booking !== null) {
+            BookingRental::firstOrCreate(
+                ['booking_id' => $court2Booking->id, 'rental_item_id' => $ballSet->id],
+                [
+                    'customer_name' => $court2Booking->customer_name,
+                    'customer_phone' => $court2Booking->customer_phone,
+                    'qty' => 1,
+                    'price_centavos' => 3000,
+                    'deposit_centavos' => 0,
+                    'start_at' => $court2Booking->start_at,
+                    'due_at' => $court2Booking->end_at,
+                    'status' => BookingRentalStatus::Reserved,
+                    'issued_at' => null,
+                    'late_fee_centavos' => 0,
+                    'fee_waived' => false,
+                ]
+            );
+        }
     }
 }
