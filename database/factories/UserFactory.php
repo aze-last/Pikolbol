@@ -27,11 +27,11 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'phone' => '+639'.fake()->unique()->numerify('#########'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'phone' => '+639'.fake()->unique()->numerify('#########'),
             'role' => UserRole::Player,
             'skill_level' => null,
             'is_active' => true,
@@ -48,6 +48,9 @@ class UserFactory extends Factory
         ]);
     }
 
+    /**
+     * Indicate that the user is an admin.
+     */
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -55,6 +58,9 @@ class UserFactory extends Factory
         ]);
     }
 
+    /**
+     * Indicate that the user is staff.
+     */
     public function staff(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -62,6 +68,9 @@ class UserFactory extends Factory
         ]);
     }
 
+    /**
+     * Indicate that the user is inactive.
+     */
     public function inactive(): static
     {
         return $this->state(fn (array $attributes) => [
