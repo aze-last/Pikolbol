@@ -97,7 +97,7 @@
   - **Booking pass**: ticket card with assigned court, QR code, Add to calendar, Get directions, Share, Cancel/Move, skippable confirmation animation (`<= 1.2 s`, `prefers-reduced-motion` safe).
   - **Find my booking** & **Venue info** + optional **Auth/Profile**.
 - **Exit gate:** Mobile-first (`360px`+) & a11y (`>= 48px` tap targets, WCAG AA contrast) + `break-ui` worst-case data checks + < 2 s 4G budget; `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[ ]`
+- **Status:** `[x]` Done
 
 ---
 
@@ -108,7 +108,7 @@
   - `open_play_sessions` & `open_play_signups` (slot blocking, capacity, skill range, Staff roster & Mark attended, Player Open Play board Join/Leave).
   - `Notifier` interface + email notifications (created, payment verified/rejected, hold expiring, cancelled/moved, 2-hour pre-start reminder).
 - **Exit gate:** Feature tests for capacity/skill limits, slot blocking, and queued notifications; `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[ ]`
+- **Status:** `[x]` Done
 
 ---
 

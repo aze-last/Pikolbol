@@ -6,7 +6,7 @@
     @endif
 
     @if ($queueError)
-        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-4 py-3 text-sm font-medium text-[var(--clay)]">
+        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-4 py-3 text-sm font-medium text-[var(--clay-ink)]">
             {{ $queueError }}
         </div>
     @endif
@@ -63,10 +63,10 @@
                 @php
                     $booking = $payment->booking;
                     $statusStyles = [
-                        'pending' => 'bg-[var(--amber)]/15 text-[var(--amber)] border-[var(--amber)]/30',
-                        'verified' => 'bg-[var(--court)]/15 text-[var(--court)] border-[var(--court)]/30',
-                        'rejected' => 'bg-[var(--clay)]/15 text-[var(--clay)] border-[var(--clay)]/30',
-                        'refunded' => 'bg-[var(--sky)]/15 text-[var(--sky)] border-[var(--sky)]/30',
+                        'pending' => 'bg-[var(--amber)]/20 text-[var(--amber-ink)] border-[var(--amber)]/40',
+                        'verified' => 'bg-[var(--court)]/15 text-[var(--court-dark)] border-[var(--court)]/30',
+                        'rejected' => 'bg-[var(--clay)]/15 text-[var(--clay-ink)] border-[var(--clay)]/30',
+                        'refunded' => 'bg-[var(--sky)]/15 text-[var(--sky-ink)] border-[var(--sky)]/30',
                     ];
                     $badgeClass = $statusStyles[$payment->status->value] ?? 'bg-[var(--paper)] text-[var(--ink)] border-[var(--line)]';
                 @endphp
@@ -110,11 +110,11 @@
                                 </span>
                                 @if ($booking->hold_expires_at)
                                     @if ($booking->hold_expires_at->isFuture())
-                                        <span class="shrink-0 rounded-full bg-[var(--amber)]/15 px-2.5 py-0.5 font-semibold text-[var(--amber)] tabular-nums">
+                                        <span class="shrink-0 rounded-full bg-[var(--amber)]/15 px-2.5 py-0.5 font-semibold text-[var(--amber-ink)] tabular-nums">
                                             Hold {{ (int) now('UTC')->diffInMinutes($booking->hold_expires_at) }}m left
                                         </span>
                                     @else
-                                        <span class="shrink-0 rounded-full bg-[var(--clay)]/15 px-2.5 py-0.5 font-semibold text-[var(--clay)]">
+                                        <span class="shrink-0 rounded-full bg-[var(--clay)]/15 px-2.5 py-0.5 font-semibold text-[var(--clay-ink)]">
                                             Hold expired
                                         </span>
                                     @endif
@@ -160,7 +160,7 @@
                             <button
                                 type="button"
                                 wire:click="startReject({{ $payment->id }})"
-                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--clay)] px-4 text-sm font-semibold text-[var(--clay)] sm:hover:bg-[var(--clay)]/10"
+                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--clay)] px-4 text-sm font-semibold text-[var(--clay-ink)] sm:hover:bg-[var(--clay)]/10"
                             >
                                 Reject
                             </button>
@@ -168,7 +168,7 @@
                             <button
                                 type="button"
                                 wire:click="startRefund({{ $payment->id }})"
-                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--sky)] px-4 text-sm font-semibold text-[var(--sky)] sm:hover:bg-[var(--sky)]/10"
+                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--sky)] px-4 text-sm font-semibold text-[var(--sky-ink)] sm:hover:bg-[var(--sky)]/10"
                             >
                                 Mark Refunded
                             </button>
@@ -245,14 +245,14 @@
                             placeholder="e.g., Blurry receipt or wrong reference"
                             class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                         >
-                        @error('rejectReason') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('rejectReason') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
                 </div>
                 <div class="mt-4 flex gap-2">
                     <button type="button" wire:click="cancelReject" class="min-h-11 flex-1 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">
                         Cancel
                     </button>
-                    <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--clay)] text-sm font-semibold text-white">
+                    <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--clay-ink)] text-sm font-semibold text-white">
                         Confirm Reject
                     </button>
                 </div>
@@ -277,14 +277,14 @@
                             placeholder="e.g., Rainout refund or duplicate transfer"
                             class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                         >
-                        @error('refundReason') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('refundReason') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
                 </div>
                 <div class="mt-4 flex gap-2">
                     <button type="button" wire:click="cancelRefund" class="min-h-11 flex-1 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">
                         Cancel
                     </button>
-                    <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--sky)] text-sm font-semibold text-white">
+                    <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--sky)] text-sm font-semibold text-[var(--ink)]">
                         Confirm Refund
                     </button>
                 </div>

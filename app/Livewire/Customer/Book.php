@@ -1,0 +1,497 @@
+<?php
+
+namespace App\Livewire\Customer;
+
+use App\Enums\BookingSource;
+use App\Enums\BookingStatus;
+use App\Enums\CourtType;
+use App\Enums\OpenPlaySessionStatus;
+use App\Exceptions\BookingRuleException;
+use App\Exceptions\RentalRuleException;
+use App\Exceptions\SlotConflictException;
+use App\Models\Booking;
+use App\Models\Court;
+use App\Models\OpenPlaySession;
+use App\Models\RentalItem;
+use App\Services\BookingService;
+use App\Services\CustomerAvailabilityService;
+use App\Services\RentalService;
+use App\Services\SettingService;
+use App\Services\SiteSettingService;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+#[Layout('layouts.customer')]
+class Book extends Component
+{
+    public string $selectedDate = '';
+
+    public int $durationMinutes = 60;
+
+    public string $preference = 'any';
+
+    public string $selectedStartAt = '';
+
+    /** @var array<string, int> */
+    public array $rentalQuantities = [];
+
+    public bool $showRentals = false;
+
+    public bool $showConfirmSheet = false;
+
+    public string $customerName = '';
+
+    public string $customerPhone = '';
+
+    public string $conflictError = '';
+
+    /** @var list<array<string, mixed>> */
+    public array $nearestAlternatives = [];
+
+    public int $minDuration = 60;
+
+    public int $maxDuration = 120;
+
+    public int $slotStep = 30;
+
+    public function mount(
+        SettingService $settings,
+        CustomerAvailabilityService $availability,
+    ): void {
+        if (! $this->tablesReady()) {
+            $this->selectedDate = CarbonImmutable::now('Asia/Manila')->format('Y-m-d');
+
+            return;
+        }
+
+        $this->slotStep = max(15, $settings->getInt('slot_minutes', 30));
+        $this->minDuration = $settings->getInt('min_booking_minutes', 60);
+        $this->maxDuration = $settings->getInt('max_booking_minutes', 120);
+
+        $requestedDuration = (int) request()->query('duration', $this->minDuration);
+        if (
+            $requestedDuration >= $this->minDuration
+            && $requestedDuration <= $this->maxDuration
+            && ($requestedDuration % $this->slotStep) === 0
+        ) {
+            $this->durationMinutes = $requestedDuration;
+        } else {
+            $this->durationMinutes = $this->minDuration;
+        }
+
+        $requestedPref = (string) request()->query('preference', 'any');
+        if (in_array($requestedPref, ['any', 'indoor', 'outdoor'], true)) {
+            $this->preference = $requestedPref;
+        }
+
+        if (auth()->check()) {
+            $this->customerName = (string) auth()->user()?->name;
+            $this->customerPhone = (string) (auth()->user()?->phone ?? '');
+        }
+
+        $todayManila = CarbonImmutable::now('Asia/Manila')->startOfDay();
+        $requestedDate = (string) request()->query('date', '');
+
+        if ($requestedDate !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $requestedDate) === 1) {
+            $this->selectedDate = $requestedDate;
+        } else {
+            $this->selectedDate = $todayManila->format('Y-m-d');
+            $maxDays = min(7, max(1, $settings->getInt('max_advance_days', 7)));
+            for ($offset = 0; $offset < $maxDays; $offset++) {
+                $candidate = $todayManila->addDays($offset)->format('Y-m-d');
+                try {
+                    $day = $availability->dayAvailability($candidate, $this->durationMinutes, $this->courtPreferenceEnum());
+                    if ($day['first_available'] !== null) {
+                        $this->selectedDate = $candidate;
+                        break;
+                    }
+                } catch (BookingRuleException) {
+                    continue;
+                }
+            }
+        }
+    }
+
+    public function selectDate(string $date): void
+    {
+        $this->selectedDate = $date;
+        $this->selectedStartAt = '';
+        $this->conflictError = '';
+        $this->nearestAlternatives = [];
+    }
+
+    public function setPreference(string $preference): void
+    {
+        if (! in_array($preference, ['any', 'indoor', 'outdoor'], true)) {
+            return;
+        }
+
+        $this->preference = $preference;
+        $this->selectedStartAt = '';
+        $this->conflictError = '';
+        $this->nearestAlternatives = [];
+    }
+
+    public function increaseDuration(): void
+    {
+        $next = $this->durationMinutes + $this->slotStep;
+        if ($next <= $this->maxDuration) {
+            $this->durationMinutes = $next;
+            $this->selectedStartAt = '';
+            $this->conflictError = '';
+        }
+    }
+
+    public function decreaseDuration(): void
+    {
+        $prev = $this->durationMinutes - $this->slotStep;
+        if ($prev >= $this->minDuration) {
+            $this->durationMinutes = $prev;
+            $this->selectedStartAt = '';
+            $this->conflictError = '';
+        }
+    }
+
+    public function selectTime(string $startAtIso): void
+    {
+        $this->selectedStartAt = $startAtIso;
+        $this->conflictError = '';
+        $this->nearestAlternatives = [];
+    }
+
+    public function selectFirstAvailable(CustomerAvailabilityService $availability): void
+    {
+        if (! $this->tablesReady()) {
+            return;
+        }
+
+        try {
+            $day = $availability->dayAvailability(
+                $this->selectedDate,
+                $this->durationMinutes,
+                $this->courtPreferenceEnum()
+            );
+
+            if ($day['first_available'] !== null) {
+                $this->selectedStartAt = (string) $day['first_available']['start_at'];
+                $this->conflictError = '';
+                $this->nearestAlternatives = [];
+            }
+        } catch (BookingRuleException) {
+            // Leave unselected if date unavailable
+        }
+    }
+
+    public function toggleRentals(): void
+    {
+        $this->showRentals = ! $this->showRentals;
+    }
+
+    public function incrementRental(string $code): void
+    {
+        $current = (int) ($this->rentalQuantities[$code] ?? 0);
+        $item = RentalItem::query()->where('code', $code)->where('is_active', true)->first();
+
+        if ($item === null) {
+            return;
+        }
+
+        if ($current < $item->stock_total) {
+            $this->rentalQuantities[$code] = $current + 1;
+        }
+    }
+
+    public function decrementRental(string $code): void
+    {
+        $current = (int) ($this->rentalQuantities[$code] ?? 0);
+        if ($current <= 1) {
+            unset($this->rentalQuantities[$code]);
+        } else {
+            $this->rentalQuantities[$code] = $current - 1;
+        }
+    }
+
+    public function openConfirmSheet(): void
+    {
+        if ($this->selectedStartAt === '') {
+            return;
+        }
+
+        $this->conflictError = '';
+        $this->nearestAlternatives = [];
+        $this->showConfirmSheet = true;
+    }
+
+    public function closeConfirmSheet(): void
+    {
+        $this->showConfirmSheet = false;
+        $this->conflictError = '';
+        $this->nearestAlternatives = [];
+    }
+
+    public function pickNearestAlternative(string $startAtIso): void
+    {
+        $this->selectedStartAt = $startAtIso;
+        $this->conflictError = '';
+        $this->nearestAlternatives = [];
+    }
+
+    public function holdCourt(
+        BookingService $bookingService,
+        RentalService $rentalService,
+        CustomerAvailabilityService $availability,
+    ): void {
+        if (! $this->tablesReady()) {
+            return;
+        }
+
+        $validated = $this->validate([
+            'selectedStartAt' => ['required', 'string'],
+            'durationMinutes' => ['required', 'integer'],
+            'customerName' => ['required', 'string', 'max:120'],
+            'customerPhone' => ['required', 'string', 'max:30'],
+        ], [
+            'selectedStartAt.required' => 'Please pick a play time first.',
+            'customerName.required' => 'Please enter your name.',
+            'customerPhone.required' => 'Please enter your mobile number.',
+        ]);
+
+        $preferenceEnum = $this->courtPreferenceEnum();
+        $startUtc = CarbonImmutable::parse($validated['selectedStartAt'])->utc();
+        $duration = (int) $validated['durationMinutes'];
+
+        try {
+            $booking = DB::transaction(function () use (
+                $validated,
+                $preferenceEnum,
+                $startUtc,
+                $duration,
+                $bookingService,
+                $rentalService,
+            ) {
+                $actor = auth()->user();
+
+                $created = $bookingService->createBooking([
+                    'customer_name' => trim($validated['customerName']),
+                    'customer_phone' => trim($validated['customerPhone']),
+                    'start_at' => $startUtc,
+                    'duration_minutes' => $duration,
+                    'source' => BookingSource::Online,
+                    'court_preference' => $preferenceEnum,
+                    'strict_preference' => $preferenceEnum !== null,
+                ], $actor);
+
+                foreach ($this->rentalQuantities as $code => $qty) {
+                    if ($qty <= 0) {
+                        continue;
+                    }
+
+                    $item = RentalItem::query()
+                        ->where('code', $code)
+                        ->where('is_active', true)
+                        ->first();
+
+                    if ($item === null) {
+                        throw new RentalRuleException('Selected rental item is no longer available.');
+                    }
+
+                    $rentalService->attachToBooking($item, $created, (int) $qty, $actor);
+                }
+
+                return $created;
+            });
+
+            if (Route::has('customer.pay')) {
+                $this->redirectRoute('customer.pay', ['token' => $booking->public_token], navigate: false);
+            } else {
+                session()->flash('held_token', $booking->public_token);
+            }
+        } catch (SlotConflictException) {
+            $this->conflictError = 'That time was just taken — pick a nearby time below.';
+            $this->nearestAlternatives = $availability->nearestAlternatives($startUtc, $duration, $preferenceEnum, 4);
+        } catch (BookingRuleException|RentalRuleException $e) {
+            $this->conflictError = $e->getMessage();
+        }
+    }
+
+    public function render(
+        SettingService $settings,
+        SiteSettingService $siteSettings,
+        CustomerAvailabilityService $availability,
+    ): View {
+        if (! $this->tablesReady()) {
+            return view('livewire.customer.book', [
+                'tablesReady' => false,
+                'headline' => 'Book your pickleball court in two taps.',
+                'heroImageUrl' => null,
+                'totalCourts' => 0,
+                'courtsInUse' => 0,
+                'dateChips' => [],
+                'periods' => ['morning' => [], 'afternoon' => [], 'evening' => []],
+                'firstAvailable' => null,
+                'rentalItems' => [],
+                'selectedSlot' => null,
+                'rentalsTotalCentavos' => 0,
+                'grandTotalCentavos' => 0,
+                'cancelPolicyText' => 'Free cancellation up to 2 hours before start.',
+                'holdMinutes' => 30,
+                'upcomingOpenPlay' => collect(),
+                'faqText' => '',
+                'houseRules' => '',
+                'venueAddress' => 'Metro Manila',
+                'directionsUrl' => 'https://www.google.com/maps/search/?api=1&query=Pikolbol+Club',
+            ]);
+        }
+
+        $branding = $siteSettings->all();
+        $headline = trim((string) ($branding['hero_headline'] ?? ''));
+        if ($headline === '') {
+            $headline = 'Book your pickleball court in two taps.';
+        }
+
+        $nowUtc = CarbonImmutable::now('UTC');
+        $totalCourts = Court::query()->where('is_active', true)->count();
+        $courtsInUse = Booking::query()
+            ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::CheckedIn, BookingStatus::PendingVerification, BookingStatus::PendingPayment])
+            ->where('start_at', '<=', $nowUtc)
+            ->where('end_at', '>', $nowUtc)
+            ->distinct('court_id')
+            ->count('court_id');
+
+        $todayManila = CarbonImmutable::now('Asia/Manila')->startOfDay();
+        $maxDays = min(7, max(1, $settings->getInt('max_advance_days', 7)));
+        $preferenceEnum = $this->courtPreferenceEnum();
+
+        $dateChips = [];
+        for ($i = 0; $i < $maxDays; $i++) {
+            $d = $todayManila->addDays($i);
+            $dateStr = $d->format('Y-m-d');
+            $hasOpenings = false;
+
+            try {
+                $probe = $availability->dayAvailability($dateStr, $this->durationMinutes, $preferenceEnum);
+                $hasOpenings = $probe['first_available'] !== null;
+            } catch (BookingRuleException) {
+                $hasOpenings = false;
+            }
+
+            $dateChips[] = [
+                'date' => $dateStr,
+                'dayLabel' => $i === 0 ? 'Today' : ($i === 1 ? 'Tomorrow' : $d->format('D')),
+                'dateLabel' => $d->format('M j'),
+                'hasOpenings' => $hasOpenings,
+            ];
+        }
+
+        $dayData = [
+            'periods' => ['morning' => [], 'afternoon' => [], 'evening' => []],
+            'first_available' => null,
+            'rental_items' => [],
+        ];
+
+        try {
+            $dayData = $availability->dayAvailability($this->selectedDate, $this->durationMinutes, $preferenceEnum);
+        } catch (BookingRuleException) {
+            // Keep empty fallback for invalid/out-of-range query
+        }
+
+        $allSlots = array_merge(
+            $dayData['periods']['morning'],
+            $dayData['periods']['afternoon'],
+            $dayData['periods']['evening']
+        );
+
+        $selectedSlot = null;
+        foreach ($allSlots as $slot) {
+            if ($slot['start_at'] === $this->selectedStartAt) {
+                $selectedSlot = $slot;
+                break;
+            }
+        }
+
+        $rentalsTotalCentavos = 0;
+        foreach ($dayData['rental_items'] as $item) {
+            $qty = (int) ($this->rentalQuantities[$item['code']] ?? 0);
+            if ($qty > 0) {
+                $blocks = max(1, (int) ceil($this->durationMinutes / max(1, (int) $item['block_minutes'])));
+                $rentalsTotalCentavos += ((int) $item['price_per_block_centavos']) * $blocks * $qty;
+            }
+        }
+
+        $courtPriceCentavos = $selectedSlot !== null ? (int) $selectedSlot['price_centavos'] : 0;
+        $grandTotalCentavos = $courtPriceCentavos + $rentalsTotalCentavos;
+
+        $upcomingOpenPlay = collect();
+        if (Schema::hasTable('open_play_sessions')) {
+            $upcomingOpenPlay = OpenPlaySession::query()
+                ->with(['court', 'signups'])
+                ->where('status', OpenPlaySessionStatus::Scheduled)
+                ->where('end_at', '>', $nowUtc)
+                ->orderBy('start_at')
+                ->limit(4)
+                ->get()
+                ->map(function (OpenPlaySession $session): array {
+                    $taken = $session->signups->filter(fn ($s): bool => $s->status->occupiesSpot())->count();
+
+                    return [
+                        'title' => $session->title,
+                        'start_manila' => $session->start_at->toImmutable()->setTimezone('Asia/Manila'),
+                        'end_manila' => $session->end_at->toImmutable()->setTimezone('Asia/Manila'),
+                        'court_type' => ucfirst($session->court?->type?->value ?? 'court'),
+                        'skill_label' => $session->skillRangeLabel(),
+                        'price_centavos' => $session->price_per_player_centavos,
+                        'spots_left' => max(0, $session->max_players - $taken),
+                    ];
+                });
+        }
+
+        $venueName = ($branding['venue_name'] ?? '') !== ''
+            ? $branding['venue_name']
+            : (string) $settings->get('venue_name', 'Pikolbol Club');
+        $venueAddress = (string) $settings->get('venue_address', 'Metro Manila');
+
+        return view('livewire.customer.book', [
+            'tablesReady' => true,
+            'headline' => $headline,
+            'heroImageUrl' => ($branding['hero_image_path'] ?? '') !== '' ? Storage::disk('public')->url($branding['hero_image_path']) : null,
+            'totalCourts' => $totalCourts,
+            'courtsInUse' => $courtsInUse,
+            'dateChips' => $dateChips,
+            'periods' => $dayData['periods'],
+            'firstAvailable' => $dayData['first_available'],
+            'rentalItems' => $dayData['rental_items'],
+            'selectedSlot' => $selectedSlot,
+            'rentalsTotalCentavos' => $rentalsTotalCentavos,
+            'grandTotalCentavos' => $grandTotalCentavos,
+            'cancelPolicyText' => (string) $settings->get('cancellation_policy_text', 'Free cancellation up to 2 hours before start.'),
+            'holdMinutes' => $settings->getInt('payment_hold_minutes', 30),
+            'upcomingOpenPlay' => $upcomingOpenPlay,
+            'faqText' => trim((string) ($branding['faq_text'] ?? '')),
+            'houseRules' => trim((string) ($branding['house_rules'] ?? '')),
+            'venueAddress' => $venueAddress,
+            'directionsUrl' => 'https://www.google.com/maps/search/?api=1&query='.urlencode(trim($venueName.' '.$venueAddress)),
+        ]);
+    }
+
+    private function courtPreferenceEnum(): ?CourtType
+    {
+        return match ($this->preference) {
+            'indoor' => CourtType::Indoor,
+            'outdoor' => CourtType::Outdoor,
+            default => null,
+        };
+    }
+
+    private function tablesReady(): bool
+    {
+        return Schema::hasTable('courts')
+            && Schema::hasTable('settings')
+            && Schema::hasTable('operating_hours');
+    }
+}

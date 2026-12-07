@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Contracts\Notifier;
 use App\Contracts\PaymentGateway;
 use App\Models\BookingRental;
+use App\Models\OpenPlaySession;
 use App\Policies\AdminAccessPolicy;
+use App\Policies\OpenPlayPolicy;
 use App\Policies\RentalPolicy;
+use App\Services\EmailNotifier;
 use App\Services\ManualPaymentGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -21,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PaymentGateway::class, ManualPaymentGateway::class);
+        $this->app->bind(Notifier::class, EmailNotifier::class);
     }
 
     /**
@@ -30,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('admin-access', [AdminAccessPolicy::class, 'access']);
         Gate::policy(BookingRental::class, RentalPolicy::class);
+        Gate::policy(OpenPlaySession::class, OpenPlayPolicy::class);
 
         RateLimiter::for('login', function (Request $request): Limit {
             return Limit::perMinute(5)->by($request->ip().'|'.strtolower((string) $request->input('identifier', '')));

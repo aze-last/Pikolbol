@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['user_id', 'public_token', 'customer_name', 'customer_phone', 'court_id', 'start_at', 'end_at', 'status', 'source', 'total_centavos', 'paid_centavos', 'notes', 'hold_expires_at', 'checked_in_at', 'cancelled_at', 'cancel_reason'])]
+#[Fillable(['user_id', 'public_token', 'customer_name', 'customer_phone', 'court_id', 'start_at', 'end_at', 'status', 'source', 'total_centavos', 'paid_centavos', 'notes', 'hold_expires_at', 'checked_in_at', 'cancelled_at', 'reminder_sent_at', 'hold_reminder_sent_at', 'cancel_reason'])]
 class Booking extends Model
 {
     use HasFactory;
@@ -36,6 +36,8 @@ class Booking extends Model
             'hold_expires_at' => 'datetime',
             'checked_in_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'reminder_sent_at' => 'datetime',
+            'hold_reminder_sent_at' => 'datetime',
             'total_centavos' => 'integer',
             'paid_centavos' => 'integer',
             'status' => BookingStatus::class,

@@ -36,7 +36,7 @@
     @endif
 
     @if ($projectedFee > 0 && ! $rental->fee_waived)
-        <p class="rounded-lg bg-[var(--clay)]/10 px-2 py-1 text-xs font-semibold text-[var(--clay)] tabular-nums">
+        <p class="rounded-lg bg-[var(--clay)]/10 px-2 py-1 text-xs font-semibold text-[var(--clay-ink)] tabular-nums">
             Late fee: ₱{{ number_format($projectedFee / 100, 2) }}
         </p>
     @elseif ($rental->fee_waived)
@@ -44,7 +44,7 @@
     @endif
 
     @if ($rental->charge_centavos !== null)
-        <p class="text-xs font-semibold text-[var(--clay)] tabular-nums">
+        <p class="text-xs font-semibold text-[var(--clay-ink)] tabular-nums">
             Incident charge: ₱{{ number_format($rental->charge_centavos / 100, 2) }}
         </p>
     @endif
@@ -82,7 +82,7 @@
             <button
                 type="button"
                 wire:click="openDamageModal({{ $rental->id }})"
-                class="min-h-11 rounded-xl border border-[var(--clay)]/40 bg-[var(--card)] px-3 text-xs font-semibold text-[var(--clay)] sm:hover:bg-[var(--clay)]/10"
+                class="min-h-11 rounded-xl border border-[var(--clay)]/40 bg-[var(--card)] px-3 text-xs font-semibold text-[var(--clay-ink)] sm:hover:bg-[var(--clay)]/10"
             >
                 Lost/Damaged
             </button>

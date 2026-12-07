@@ -76,7 +76,11 @@
                         class="hidden md:inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[var(--ink-soft)] sm:hover:bg-black/5"
                         aria-label="Toggle sidebar width"
                     >
-                        <span aria-hidden="true">&#9776;</span>
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="4" y1="6" x2="20" y2="6" />
+                            <line x1="4" y1="12" x2="20" y2="12" />
+                            <line x1="4" y1="18" x2="20" y2="18" />
+                        </svg>
                     </button>
                 </div>
 
@@ -113,6 +117,9 @@
                     </a>
                     <a href="{{ route('front-desk.customers') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('front-desk.customers') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
                         Customers
+                    </a>
+                    <a href="{{ route('front-desk.open-play') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('front-desk.open-play') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                        Open Play
                     </a>
                     @if (auth()->user()?->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.dashboard') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
@@ -162,7 +169,11 @@
                                 class="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)]"
                                 aria-label="Open navigation"
                             >
-                                <span aria-hidden="true">&#9776;</span>
+                                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="4" y1="6" x2="20" y2="6" />
+                                    <line x1="4" y1="12" x2="20" y2="12" />
+                                    <line x1="4" y1="18" x2="20" y2="18" />
+                                </svg>
                             </button>
 
                             <div class="flex items-center gap-1">
@@ -201,7 +212,10 @@
                                 New booking
                             </button>
                             <button type="button" @click="showToast('No new notifications')" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)]" aria-label="Notifications">
-                                <span aria-hidden="true">&#128276;</span>
+                                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                </svg>
                             </button>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

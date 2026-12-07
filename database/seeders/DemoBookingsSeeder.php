@@ -5,12 +5,14 @@ namespace Database\Seeders;
 use App\Enums\BookingRentalStatus;
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
+use App\Enums\OpenPlaySessionStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Booking;
 use App\Models\BookingRental;
 use App\Models\BookingSlot;
 use App\Models\Court;
+use App\Models\OpenPlaySession;
 use App\Models\Payment;
 use App\Models\RentalItem;
 use Illuminate\Database\Seeder;
@@ -195,5 +197,47 @@ class DemoBookingsSeeder extends Seeder
                 ]
             );
         }
+
+        // Demo Open Play session tomorrow evening (18:00-20:00 Manila) blocking Court 2 slots
+        $openPlayStartUtc = $nowManila->copy()->addDay()->setTime(18, 0, 0)->tz('UTC');
+        $openPlayEndUtc = $openPlayStartUtc->copy()->addHours(2);
+        $openPlayBooking = Booking::firstOrCreate(
+            ['public_token' => 'demo-open-play-004'],
+            [
+                'user_id' => null,
+                'customer_name' => 'Open Play: Club Night Mixer',
+                'customer_phone' => '+639170000001',
+                'court_id' => $court2->id,
+                'start_at' => $openPlayStartUtc,
+                'end_at' => $openPlayEndUtc,
+                'status' => BookingStatus::Confirmed,
+                'source' => BookingSource::Staff,
+                'total_centavos' => 0,
+                'paid_centavos' => 0,
+            ]
+        );
+
+        for ($offset = 0; $offset < 120; $offset += 30) {
+            BookingSlot::firstOrCreate(
+                ['court_id' => $court2->id, 'slot_start' => $openPlayStartUtc->copy()->addMinutes($offset)],
+                ['booking_id' => $openPlayBooking->id]
+            );
+        }
+
+        OpenPlaySession::firstOrCreate(
+            ['booking_id' => $openPlayBooking->id],
+            [
+                'title' => 'Club Night Mixer',
+                'court_id' => $court2->id,
+                'start_at' => $openPlayStartUtc,
+                'end_at' => $openPlayEndUtc,
+                'max_players' => 8,
+                'min_skill' => 2.5,
+                'max_skill' => 4.0,
+                'price_per_player_centavos' => 25000,
+                'status' => OpenPlaySessionStatus::Scheduled,
+                'notes' => 'Rotational doubles mixer — balls provided.',
+            ]
+        );
     }
 }

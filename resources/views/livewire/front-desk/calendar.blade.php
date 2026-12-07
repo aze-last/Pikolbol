@@ -54,12 +54,12 @@
 
     @php
         $statusStyles = [
-            'pending' => 'bg-[var(--amber)]/15 text-[var(--amber)] border-[var(--amber)]/30',
-            'confirmed' => 'bg-[var(--sky)]/15 text-[var(--sky)] border-[var(--sky)]/30',
-            'checked_in' => 'bg-[var(--court)]/15 text-[var(--court)] border-[var(--court)]/30',
-            'completed' => 'bg-[var(--ball)]/20 text-[var(--court-dark)] border-[var(--ball)]/40',
-            'cancelled' => 'bg-[var(--clay)]/15 text-[var(--clay)] border-[var(--clay)]/30',
-            'no_show' => 'bg-[var(--clay)]/10 text-[var(--clay)] border-[var(--clay)]/20',
+            'pending' => 'bg-[var(--amber)]/20 text-[var(--amber-ink)] border-[var(--amber)]/40',
+            'confirmed' => 'bg-[var(--sky)]/15 text-[var(--sky-ink)] border-[var(--sky)]/30',
+            'checked_in' => 'bg-[var(--court)]/15 text-[var(--court-dark)] border-[var(--court)]/30',
+            'completed' => 'bg-[var(--ball)]/30 text-[var(--court-dark)] border-[var(--ball)]/60',
+            'cancelled' => 'bg-[var(--clay)]/15 text-[var(--clay-ink)] border-[var(--clay)]/30',
+            'no_show' => 'bg-[var(--clay)]/10 text-[var(--clay-ink)] border-[var(--clay)]/20',
         ];
     @endphp
 
@@ -103,7 +103,7 @@
                                         <button
                                             type="button"
                                             wire:click="selectBooking({{ $cellBooking->id }})"
-                                            class="w-full rounded-xl border {{ $style }} p-2 text-left"
+                                            class="min-h-11 w-full rounded-xl border {{ $style }} p-2 text-left"
                                         >
                                             <div class="truncate text-sm font-semibold">{{ $cellBooking->customer_name }}</div>
                                             <div class="mt-0.5 text-xs text-[var(--ink-soft)]">
@@ -175,7 +175,7 @@
                 <button
                     type="button"
                     wire:click="selectBooking({{ $b->id }})"
-                    class="w-full rounded-2xl border {{ $style }} p-3 text-left"
+                    class="min-h-11 w-full rounded-2xl border {{ $style }} p-3 text-left"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
@@ -230,7 +230,7 @@
 
                 <form wire:submit="createWalkIn" class="flex flex-1 flex-col gap-3 p-4">
                     @if ($walkInError)
-                        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-3 py-2 text-sm font-medium text-[var(--clay)]">
+                        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-3 py-2 text-sm font-medium text-[var(--clay-ink)]">
                             {{ $walkInError }}
                         </div>
                     @endif
@@ -242,13 +242,13 @@
                                 <option value="{{ $court->id }}">{{ $court->name }}</option>
                             @endforeach
                         </select>
-                        @error('walkInCourtId') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInCourtId') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Start time
                         <input type="time" wire:model="walkInStartTime" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        @error('walkInStartTime') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInStartTime') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
@@ -258,25 +258,25 @@
                             <option value="90">90 minutes</option>
                             <option value="120">120 minutes</option>
                         </select>
-                        @error('walkInDuration') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInDuration') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Customer name
                         <input type="text" wire:model="walkInName" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        @error('walkInName') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInName') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Phone
                         <input type="tel" wire:model="walkInPhone" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        @error('walkInPhone') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInPhone') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Notes
                         <textarea wire:model="walkInNotes" rows="3" class="rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"></textarea>
-                        @error('walkInNotes') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInNotes') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <div class="mt-auto flex gap-2 pt-2">
@@ -306,7 +306,7 @@
 
                 <div class="flex flex-1 flex-col gap-4 p-4">
                     @if ($drawerError)
-                        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-3 py-2 text-sm font-medium text-[var(--clay)]">
+                        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-3 py-2 text-sm font-medium text-[var(--clay-ink)]">
                             {{ $drawerError }}
                         </div>
                     @endif
@@ -344,19 +344,19 @@
                         <button type="button" wire:click="extendSelected(30)" class="min-h-11 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">
                             Extend +30m
                         </button>
-                        <button type="button" wire:click="markNoShowSelected" class="min-h-11 rounded-xl border border-[var(--clay)]/40 text-sm font-semibold text-[var(--clay)] sm:hover:bg-[var(--clay)]/10">
+                        <button type="button" wire:click="markNoShowSelected" class="min-h-11 rounded-xl border border-[var(--clay)]/40 text-sm font-semibold text-[var(--clay-ink)] sm:hover:bg-[var(--clay)]/10">
                             Mark No-Show
                         </button>
                     </div>
 
                     <form wire:submit="moveSelected" class="space-y-2 rounded-xl border border-[var(--line)] p-3">
                         <h3 class="text-sm font-semibold text-[var(--ink)]">Move Booking</h3>
-                        <select wire:model="moveCourtId" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <select wire:model="moveCourtId" aria-label="Move to court" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
                             @foreach ($courts as $court)
                                 <option value="{{ $court->id }}">{{ $court->name }}</option>
                             @endforeach
                         </select>
-                        <input type="time" wire:model="moveStartTime" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <input type="time" wire:model="moveStartTime" aria-label="New start time" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
                         <button type="submit" class="min-h-11 w-full rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
                             Move Booking
                         </button>
@@ -364,9 +364,9 @@
 
                     <form wire:submit="cancelSelected" class="space-y-2 rounded-xl border border-[var(--clay)]/30 p-3">
                         <h3 class="text-sm font-semibold text-[var(--ink)]">Cancel Booking</h3>
-                        <input type="text" wire:model="cancelReason" placeholder="Reason for cancellation" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        @error('cancelReason') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
-                        <button type="submit" class="min-h-11 w-full rounded-xl border border-[var(--clay)] text-sm font-semibold text-[var(--clay)] sm:hover:bg-[var(--clay)]/10">
+                        <input type="text" wire:model="cancelReason" aria-label="Reason for cancellation" placeholder="Reason for cancellation" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        @error('cancelReason') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
+                        <button type="submit" class="min-h-11 w-full rounded-xl border border-[var(--clay)] text-sm font-semibold text-[var(--clay-ink)] sm:hover:bg-[var(--clay)]/10">
                             Cancel Booking
                         </button>
                     </form>
@@ -378,16 +378,16 @@
                                 Queue
                             </a>
                         </div>
-                        <select wire:model="paymentMethod" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <select wire:model="paymentMethod" aria-label="Payment method" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
                             <option value="cash">Cash</option>
                             <option value="gcash">GCash</option>
                             <option value="maya">Maya</option>
                             <option value="bank">Bank Transfer</option>
                         </select>
-                        <input type="number" step="0.01" min="0.01" wire:model="paymentAmountPesos" placeholder="Amount (PHP)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
-                        @error('paymentAmountPesos') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
-                        <input type="text" wire:model="paymentReferenceNo" placeholder="Reference / OR number (optional)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        <input type="text" wire:model="paymentNote" placeholder="Note (optional)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <input type="number" step="0.01" min="0.01" wire:model="paymentAmountPesos" aria-label="Payment amount in PHP" placeholder="Amount (PHP)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
+                        @error('paymentAmountPesos') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
+                        <input type="text" wire:model="paymentReferenceNo" aria-label="Reference or OR number" placeholder="Reference / OR number (optional)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <input type="text" wire:model="paymentNote" aria-label="Payment note" placeholder="Note (optional)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
                         <button type="submit" class="min-h-11 w-full rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
                             Record Payment
                         </button>
@@ -426,15 +426,15 @@
                                 Board
                             </a>
                         </div>
-                        <select wire:model="rentalItemId" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <select wire:model="rentalItemId" aria-label="Rental item" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
                             @foreach ($availableRentalItems as $entry)
                                 <option value="{{ $entry['item']->id }}">
                                     {{ $entry['item']->name }} ({{ $entry['available'] }} left)
                                 </option>
                             @endforeach
                         </select>
-                        <input type="number" min="1" wire:model="rentalQty" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
-                        @error('rentalQty') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        <input type="number" min="1" wire:model="rentalQty" aria-label="Rental quantity" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
+                        @error('rentalQty') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                         <button type="submit" class="min-h-11 w-full rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
                             Add Rental
                         </button>

@@ -35,11 +35,11 @@
         </div>
         <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">No-Show Rate</p>
-            <p class="mt-2 text-2xl font-bold text-[var(--clay)] tabular-nums">{{ number_format($summary['no_show_rate'], 1) }}%</p>
+            <p class="mt-2 text-2xl font-bold text-[var(--clay-ink)] tabular-nums">{{ number_format($summary['no_show_rate'], 1) }}%</p>
         </div>
         <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">Cancel Rate</p>
-            <p class="mt-2 text-2xl font-bold text-[var(--amber)] tabular-nums">{{ number_format($summary['cancellation_rate'], 1) }}%</p>
+            <p class="mt-2 text-2xl font-bold text-[var(--amber-ink)] tabular-nums">{{ number_format($summary['cancellation_rate'], 1) }}%</p>
         </div>
     </div>
 

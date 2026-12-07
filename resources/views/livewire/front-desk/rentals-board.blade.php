@@ -6,7 +6,7 @@
     @endif
 
     @if ($boardError)
-        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-4 py-3 text-sm font-medium text-[var(--clay)]">
+        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-4 py-3 text-sm font-medium text-[var(--clay-ink)]">
             {{ $boardError }}
         </div>
     @endif
@@ -34,7 +34,7 @@
                 @foreach ($stockSummary as $entry)
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] px-3 py-1 text-xs font-medium text-[var(--ink)] tabular-nums">
                         <span>{{ $entry['item']->name }}</span>
-                        <span class="font-bold {{ $entry['available'] > 0 ? 'text-[var(--court)]' : 'text-[var(--clay)]' }}">
+                        <span class="font-bold {{ $entry['available'] > 0 ? 'text-[var(--court)]' : 'text-[var(--clay-ink)]' }}">
                             {{ $entry['available'] }} left
                         </span>
                     </span>
@@ -74,10 +74,10 @@
 
     @php
         $laneDefinitions = [
-            'reserved' => ['label' => 'Reserved', 'accent' => 'border-[var(--sky)]/40 text-[var(--sky)]'],
-            'out' => ['label' => 'Out', 'accent' => 'border-[var(--court)]/40 text-[var(--court)]'],
-            'due_soon' => ['label' => 'Due Soon', 'accent' => 'border-[var(--amber)]/40 text-[var(--amber)]'],
-            'late' => ['label' => 'Late', 'accent' => 'border-[var(--clay)]/40 text-[var(--clay)]'],
+            'reserved' => ['label' => 'Reserved', 'accent' => 'border-[var(--sky)]/40 text-[var(--sky-ink)]'],
+            'out' => ['label' => 'Out', 'accent' => 'border-[var(--court)]/40 text-[var(--court-dark)]'],
+            'due_soon' => ['label' => 'Due Soon', 'accent' => 'border-[var(--amber)]/40 text-[var(--amber-ink)]'],
+            'late' => ['label' => 'Late', 'accent' => 'border-[var(--clay)]/40 text-[var(--clay-ink)]'],
         ];
     @endphp
 
@@ -159,7 +159,7 @@
                     </div>
 
                     @if ($walkInError)
-                        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-3 py-2 text-sm font-medium text-[var(--clay)]">
+                        <div role="alert" class="rounded-xl border border-[var(--clay)]/30 bg-[var(--clay)]/10 px-3 py-2 text-sm font-medium text-[var(--clay-ink)]">
                             {{ $walkInError }}
                         </div>
                     @endif
@@ -173,25 +173,25 @@
                                 </option>
                             @endforeach
                         </select>
-                        @error('walkInItemId') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInItemId') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Quantity
                         <input type="number" min="1" wire:model="walkInQty" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
-                        @error('walkInQty') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInQty') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Customer name
                         <input type="text" wire:model="walkInCustomerName" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        @error('walkInCustomerName') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInCustomerName') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Phone
                         <input type="tel" wire:model="walkInCustomerPhone" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        @error('walkInCustomerPhone') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInCustomerPhone') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
 
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
@@ -201,7 +201,7 @@
                             <option value="90">90 minutes</option>
                             <option value="120">120 minutes</option>
                         </select>
-                        @error('walkInDurationMinutes') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('walkInDurationMinutes') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
                 </div>
 
@@ -222,7 +222,7 @@
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Reason
                         <input type="text" wire:model="waiveReason" placeholder="e.g., First-time courtesy" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        @error('waiveReason') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('waiveReason') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
                 </div>
                 <div class="mt-4 flex gap-2">
@@ -249,17 +249,17 @@
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Charge (PHP)
                         <input type="number" step="0.01" min="0" wire:model="damageChargePesos" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
-                        @error('damageChargePesos') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('damageChargePesos') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
                     <label class="flex flex-col gap-1 text-sm font-medium text-[var(--ink)]">
                         Incident note
                         <input type="text" wire:model="damageNote" placeholder="Describe damage or loss" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                        @error('damageNote') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        @error('damageNote') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                     </label>
                 </div>
                 <div class="mt-4 flex gap-2">
                     <button type="button" wire:click="closeDamageModal" class="min-h-11 flex-1 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)]">Cancel</button>
-                    <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--clay)] text-sm font-semibold text-white">Save Incident</button>
+                    <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--clay-ink)] text-sm font-semibold text-white">Save Incident</button>
                 </div>
             </form>
         </div>

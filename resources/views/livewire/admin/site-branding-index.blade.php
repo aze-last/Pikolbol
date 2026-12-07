@@ -24,7 +24,7 @@
                         class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                     >
                     @error('venueName')
-                        <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -37,7 +37,7 @@
                         class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                     >
                     @error('heroHeadline')
-                        <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -51,7 +51,7 @@
                         class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                     >
                     @error('announcementBanner')
-                        <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -64,7 +64,7 @@
                         class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                     ></textarea>
                     @error('faqText')
-                        <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -77,7 +77,7 @@
                         class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                     ></textarea>
                     @error('houseRules')
-                        <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                     @enderror
                 </div>
             </section>
@@ -99,7 +99,7 @@
                             >
                         </div>
                         @error('primaryColor')
-                            <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -116,7 +116,7 @@
                             >
                         </div>
                         @error('accentColor')
-                            <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
@@ -131,7 +131,7 @@
                         class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-base text-[var(--ink)]"
                     >
                     @error('logo')
-                        <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                     @enderror
                     @if ($currentLogoPath !== '')
                         <p class="mt-1 text-xs text-[var(--ink-soft)] truncate">Current file: {{ $currentLogoPath }}</p>
@@ -148,7 +148,7 @@
                         class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-base text-[var(--ink)]"
                     >
                     @error('heroImage')
-                        <p class="mt-1 text-xs text-[var(--clay)]">{{ $message }}</p>
+                        <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
                     @enderror
                     @if ($currentHeroImagePath !== '')
                         <p class="mt-1 text-xs text-[var(--ink-soft)] truncate">Current file: {{ $currentHeroImagePath }}</p>

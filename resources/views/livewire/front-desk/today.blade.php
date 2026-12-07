@@ -24,11 +24,11 @@
         </div>
         <a href="{{ route('front-desk.payments') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors sm:hover:border-[var(--court)]">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Pending payments</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--amber)]">{{ $pendingPaymentsCount }}</p>
+            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--amber-ink)]">{{ $pendingPaymentsCount }}</p>
         </a>
         <a href="{{ route('front-desk.rentals') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors sm:hover:border-[var(--court)]">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Overdue rentals</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--clay)]">{{ $overdueRentalsCount }}</p>
+            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--clay-ink)]">{{ $overdueRentalsCount }}</p>
         </a>
     </div>
 

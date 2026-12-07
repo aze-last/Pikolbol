@@ -32,12 +32,18 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'is_active' => 'boolean',
             'blocked_at' => 'datetime',
+            'skill_level' => 'float',
         ];
     }
 
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function openPlaySignups(): HasMany
+    {
+        return $this->hasMany(OpenPlaySignup::class);
     }
 
     public function isAdmin(): bool

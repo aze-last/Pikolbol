@@ -1,166 +1,149 @@
 <div class="space-y-6 min-w-0">
+    @if (session('status'))
+        <div role="status" class="rounded-xl border border-[var(--court)]/30 bg-[var(--court)]/10 px-4 py-3 text-sm font-medium text-[var(--court-dark)]">
+            {{ session('status') }}
+        </div>
+    @endif
 
-    @if (session('status')) <div role="status" class="rounded-xl border border-[var(--court)]/30 bg-[var(--court)]/10 px-4 py-3 text-sm font-medium text-[var(--court)]">{{ session('status') }}</div> @endif
-
-    <div>
-        <h2 class="text-[var(--ink)] text-xl font-bold">Courts</h2>
-        <button wire:click="startCreate" class="inline-flex items-center gap-2 rounded bg-[var(--court)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 min-h-11">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
+        <div>
+            <h1 class="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[var(--ink)]">Courts</h1>
+            <p class="text-sm text-[var(--ink-soft)]">Manage court types, surfaces, display order, and active availability.</p>
+        </div>
+        <button type="button" wire:click="startCreate" class="min-h-11 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 active:scale-[0.97] sm:hover:bg-[var(--court-dark)]">
             New Court
         </button>
     </div>
 
-    @if ($editingId)
-        <p class="text-[var(--ink)] text-xl font-bold">Edit Court</p>
-    @else
-        <p class="text-[var(--ink)] text-xl font-bold">Create Court</p>
-    @endif
+    <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
+        <h2 class="text-base font-bold text-[var(--ink)]">
+            {{ $editingId ? 'Edit Court' : 'Create Court' }}
+        </h2>
 
-    <form wire:submit="save">
-        <input type="hidden" wire:model="editingId" />
+        <form wire:submit="save" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input type="hidden" wire:model="editingId" />
 
-        <!-- Name -->
-        <div>
-            <label class="block text-[var(--ink-soft)] text-sm font-medium mb-1">Name</label>
-            <input wire:model="name" type="text"
-                class="w-full bg-[var(--paper)] border border-[var(--line)] rounded text-[var(--ink)] text-base shadow-sm focus:ring-2 focus:ring-[var(--court)] focus:border-[var(--court)] py-2 px-3 resize-none min-h-11"
-                maxlength="100" required />
-            @error('name')
-                <p class="text-[var(--ink-soft)] text-xs mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+            <div>
+                <label for="courtName" class="block text-sm font-medium text-[var(--ink)] mb-1">Name</label>
+                <input id="courtName" wire:model="name" type="text" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none" maxlength="100" required />
+                @error('name')
+                    <p class="text-[var(--clay-ink)] text-xs mt-1">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <!-- Type -->
-        <div>
-            <label class="block text-[var(--ink-soft)] text-sm font-medium mb-1">Type</label>
-            <select wire:model="type"
-                class="w-full bg-[var(--paper)] border border-[var(--line)] rounded text-[var(--ink)] text-base shadow-sm focus:ring-2 focus:ring-[var(--court)] focus:border-[var(--court)] py-2 px-3 min-h-11">
-                <option value="indoor">Indoor</option>
-                <option value="outdoor">Outdoor</option>
-            </select>
-            @error('type')
-                <p class="text-[var(--ink-soft)] text-xs mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+            <div>
+                <label for="courtType" class="block text-sm font-medium text-[var(--ink)] mb-1">Type</label>
+                <select id="courtType" wire:model="type" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                    <option value="indoor">Indoor</option>
+                    <option value="outdoor">Outdoor</option>
+                </select>
+                @error('type')
+                    <p class="text-[var(--clay-ink)] text-xs mt-1">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <!-- Surface -->
-        <div>
-            <label class="block text-[var(--ink-soft)] text-sm font-medium mb-1">Surface</label>
-            <input wire:model="surface" type="text"
-                class="w-full bg-[var(--paper)] border border-[var(--line)] rounded text-[var(--ink)] text-base shadow-sm focus:ring-2 focus:ring-[var(--court)] focus:border-[var(--court)] py-2 px-3 resize-none min-h-11"
-                maxlength="100" />
-            @error('surface')
-                <p class="text-[var(--ink-soft)] text-xs mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+            <div>
+                <label for="courtSurface" class="block text-sm font-medium text-[var(--ink)] mb-1">Surface</label>
+                <input id="courtSurface" wire:model="surface" type="text" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none" maxlength="100" />
+                @error('surface')
+                    <p class="text-[var(--clay-ink)] text-xs mt-1">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <!-- Notes -->
-        <div>
-            <label class="block text-[var(--ink-soft)] text-sm font-medium mb-1">Notes</label>
-            <textarea wire:model="notes"
-                class="w-full bg-[var(--paper)] border border-[var(--line)] rounded text-[var(--ink)] text-base shadow-sm focus:ring-2 focus:ring-[var(--court)] focus:border-[var(--court)] py-2 px-3 resize-y min-h-11"
-                maxlength="500"></textarea>
-            @error('notes')
-                <p class="text-[var(--ink-soft)] text-xs mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="courtSort" class="block text-sm font-medium text-[var(--ink)] mb-1">Sort Order</label>
+                    <input id="courtSort" wire:model.number="sort_order" type="number" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none" min="0" required />
+                </div>
 
-        <!-- Sort Order -->
-        <div>
-            <label class="block text-[var(--ink-soft)] text-sm font-medium mb-1">Sort Order</label>
-            <input wire:model.number="sort_order" type="number"
-                class="w-full bg-[var(--paper)] border border-[var(--line)] rounded text-[var(--ink)] text-base shadow-sm focus:ring-2 focus:ring-[var(--court)] focus:border-[var(--court)] py-2 px-3 min-h-11"
-                min="0" required />
-        </div>
-
-        <!-- Is Active -->
-        <div>
-            <label class="block text-[var(--ink-soft)] text-sm font-medium mb-1">Is Active</label>
-            <select wire:model="is_active"
-                class="w-full bg-[var(--paper)] border border-[var(--line)] rounded text-[var(--ink)] text-base shadow-sm focus:ring-2 focus:ring-[var(--court)] focus:border-[var(--court)] py-2 px-3 min-h-11">
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </select>
-        </div>
-
-        <!-- Buttons -->
-        <div class="flex gap-2 mt-4">
-            <button type="submit"
-                class="flex-1 bg-[var(--court)] text-white font-medium rounded py-2 px-4 min-h-11 hover:opacity-90">
-                {{ $editingId ? 'Update' : 'Create' }}
-            </button>
-            <button type="button"
-                wire:click="startCreate"
-                class="flex-1 bg-[var(--court-dark)] text-white font-medium rounded py-2 px-4 min-h-11 hover:opacity-90">
-                Cancel
-            </button>
-        </div>
-    </form>
-
-    <!-- Mobile stacked card list (hidden on md+) -->
-    <div class="md:hidden">
-        @foreach ($courts->sortBy('sort_order') as $court)
-            <div class="bg-[var(--card)] border-[var(--line)] rounded-lg p-3">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <p class="text-[var(--ink)] font-medium">{{ $court->name }}</p>
-                        <p class="text-[var(--ink-soft)] text-sm">
-                            {{ ucfirst($court->type->value) }} {{ $court->surface ? ', ' . $court->surface : '' }}
-                        </p>
-                    </div>
-                    <div class="flex space-x-2">
-                        <button wire:click="startEdit({{ $court->id }})"
-                            class="text-[var(--court)] hover:underline text-sm min-h-11">Edit</button>
-                        <button wire:click="toggleActive({{ $court->id }})"
-                            class="text-[var(--court-dark)] hover:underline text-sm min-h-11">
-                            {{ $court->is_active ? 'Inactive' : 'Active' }}
-                        </button>
-                        <button wire:click="moveUp({{ $court->id }})"
-                            class="text-[var(--amber)] hover:underline text-sm min-h-11">Up</button>
-                        <button wire:click="moveDown({{ $court->id }})"
-                            class="text-[var(--amber)] hover:underline text-sm min-h-11">Down</button>
-                    </div>
+                <div>
+                    <label for="courtActive" class="block text-sm font-medium text-[var(--ink)] mb-1">Status</label>
+                    <select id="courtActive" wire:model="is_active" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
                 </div>
             </div>
+
+            <div class="sm:col-span-2">
+                <label for="courtNotes" class="block text-sm font-medium text-[var(--ink)] mb-1">Notes</label>
+                <textarea id="courtNotes" wire:model="notes" rows="2" class="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none" maxlength="500"></textarea>
+                @error('notes')
+                    <p class="text-[var(--clay-ink)] text-xs mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="sm:col-span-2 flex flex-col sm:flex-row gap-2">
+                <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 active:scale-[0.98] sm:hover:bg-[var(--court-dark)]">
+                    {{ $editingId ? 'Update' : 'Create' }}
+                </button>
+                <button type="button" wire:click="startCreate" class="min-h-11 flex-1 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--line)]/40">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Mobile stacked card list -->
+    <div class="md:hidden space-y-3">
+        @foreach ($courts->sortBy('sort_order') as $court)
+            <article class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-3 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-base font-bold text-[var(--ink)] truncate">{{ $court->name }}</p>
+                        <p class="text-xs text-[var(--ink-soft)]">
+                            {{ ucfirst($court->type->value) }}{{ $court->surface ? ' · '.$court->surface : '' }} · Order {{ $court->sort_order }}
+                        </p>
+                    </div>
+                    <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $court->is_active ? 'bg-[var(--court)]/15 text-[var(--court-dark)]' : 'bg-[var(--clay)]/15 text-[var(--clay-ink)]' }}">
+                        {{ $court->is_active ? 'Active' : 'Inactive' }}
+                    </span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" wire:click="startEdit({{ $court->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-semibold text-[var(--ink)]">Edit</button>
+                    <button type="button" wire:click="toggleActive({{ $court->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-semibold text-[var(--court-dark)]">
+                        {{ $court->is_active ? 'Deactivate' : 'Activate' }}
+                    </button>
+                    <button type="button" wire:click="moveUp({{ $court->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-semibold text-[var(--ink)]">Up</button>
+                    <button type="button" wire:click="moveDown({{ $court->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-semibold text-[var(--ink)]">Down</button>
+                </div>
+            </article>
         @endforeach
     </div>
 
-    <!-- Desktop table (hidden on md-) -->
-    <div class="hidden md:block">
-        <table class="w-full border-collapse border-[var(--line)]">
-            <thead>
-                <tr class="border-b-[var(--line)]">
-                    <th class="text-[var(--ink)] text-left py-2 text-[var(--ink-soft)] font-medium">Name</th>
-                    <th class="text-[var(--ink)] text-left py-2 text-[var(--ink-soft)] font-medium">Type</th>
-                    <th class="text-[var(--ink)] text-left py-2 text-[var(--ink-soft)] font-medium">Surface</th>
-                    <th class="text-[var(--ink)] text-left py-2 text-[var(--ink-soft)] font-medium">Sort Order</th>
-                    <th class="text-[var(--ink)] text-left py-2 text-[var(--ink-soft)] font-medium">Active</th>
-                    <th class="text-[var(--ink)] text-left py-2 text-[var(--ink-soft)] font-medium">Actions</th>
+    <!-- Desktop table -->
+    <div class="hidden md:block overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]">
+        <table class="w-full border-collapse text-left text-sm">
+            <thead class="border-b border-[var(--line)] bg-[var(--paper)] text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink-soft)]">
+                <tr>
+                    <th class="px-4 py-3">Name</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3">Surface</th>
+                    <th class="px-4 py-3">Order</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-[var(--line)]">
                 @foreach ($courts->sortBy('sort_order') as $court)
-                    <tr class="border-b-[var(--line)] hover:bg-[var(--paper)]">
-                        <td class="py-2 text-[var(--ink)]">{{ $court->name }}</td>
-                        <td class="py-2 text-[var(--ink)]">{{ ucfirst($court->type->value) }}</td>
-                        <td class="py-2 text-[var(--ink)]">{{ $court->surface ?? '-' }}</td>
-                        <td class="py-2 text-[var(--ink)]">{{ $court->sort_order }}</td>
-                        <td class="py-2 text-[var(--ink)]">
-                            <span class="{{ $court->is_active ? 'text-green-500' : 'text-red-500' }} font-medium">
+                    <tr class="sm:hover:bg-[var(--paper)]">
+                        <td class="px-4 py-3 font-medium text-[var(--ink)]">{{ $court->name }}</td>
+                        <td class="px-4 py-3 text-[var(--ink)]">{{ ucfirst($court->type->value) }}</td>
+                        <td class="px-4 py-3 text-[var(--ink-soft)]">{{ $court->surface ?? '—' }}</td>
+                        <td class="px-4 py-3 tabular-nums text-[var(--ink)]">{{ $court->sort_order }}</td>
+                        <td class="px-4 py-3">
+                            <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $court->is_active ? 'bg-[var(--court)]/15 text-[var(--court-dark)]' : 'bg-[var(--clay)]/15 text-[var(--clay-ink)]' }}">
                                 {{ $court->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </td>
-                        <td class="py-2 text-[var(--ink)]">
-                            <div class="flex space-x-2">
-                                <button wire:click="startEdit({{ $court->id }})"
-                                    class="text-[var(--court)] text-sm hover:underline min-h-11">Edit</button>
-                                <button wire:click="toggleActive({{ $court->id }})"
-                                    class="text-[var(--court-dark)] text-sm hover:underline min-h-11">
-                                    {{ $court->is_active ? 'Inactive' : 'Active' }}
+                        <td class="px-4 py-3 text-right">
+                            <div class="inline-flex flex-wrap justify-end gap-1.5">
+                                <button type="button" wire:click="startEdit({{ $court->id }})" class="min-h-11 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">Edit</button>
+                                <button type="button" wire:click="toggleActive({{ $court->id }})" class="min-h-11 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--court-dark)] sm:hover:bg-[var(--paper)]">
+                                    {{ $court->is_active ? 'Deactivate' : 'Activate' }}
                                 </button>
-                                <button wire:click="moveUp({{ $court->id }})"
-                                    class="text-[var(--amber)] text-sm hover:underline min-h-11">Up</button>
-                                <button wire:click="moveDown({{ $court->id }})"
-                                    class="text-[var(--amber)] text-sm hover:underline min-h-11">Down</button>
+                                <button type="button" wire:click="moveUp({{ $court->id }})" class="min-h-11 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">Up</button>
+                                <button type="button" wire:click="moveDown({{ $court->id }})" class="min-h-11 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">Down</button>
                             </div>
                         </td>
                     </tr>
@@ -168,5 +151,4 @@
             </tbody>
         </table>
     </div>
-
 </div>

@@ -14,9 +14,13 @@
     --court-dark: #093D2E;
     --ball: #D6F23A;
     --sky: #3BA3E6;
+    --sky-ink: #0C5F96;
     --clay: #E8573C;
+    --clay-ink: #B4321B;
     --amber: #F2B233;
+    --amber-ink: #8A5A00;
     --line: #E6E1D6;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme {
@@ -30,17 +34,61 @@
     --color-court-dark: var(--court-dark);
     --color-ball: var(--ball);
     --color-sky: var(--sky);
+    --color-sky-ink: var(--sky-ink);
     --color-clay: var(--clay);
+    --color-clay-ink: var(--clay-ink);
     --color-amber: var(--amber);
+    --color-amber-ink: var(--amber-ink);
     --color-line: var(--line);
 }
 
 html {
     -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+}
+
+button,
+[role="button"],
+a,
+summary {
+    touch-action: manipulation;
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a,
+summary {
+    cursor: pointer;
+}
+
+button,
+[role="button"],
+a,
+summary,
+input,
+select,
+textarea {
+    &:focus-visible {
+        outline: 2px solid var(--court) !important;
+        outline-offset: 2px;
+    }
 }
 
 .tabular-nums {
     font-variant-numeric: tabular-nums;
+}
+
+@keyframes pikolbol-bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.animate-pikolbol-bounce {
+    animation: pikolbol-bounce 1.1s var(--ease-out) 2;
 }
 
 @media (prefers-reduced-motion: reduce) {

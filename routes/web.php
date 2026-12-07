@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Customer\BookingIcsController;
 use App\Http\Controllers\PaymentProofController;
 use App\Livewire\Admin\AuditLogIndex;
 use App\Livewire\Admin\CourtsIndex;
@@ -13,9 +14,18 @@ use App\Livewire\Admin\SiteBrandingIndex;
 use App\Livewire\Admin\StaffIndex;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
+use App\Livewire\Customer\Book;
+use App\Livewire\Customer\BookingPass;
+use App\Livewire\Customer\FindBooking;
+use App\Livewire\Customer\OpenPlayBoard;
+use App\Livewire\Customer\PayBooking;
+use App\Livewire\Customer\Profile;
+use App\Livewire\Customer\VenueInfo;
 use App\Livewire\FrontDesk\Calendar;
 use App\Livewire\FrontDesk\CustomersIndex;
+use App\Livewire\FrontDesk\OpenPlayIndex;
 use App\Livewire\FrontDesk\PaymentsQueue;
 use App\Livewire\FrontDesk\RentalsBoard;
 use App\Livewire\FrontDesk\Today;
@@ -24,12 +34,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', Book::class)->name('home');
+Route::get('/open-play', OpenPlayBoard::class)->name('customer.open-play');
+Route::get('/find-booking', FindBooking::class)->name('customer.find');
+Route::get('/venue', VenueInfo::class)->name('customer.venue');
+Route::get('/profile', Profile::class)->middleware('auth')->name('customer.profile');
+Route::get('/bookings/{token}/pay', PayBooking::class)->name('customer.pay');
+Route::get('/bookings/{token}/calendar.ics', BookingIcsController::class)->name('customer.ics');
+Route::get('/bookings/{token}', BookingPass::class)->name('customer.pass');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', Login::class)->name('login');
+    Route::get('/register', Register::class)->name('register');
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 });
@@ -55,6 +71,7 @@ Route::get('/front-desk/payments', PaymentsQueue::class)->middleware(['auth', 'r
 Route::get('/front-desk/rentals', RentalsBoard::class)->middleware(['auth', 'role:staff,admin'])->name('front-desk.rentals');
 
 Route::get('/front-desk/customers', CustomersIndex::class)->middleware(['auth', 'role:staff,admin'])->name('front-desk.customers');
+Route::get('/front-desk/open-play', OpenPlayIndex::class)->middleware(['auth', 'role:staff,admin'])->name('front-desk.open-play');
 
 Route::middleware(['auth', 'role:admin', 'can:admin-access'])->group(function (): void {
     Route::get('/admin/staff', StaffIndex::class)->name('admin.staff');

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\Notifier;
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
 use App\Enums\CourtType;
@@ -25,8 +26,14 @@ class BookingService
     public function __construct(
         public PricingService $pricing,
         public SettingService $settings,
-        public AuditLogger $audit
+        public AuditLogger $audit,
+        public ?Notifier $notifier = null
     ) {}
+
+    private function notifier(): Notifier
+    {
+        return $this->notifier ?? app(Notifier::class);
+    }
 
     /**
      * @return list<CarbonImmutable>
@@ -236,7 +243,10 @@ class BookingService
         $startUtc = CarbonImmutable::parse($data['start_at'], 'UTC')->utc();
         $durationMinutes = (int) ($data['duration_minutes'] ?? 0);
 
-        if ($durationMinutes < $minBookingMinutes || $durationMinutes > $maxBookingMinutes) {
+        $allowExtendedDuration = (bool) ($data['allow_extended_duration'] ?? false)
+            && (($data['source'] ?? null) === BookingSource::Staff);
+
+        if ($durationMinutes < $minBookingMinutes || (! $allowExtendedDuration && $durationMinutes > $maxBookingMinutes)) {
             throw new BookingRuleException(
                 "Duration must be between {$minBookingMinutes} and {$maxBookingMinutes} minutes"
             );
@@ -356,7 +366,7 @@ class BookingService
             );
 
             try {
-                return DB::transaction(function () use (
+                $created = DB::transaction(function () use (
                     $data,
                     $actor,
                     $startUtc,
@@ -390,6 +400,10 @@ class BookingService
 
                     return $booking;
                 });
+
+                $this->notifier()->bookingCreated($created);
+
+                return $created;
             } catch (SlotConflictException $e) {
                 $lastConflict = $e;
                 if ($courtId !== null) {
@@ -480,17 +494,16 @@ class BookingService
 
     public function move(
         Booking $booking,
-        Court $targetCourt,
+        ?Court $targetCourt,
         CarbonInterface $newStartUtc,
-        User $actor
+        ?User $actor = null,
+        bool $viaPublicToken = false
     ): Booking {
         if (! $booking->status->holdsSlots()) {
             throw new BookingRuleException('Booking does not hold slots');
         }
 
-        if (! $targetCourt->is_active) {
-            throw new BookingRuleException('Target court is not active');
-        }
+        $this->assertPlayerAuthorizationAndCutoff($booking, $actor, $viaPublicToken, 'Move');
 
         // Calculate duration to preserve (start before end!)
         $durationMinutes = (int) $booking->start_at->diffInMinutes($booking->end_at);
@@ -498,20 +511,50 @@ class BookingService
         $start = CarbonImmutable::instance($newStartUtc)->utc();
         $end = $start->addMinutes($durationMinutes);
 
+        if ($actor === null || ! $actor->isStaffOrAdmin()) {
+            if ($start->lt(now('UTC'))) {
+                throw new BookingRuleException('New start time cannot be in the past');
+            }
+
+            $maxAdvanceDays = $this->settings->getInt('max_advance_days', 7);
+            if ($start->gt(CarbonImmutable::now('UTC')->addDays($maxAdvanceDays))) {
+                throw new BookingRuleException('Booking cannot be moved beyond '.$maxAdvanceDays.' days in advance');
+            }
+        }
+
+        if ($targetCourt === null) {
+            $candidates = $this->findAvailableCourts(
+                $start,
+                $durationMinutes,
+                $booking->court?->type,
+                $booking->id
+            );
+
+            if ($candidates->isEmpty()) {
+                throw new SlotConflictException('No available courts for the requested time');
+            }
+
+            $targetCourt = $candidates->first();
+        }
+
+        if (! $targetCourt->is_active) {
+            throw new BookingRuleException('Target court is not active');
+        }
+
         // Validate window against operating hours and closures
         $this->assertWindowOpen($targetCourt, $start, $end);
 
-        return DB::transaction(function () use (
+        $moved = DB::transaction(function () use (
             $booking,
             $targetCourt,
             $start,
             $end,
             $actor,
             $durationMinutes
-
         ) {
             // Delete old slots
             $booking->slots()->delete();
+            $booking->unsetRelation('slots');
 
             // Insert new BookingSlot rows catching QueryException -> SlotConflictException
             // which rolls back transaction
@@ -526,8 +569,12 @@ class BookingService
             // Log booking.moved via AuditLogger
             $this->audit->log($actor, 'booking.moved', $booking);
 
-            return $booking;
+            return $booking->fresh(['court', 'slots']);
         });
+
+        $this->notifier()->bookingMoved($moved);
+
+        return $moved;
     }
 
     public function cancel(
@@ -540,32 +587,9 @@ class BookingService
             throw new BookingRuleException('Booking does not hold slots');
         }
 
-        // Staff/admin bypass owner + cutoff checks; guests & players must match owner & cutoff
-        if ($actor === null || ! $actor->isStaffOrAdmin()) {
-            if ($actor !== null && $booking->user_id !== null && $booking->user_id !== $actor->id) {
-                throw new BookingRuleException('You can only cancel your own bookings');
-            }
+        $this->assertPlayerAuthorizationAndCutoff($booking, $actor, $viaPublicToken, 'Cancellation');
 
-            if ($actor !== null && $booking->user_id === null && ! $viaPublicToken) {
-                throw new BookingRuleException('You can only cancel your own bookings');
-            }
-
-            if ($actor === null && $booking->user_id !== null && ! $viaPublicToken) {
-                throw new BookingRuleException('You can only cancel your own bookings');
-            }
-
-            $cancelCutoffHours = $this->settings->getInt('cancel_cutoff_hours', 2);
-            $cutoffTime = $booking->start_at->copy()
-                ->subHours($cancelCutoffHours);
-
-            if (now('UTC')->gt($cutoffTime)) {
-                throw new BookingRuleException(
-                    'Cancellation cutoff of '.$cancelCutoffHours.' hours has passed'
-                );
-            }
-        }
-
-        return DB::transaction(function () use (
+        $cancelled = DB::transaction(function () use (
             $booking,
             $actor,
             $reason
@@ -585,6 +609,45 @@ class BookingService
 
             return $booking;
         });
+
+        $this->notifier()->bookingCancelled($cancelled, $reason);
+
+        return $cancelled;
+    }
+
+    /**
+     * @throws BookingRuleException
+     */
+    private function assertPlayerAuthorizationAndCutoff(
+        Booking $booking,
+        ?User $actor,
+        bool $viaPublicToken,
+        string $actionLabel
+    ): void {
+        if ($actor !== null && $actor->isStaffOrAdmin()) {
+            return;
+        }
+
+        if ($actor !== null && $booking->user_id !== null && $booking->user_id !== $actor->id) {
+            throw new BookingRuleException('You can only modify your own bookings');
+        }
+
+        if ($actor !== null && $booking->user_id === null && ! $viaPublicToken) {
+            throw new BookingRuleException('You can only modify your own bookings');
+        }
+
+        if ($actor === null && $booking->user_id !== null && ! $viaPublicToken) {
+            throw new BookingRuleException('You can only modify your own bookings');
+        }
+
+        $cancelCutoffHours = $this->settings->getInt('cancel_cutoff_hours', 2);
+        $cutoffTime = $booking->start_at->copy()->subHours($cancelCutoffHours);
+
+        if (now('UTC')->gt($cutoffTime)) {
+            throw new BookingRuleException(
+                $actionLabel.' cutoff of '.$cancelCutoffHours.' hours has passed'
+            );
+        }
     }
 
     public function markNoShow(Booking $booking, ?User $actor = null): Booking

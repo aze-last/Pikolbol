@@ -37,7 +37,7 @@
                             <h2 class="truncate text-base font-bold text-[var(--ink)]">{{ $customer->name }}</h2>
                             <p class="truncate text-sm text-[var(--ink-soft)] tabular-nums">{{ $customer->phone }}</p>
                         </div>
-                        <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $customer->is_active ? 'bg-[var(--court)]/15 text-[var(--court)]' : 'bg-[var(--clay)]/15 text-[var(--clay)]' }}">
+                        <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $customer->is_active ? 'bg-[var(--court)]/15 text-[var(--court)]' : 'bg-[var(--clay)]/15 text-[var(--clay-ink)]' }}">
                             {{ $customer->is_active ? 'Active' : 'Blocked' }}
                         </span>
                     </div>
@@ -74,7 +74,7 @@
                             <td class="px-4 py-3 tabular-nums">{{ $customer->bookings_count }}</td>
                             <td class="px-4 py-3 tabular-nums">{{ $customer->no_shows_count }}</td>
                             <td class="px-4 py-3">
-                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $customer->is_active ? 'bg-[var(--court)]/15 text-[var(--court)]' : 'bg-[var(--clay)]/15 text-[var(--clay)]' }}">
+                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $customer->is_active ? 'bg-[var(--court)]/15 text-[var(--court)]' : 'bg-[var(--clay)]/15 text-[var(--clay-ink)]' }}">
                                     {{ $customer->is_active ? 'Active' : 'Blocked' }}
                                 </span>
                             </td>
@@ -109,14 +109,14 @@
                             {{ $selectedCustomer->bookings_count }} bookings &middot; {{ $selectedCustomer->no_shows_count }} no-shows
                         </p>
                         @if (! $selectedCustomer->is_active && $selectedCustomer->blocked_reason)
-                            <p class="text-xs font-semibold text-[var(--clay)]">Blocked: {{ $selectedCustomer->blocked_reason }}</p>
+                            <p class="text-xs font-semibold text-[var(--clay-ink)]">Blocked: {{ $selectedCustomer->blocked_reason }}</p>
                         @endif
                     </div>
 
                     <form wire:submit="saveNotes" class="space-y-2 rounded-xl border border-[var(--line)] p-3">
                         <h3 class="text-sm font-semibold text-[var(--ink)]">Staff Notes</h3>
-                        <textarea wire:model="staffNotes" rows="3" class="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"></textarea>
-                        @error('staffNotes') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
+                        <textarea wire:model="staffNotes" aria-label="Staff notes" rows="3" class="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"></textarea>
+                        @error('staffNotes') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
                         <button type="submit" class="min-h-11 w-full rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
                             Save Notes
                         </button>
@@ -124,22 +124,22 @@
 
                     @if (auth()->user()?->isAdmin())
                         <div class="space-y-3 rounded-xl border border-[var(--clay)]/30 p-3">
-                            <h3 class="text-sm font-semibold text-[var(--clay)]">Admin Controls</h3>
+                            <h3 class="text-sm font-semibold text-[var(--clay-ink)]">Admin Controls</h3>
                             @if ($selectedCustomer->is_active)
                                 <form wire:submit="blockCustomer" class="space-y-2">
-                                    <input type="text" wire:model="blockReason" placeholder="Reason for blocking" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
-                                    @error('blockReason') <span class="text-xs text-[var(--clay)]">{{ $message }}</span> @enderror
-                                    <button type="submit" class="min-h-11 w-full rounded-xl border border-[var(--clay)] text-sm font-semibold text-[var(--clay)] sm:hover:bg-[var(--clay)]/10">
+                                    <input type="text" wire:model="blockReason" aria-label="Reason for blocking" placeholder="Reason for blocking" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                                    @error('blockReason') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
+                                    <button type="submit" class="min-h-11 w-full rounded-xl border border-[var(--clay)] text-sm font-semibold text-[var(--clay-ink)] sm:hover:bg-[var(--clay)]/10">
                                         Block Customer
                                     </button>
                                 </form>
                             @else
-                                <button type="button" wire:click="unblockCustomer" class="min-h-11 w-full rounded-xl border border-[var(--court)] text-sm font-semibold text-[var(--court)] sm:hover:bg-[var(--court)]/10">
+                                <button type="button" wire:click="unblockCustomer" class="min-h-11 w-full rounded-xl border border-[var(--court)] text-sm font-semibold text-[var(--court-dark)] sm:hover:bg-[var(--court)]/10">
                                     Unblock Customer
                                 </button>
                             @endif
 
-                            <button type="button" wire:click="anonymizeCustomer" class="min-h-11 w-full rounded-xl bg-[var(--clay)] text-sm font-semibold text-white">
+                            <button type="button" wire:click="anonymizeCustomer" class="min-h-11 w-full rounded-xl bg-[var(--clay-ink)] text-sm font-semibold text-white">
                                 Anonymize / Delete PII
                             </button>
                         </div>

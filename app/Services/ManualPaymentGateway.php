@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\Notifier;
 use App\Contracts\PaymentGateway;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
@@ -25,7 +26,15 @@ class ManualPaymentGateway implements PaymentGateway
 
     private const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 
-    public function __construct(public AuditLogger $audit) {}
+    public function __construct(
+        public AuditLogger $audit,
+        public ?Notifier $notifier = null
+    ) {}
+
+    private function notifier(): Notifier
+    {
+        return $this->notifier ?? app(Notifier::class);
+    }
 
     public function submitProof(
         Booking $booking,
@@ -143,7 +152,7 @@ class ManualPaymentGateway implements PaymentGateway
 
     public function verify(Payment $payment, User $staff, ?string $note = null): Payment
     {
-        return DB::transaction(function () use ($payment, $staff, $note): Payment {
+        $verified = DB::transaction(function () use ($payment, $staff, $note): Payment {
             $lockedPayment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
             $lockedBooking = Booking::query()->lockForUpdate()->findOrFail($lockedPayment->booking_id);
 
@@ -186,6 +195,12 @@ class ManualPaymentGateway implements PaymentGateway
 
             return $lockedPayment->fresh(['booking', 'verifier']);
         });
+
+        if ($verified->booking !== null) {
+            $this->notifier()->paymentVerified($verified->booking, $verified);
+        }
+
+        return $verified;
     }
 
     public function reject(Payment $payment, User $staff, string $reason): Payment
@@ -195,7 +210,7 @@ class ManualPaymentGateway implements PaymentGateway
             throw new PaymentRuleException('A rejection reason is required.');
         }
 
-        return DB::transaction(function () use ($payment, $staff, $trimmedReason): Payment {
+        $rejected = DB::transaction(function () use ($payment, $staff, $trimmedReason): Payment {
             $lockedPayment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
             $lockedBooking = Booking::query()->lockForUpdate()->findOrFail($lockedPayment->booking_id);
 
@@ -239,6 +254,12 @@ class ManualPaymentGateway implements PaymentGateway
 
             return $lockedPayment->fresh(['booking', 'verifier']);
         });
+
+        if ($rejected->booking !== null) {
+            $this->notifier()->paymentRejected($rejected->booking, $rejected, $trimmedReason);
+        }
+
+        return $rejected;
     }
 
     public function refund(Payment $payment, User $staff, string $reason): Payment
