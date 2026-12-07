@@ -29,12 +29,16 @@ Not generic sports-blue and not a corporate dashboard. Think friendly neighborho
 | `--court` | `#0E5A44` | Primary brand / main buttons |
 | `--court-dark` | `#093D2E` | Hover/pressed, hero backgrounds |
 | `--ball` | `#D6F23A` | Accent pop: selected time chip, highlights, confetti |
-| `--sky` | `#3BA3E6` | Secondary accent (info, outdoor tag) |
-| `--clay` | `#E8573C` | Errors / late / destructive |
-| `--amber` | `#F2B233` | Held / pending / warning |
+| `--sky` | `#3BA3E6` | Secondary accent fills / borders (outdoor tag, checked-in tint) |
+| `--sky-ink` | `#0C5F96` | Accessible AA ink companion for `--sky` text on light surfaces |
+| `--clay` | `#E8573C` | Error / destructive borders & light tint fills |
+| `--clay-ink` | `#B4321B` | Accessible AA ink & solid destructive button surface (with `#FFFFFF`) |
+| `--amber` | `#F2B233` | Held / pending borders & tint fills |
+| `--amber-ink` | `#8A5A00` | Accessible AA ink companion for `--amber` text on light surfaces |
 | `--line` | `#E6E1D6` | Borders/dividers |
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Micro-interaction easing curve (150ms compositor transforms) |
 
-Status colors (calendar and chips): free = `--ball` tint, held/pending = `--amber`, confirmed = `--court`, checked-in = `--sky`, no-show/late = `--clay`, closed = hatched gray. Never rely on color alone: add icon or label. Verify WCAG AA contrast on all text.
+Status colors (calendar and chips): free = `--ball` tint, held/pending = `--amber` / `--amber-ink`, confirmed = `--court`, checked-in = `--sky` / `--sky-ink`, no-show/late = `--clay` / `--clay-ink`, closed = hatched gray. Never rely on color alone: add icon or label. Always pair light backgrounds with `--ink`, `--court-dark`, or `-ink` tokens to maintain WCAG 2.2 AA contrast (≥ 4.5:1 normal text).
 
 ### 2.2 Typography (Google Fonts)
 - Display/headings: **Bricolage Grotesque** (bold, characterful).
@@ -131,12 +135,13 @@ Rule: any change that raises these numbers needs written justification.
 Guiding shape: **one home screen does the whole booking**, a bottom sheet collects details, then payment, then a "pass".
 
 ### 7.1 Book (home)
-1. **Hero, live and alive.** Illustrated court strip showing right now: "2 of 4 courts in play • next free in 12 min". Subtle animated ball. One-line venue info.
+1. **Hero, live and alive.** Rounded `--court-dark` stage (supporting optional uploaded club photo on the right/background with subtle court SVG fallback), live status pill ("2 of 4 courts in play"), subtle animated ball, hold/QR pass reassurance, and compact mobile H1 (`text-3xl` -> `text-5xl`) so **"First available slot"** and **"1. Pick a day"** sit cleanly above/near the fold on `360px` phones.
 2. **Date strip.** Next 7 days as chips with availability dots; default = today (or next day with openings). Not a month grid.
 3. **Duration stepper.** 60 min preselected; +/− in slot steps within limits.
-4. **Time chips** grouped Morning / Afternoon / Evening, each chip shows the price; taken times hidden or disabled (never a grid of courts). "⚡ First available" shortcut button.
+4. **Time chips** grouped Morning / Afternoon / Evening, each chip shows the price; taken times hidden or disabled (never a grid of courts). "First available" SVG shortcut button.
 5. **Optional chips (no extra screens):** Any court / Indoor / Outdoor; "Add paddles/balls" toggle that expands inline with live stock.
 6. Sticky bottom bar: "Thu 7:00–8:00 PM • ₱400 — Continue".
+7. **Below-the-fold Club Polish (zero extra booking clicks):** Live Open Play mixer feed, 3-card Bento "Why Play Here" highlights (Instant Holds & QR Pass, Courts & Gear Rentals, Drop-In Open Play — Phase 1 features only, no fake memberships), 3-step booking guide, split sticky FAQ `<details>` accordion ("Any question? We got you."), and 2-card Bento footer (`--court-dark` brand card + `--card` navigation/venue hours card).
 
 ### 7.2 Confirm sheet (bottom sheet, same page)
 Summary, name, phone (autofill if remembered), rental add-ons, final price breakdown (no surprises), cancellation policy in one line, **Hold my court**. Court is auto-assigned in the background.

@@ -111,31 +111,57 @@
             {{ $slot }}
         </main>
 
-        <footer class="border-t border-[var(--line)] bg-[var(--card)] pb-24 sm:pb-10">
-            <div class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
-                <div class="space-y-1.5">
-                    <p class="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--court)]">{{ $venueTitle }}</p>
-                    <p class="text-[var(--ink-soft)]">Live court holds, Open Play mixers, and QR check-in built for Philippine pickleball players.</p>
+        <footer class="max-w-5xl mx-auto px-4 pt-2 pb-24 sm:pb-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-4 rounded-2xl bg-[var(--court-dark)] text-white p-6 flex flex-col justify-between gap-5 min-w-0">
+                    <div class="space-y-2">
+                        <p class="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-white truncate">{{ $venueTitle }}</p>
+                        <p class="text-sm text-white/85 leading-relaxed">
+                            Live court holds, Open Play mixers, and instant QR passes built for Philippine pickleball clubs.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/15">
+                        <span class="inline-flex items-center rounded-full bg-[var(--ball)] px-3 py-1 text-xs font-extrabold text-[var(--ink)]">
+                            Laro tayo!
+                        </span>
+                        <span class="text-xs text-white/75 tabular-nums">&copy; {{ date('Y') }} {{ $venueTitle }}</span>
+                    </div>
                 </div>
-                <div class="space-y-1">
-                    <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-soft)]">Play</p>
-                    <ul class="space-y-1">
-                        <li><a href="{{ route('home') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Book a court</a></li>
-                        @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
-                            <li><a href="{{ route('customer.open-play') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Open Play board</a></li>
-                        @endif
-                    </ul>
-                </div>
-                <div class="space-y-1">
-                    <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-soft)]">Manage &amp; Info</p>
-                    <ul class="space-y-1">
-                        @if (\Illuminate\Support\Facades\Route::has('customer.find'))
-                            <li><a href="{{ route('customer.find') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Find my booking</a></li>
-                        @endif
-                        @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
-                            <li><a href="{{ route('customer.venue') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Venue &amp; Hours</a></li>
-                        @endif
-                    </ul>
+
+                <div class="lg:col-span-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 flex flex-col justify-between gap-6 min-w-0">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Play</p>
+                            <ul class="space-y-1">
+                                <li><a href="{{ route('home') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Book a court</a></li>
+                                @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
+                                    <li><a href="{{ route('customer.open-play') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Open Play board</a></li>
+                                @endif
+                            </ul>
+                        </div>
+
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Manage &amp; Info</p>
+                            <ul class="space-y-1">
+                                @if (\Illuminate\Support\Facades\Route::has('customer.find'))
+                                    <li><a href="{{ route('customer.find') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Find my booking</a></li>
+                                @endif
+                                @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
+                                    <li><a href="{{ route('customer.venue') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Venue &amp; Hours</a></li>
+                                @endif
+                            </ul>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Quick Reserve</p>
+                            <p class="text-xs text-[var(--ink-soft)] leading-relaxed">
+                                Reserve a court slot in two taps or check active drop-in rotations anytime.
+                            </p>
+                            <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--court)] px-5 text-sm font-bold text-white transition-[transform,background-color] duration-150 sm:hover:bg-[var(--court-dark)] active:scale-[0.97]">
+                                Book a court
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </footer>

@@ -25,8 +25,18 @@
     x-init="syncSavedDetails()"
     x-effect="document.body.style.overflow = @json($showConfirmSheet) ? 'hidden' : ''"
 >
-    {{-- Live Split Court Hero (workflow inspired by fast discovery feeds, styled in Pikolbol club tokens) --}}
-    <section class="rounded-2xl border border-[var(--line)] bg-[var(--court-dark)] text-white p-5 sm:p-7 overflow-hidden relative shadow-xs">
+    {{-- Live Split Court Hero (booking-first workflow with framed club polish) --}}
+    <section class="relative overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--court-dark)] text-white p-5 sm:p-7 shadow-xs">
+        @if ($heroImageUrl !== null)
+            <img
+                src="{{ $heroImageUrl }}"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+            >
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-[var(--court-dark)] via-[var(--court-dark)]/90 to-[var(--court)]/80" aria-hidden="true"></div>
+        @endif
+
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div class="lg:col-span-7 space-y-4 min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
@@ -39,16 +49,16 @@
                             Pickleball Club
                         @endif
                     </span>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-white/90 text-xs font-semibold tabular-nums">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 text-white/95 text-xs font-semibold tabular-nums">
                         {{ $holdMinutes }}-min hold &bull; Instant QR pass
                     </span>
                 </div>
 
-                <h1 class="font-[family-name:var(--font-display)] text-3xl sm:text-5xl font-extrabold tracking-[-0.02em] leading-[1.08]">
+                <h1 class="font-[family-name:var(--font-display)] text-3xl sm:text-5xl font-extrabold tracking-[-0.02em] leading-[1.08] break-words">
                     {{ $headline }}
                 </h1>
 
-                <p class="text-sm sm:text-base text-white/85 max-w-xl leading-relaxed">
+                <p class="text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
                     @if ($tablesReady && $firstAvailable !== null)
                         Tap a time block, enter your name and mobile, and lock your court in seconds. Next opening:
                         <strong class="font-semibold text-[var(--ball)] tabular-nums">{{ \Carbon\CarbonImmutable::parse($firstAvailable['start_at_manila'])->format('D g:i A') }}</strong>
@@ -86,10 +96,28 @@
                         </a>
                     @endif
                 </div>
+
+                {{-- Compact Club Reassurance Strip --}}
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 border-t border-white/15 text-xs font-medium text-white/85">
+                    <span class="inline-flex items-center gap-1.5 min-w-0">
+                        <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ball)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg>
+                        <span class="truncate">{{ $venueAddress }}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 shrink-0">
+                        <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ball)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        <span>GCash, Maya &amp; Bank accepted</span>
+                    </span>
+                    @if (count($rentalItems) > 0)
+                        <span class="inline-flex items-center gap-1.5 shrink-0">
+                            <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ball)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                            <span>Paddles &amp; balls on-site</span>
+                        </span>
+                    @endif
+                </div>
             </div>
 
-            {{-- Right Visual Stage: Club Court SVG + Live Floating Card --}}
-            <div class="lg:col-span-5 relative flex flex-col gap-3">
+            {{-- Right Visual Stage: Club Court Card + Live Floating Shortcut --}}
+            <div class="lg:col-span-5 relative flex flex-col gap-3 min-w-0">
                 @if ($heroImageUrl !== null)
                     <img src="{{ $heroImageUrl }}" alt="Pikolbol courts" class="h-44 sm:h-52 w-full rounded-2xl object-cover border border-white/20">
                 @else
@@ -115,7 +143,7 @@
                     @if ($nextOp !== null)
                         <a
                             href="{{ route('customer.open-play') }}"
-                            class="rounded-2xl border border-white/20 bg-[var(--card)] text-[var(--ink)] p-3.5 flex items-center justify-between gap-3 shadow-sm transition-[transform,background-color] duration-150 sm:hover:bg-[var(--paper)] active:scale-[0.98]"
+                            class="min-h-12 rounded-2xl border border-white/20 bg-[var(--card)] text-[var(--ink)] p-3.5 flex items-center justify-between gap-3 shadow-sm transition-[transform,background-color] duration-150 sm:hover:bg-[var(--paper)] active:scale-[0.98]"
                         >
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="rounded-xl bg-[var(--ball)] px-2.5 py-1.5 text-center shrink-0">
@@ -547,6 +575,98 @@
             </section>
         @endif
 
+        {{-- 3-Card Bento Club Highlights ("Why Play Here", inspired by PickleFit Bento rhythm) --}}
+        <section aria-label="Club highlights" class="space-y-3 pt-2">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Why Pikolbol</p>
+                    <h2 class="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-[-0.015em] text-[var(--ink)]">
+                        Built for quick rallies and good company.
+                    </h2>
+                </div>
+                @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
+                    <a href="{{ route('customer.venue') }}" class="min-h-12 self-start sm:self-auto inline-flex items-center px-4 rounded-full border border-[var(--line)] bg-[var(--card)] text-sm font-bold text-[var(--ink)] shrink-0 sm:hover:border-[var(--court)]">
+                        Explore venue &amp; hours
+                    </a>
+                @endif
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                {{-- Card 1: Dark Court-Green Primary Highlight --}}
+                <article class="md:col-span-5 rounded-2xl bg-[var(--court-dark)] text-white p-5 flex flex-col justify-between gap-5 min-w-0">
+                    <div class="space-y-2.5">
+                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[var(--ball)]">
+                            <svg width="20" height="20" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 14.625h.008v.008H13.5v-.008Zm0 3h.008v.008H13.5v-.008Zm3-3h.008v.008H16.5v-.008Zm0 3h.008v.008H16.5v-.008Zm3-3h.008v.008H19.5v-.008Zm0 3h.008v.008H19.5v-.008Z"/>
+                            </svg>
+                        </span>
+                        <h3 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight">
+                            Instant {{ $holdMinutes }}-min holds &amp; QR pass
+                        </h3>
+                        <p class="text-sm text-white/85 leading-relaxed">
+                            Lock your court with just your name and mobile number — no account required. Upload GCash or Maya proof and scan straight in.
+                        </p>
+                    </div>
+                    @if (\Illuminate\Support\Facades\Route::has('customer.find'))
+                        <a
+                            href="{{ route('customer.find') }}"
+                            class="min-h-12 inline-flex items-center justify-center self-start rounded-full bg-[var(--paper)] px-5 text-sm font-extrabold text-[var(--ink)] transition-[transform,filter] duration-150 sm:hover:brightness-95 active:scale-[0.97]"
+                        >
+                            Find my pass
+                        </a>
+                    @endif
+                </article>
+
+                {{-- Card 2: Courts & Gear Availability --}}
+                <article class="md:col-span-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 flex flex-col justify-between gap-4 min-w-0">
+                    <div class="space-y-2.5">
+                        <span class="inline-flex items-center rounded-full bg-[var(--court)]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--court-dark)]">
+                            Courts &amp; Gear
+                        </span>
+                        <h3 class="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)] tracking-tight">
+                            {{ $totalCourts > 0 ? $totalCourts.' active courts' : 'Club-grade courts' }}, paddles ready.
+                        </h3>
+                        <p class="text-sm text-[var(--ink-soft)] leading-relaxed">
+                            Pick Indoor, Outdoor, or Any court preference and reserve carbon paddles or ball tubes inline with live stock counts.
+                        </p>
+                    </div>
+                    @if ($firstAvailable !== null)
+                        <button
+                            type="button"
+                            wire:click="selectFirstAvailable"
+                            class="min-h-12 inline-flex items-center justify-center self-start rounded-full border border-[var(--court)] px-5 text-sm font-bold text-[var(--court-dark)] transition-[transform,background-color] duration-150 sm:hover:bg-[var(--court)]/10 active:scale-[0.97]"
+                        >
+                            Grab next slot
+                        </button>
+                    @endif
+                </article>
+
+                {{-- Card 3: Drop-In Open Play Card --}}
+                <article class="md:col-span-3 rounded-2xl border border-[var(--line)] bg-[var(--ball)]/25 p-5 flex flex-col justify-between gap-4 min-w-0">
+                    <div class="space-y-2">
+                        <span class="inline-flex items-center rounded-full bg-[var(--ball)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--ink)]">
+                            Drop-In Mixers
+                        </span>
+                        <h3 class="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)] tracking-tight">
+                            Playing solo?
+                        </h3>
+                        <p class="text-sm text-[var(--ink-soft)] leading-relaxed">
+                            Join Open Play sessions filtered by skill level with live spot counters.
+                        </p>
+                    </div>
+                    @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
+                        <a
+                            href="{{ route('customer.open-play') }}"
+                            class="min-h-12 inline-flex items-center justify-center self-start rounded-full bg-[var(--court)] px-4 text-sm font-bold text-white transition-[transform,background-color] duration-150 sm:hover:bg-[var(--court-dark)] active:scale-[0.97]"
+                        >
+                            Open Play board
+                        </a>
+                    @endif
+                </article>
+            </div>
+        </section>
+
         {{-- Compact 3-Step Booking Rhythm --}}
         <section aria-label="How booking works" class="space-y-3 pt-2">
             <div>
@@ -557,17 +677,17 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-1.5">
+                <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-1.5 min-w-0">
                     <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ball)] text-xs font-extrabold text-[var(--ink)] tabular-nums">01</span>
                     <h3 class="text-base font-bold text-[var(--ink)]">Pick a time block</h3>
                     <p class="text-sm text-[var(--ink-soft)]">See real prices up front across Morning, Afternoon, and Evening slots.</p>
                 </div>
-                <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-1.5">
+                <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-1.5 min-w-0">
                     <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ball)] text-xs font-extrabold text-[var(--ink)] tabular-nums">02</span>
                     <h3 class="text-base font-bold text-[var(--ink)]">Hold &amp; send proof</h3>
                     <p class="text-sm text-[var(--ink-soft)]">Enter just your name and mobile, then upload GCash or Maya proof within {{ $holdMinutes }}m.</p>
                 </div>
-                <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-1.5">
+                <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-1.5 min-w-0">
                     <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ball)] text-xs font-extrabold text-[var(--ink)] tabular-nums">03</span>
                     <h3 class="text-base font-bold text-[var(--ink)]">Scan QR pass at check-in</h3>
                     <p class="text-sm text-[var(--ink-soft)]">Add the session to your calendar, share with your group, and walk straight on court.</p>
@@ -575,51 +695,86 @@
             </div>
         </section>
 
-        {{-- Before You Ask (Quick Expandable FAQ & Venue Rules) --}}
-        <section aria-label="Before you ask" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Quick answers</p>
-                    <h2 class="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">Before you ask.</h2>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <a href="{{ $directionsUrl }}" target="_blank" rel="noopener noreferrer" class="min-h-12 inline-flex items-center px-4 rounded-full border border-[var(--line)] bg-[var(--paper)] text-xs font-bold text-[var(--ink)]">
+        {{-- Split FAQ Accordion & Quick Venue Links --}}
+        <section aria-label="Before you ask" class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2 items-start">
+            <div class="lg:col-span-5 lg:sticky lg:top-24 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 space-y-3 min-w-0">
+                <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Quick answers</p>
+                <h2 class="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-[-0.015em] text-[var(--ink)]">
+                    Any question? We got you.
+                </h2>
+                <p class="text-sm text-[var(--ink-soft)] leading-relaxed">
+                    Everything you need to know about holds, paddles, Open Play, and arriving at the club.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <a href="{{ $directionsUrl }}" target="_blank" rel="noopener noreferrer" class="min-h-12 inline-flex items-center px-4 rounded-full border border-[var(--line)] bg-[var(--paper)] text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)]">
                         Get directions
                     </a>
                     @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
-                        <a href="{{ route('customer.venue') }}" class="min-h-12 inline-flex items-center px-4 rounded-full border border-[var(--line)] bg-[var(--paper)] text-xs font-bold text-[var(--ink)]">
+                        <a href="{{ route('customer.venue') }}" class="min-h-12 inline-flex items-center px-4 rounded-full bg-[var(--court)] text-xs font-bold text-white sm:hover:bg-[var(--court-dark)]">
                             Full venue info
                         </a>
                     @endif
                 </div>
             </div>
 
-            <div class="divide-y divide-[var(--line)] text-sm">
-                @if ($faqText !== '')
-                    <details class="py-3 group" open>
-                        <summary class="min-h-11 flex cursor-pointer items-center justify-between font-bold text-[var(--ink)] list-none">
-                            <span>How do holds and payments work?</span>
-                            <span class="text-xs text-[var(--ink-soft)]">Toggle</span>
-                        </summary>
-                        <p class="mt-2 text-[var(--ink-soft)] whitespace-pre-line break-words">{{ $faqText }}</p>
-                    </details>
-                @endif
-                @if ($houseRules !== '')
-                    <details class="py-3 group">
-                        <summary class="min-h-11 flex cursor-pointer items-center justify-between font-bold text-[var(--ink)] list-none">
-                            <span>What are the club house rules?</span>
-                            <span class="text-xs text-[var(--ink-soft)]">Toggle</span>
-                        </summary>
-                        <p class="mt-2 text-[var(--ink-soft)] whitespace-pre-line break-words">{{ $houseRules }}</p>
-                    </details>
-                @endif
-                <details class="py-3 group">
-                    <summary class="min-h-11 flex cursor-pointer items-center justify-between font-bold text-[var(--ink)] list-none">
-                        <span>What is the cancellation or reschedule policy?</span>
-                        <span class="text-xs text-[var(--ink-soft)]">Toggle</span>
+            <div class="lg:col-span-7 space-y-2.5 text-sm min-w-0">
+                <details class="group rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-1" open>
+                    <summary class="min-h-12 flex cursor-pointer items-center justify-between gap-3 py-2 font-bold text-[var(--ink)] list-none [&::-webkit-details-marker]:hidden">
+                        <span>How do {{ $holdMinutes }}-minute holds and GCash / Maya payments work?</span>
+                        <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ink-soft)] transition-transform duration-150 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                        </svg>
                     </summary>
-                    <p class="mt-2 text-[var(--ink-soft)]">{{ $cancelPolicyText }}</p>
+                    <p class="pb-3 text-[var(--ink-soft)] whitespace-pre-line break-words">
+                        {{ $faqText !== '' ? $faqText : "Tap a slot and submit your name and mobile to hold your court for {$holdMinutes} minutes. On the next screen, pay via GCash, Maya, or bank transfer and upload your receipt for front-desk verification." }}
+                    </p>
                 </details>
+
+                <details class="group rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-1">
+                    <summary class="min-h-12 flex cursor-pointer items-center justify-between gap-3 py-2 font-bold text-[var(--ink)] list-none [&::-webkit-details-marker]:hidden">
+                        <span>Do I need to bring my own paddles and balls?</span>
+                        <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ink-soft)] transition-transform duration-150 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                        </svg>
+                    </summary>
+                    <p class="pb-3 text-[var(--ink-soft)]">
+                        Nope! Expand the "Add paddles &amp; balls" toggle right under court preference before you lock your slot, or grab walk-in rentals at the front desk.
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-1">
+                    <summary class="min-h-12 flex cursor-pointer items-center justify-between gap-3 py-2 font-bold text-[var(--ink)] list-none [&::-webkit-details-marker]:hidden">
+                        <span>How do I check in or open my booking pass later?</span>
+                        <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ink-soft)] transition-transform duration-150 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                        </svg>
+                    </summary>
+                    <p class="pb-3 text-[var(--ink-soft)]">
+                        Once confirmed, you get a ticket-style QR pass with court assignment and calendar export. You can pull it up anytime under "Find booking" using your mobile number and booking token.
+                    </p>
+                </details>
+
+                <details class="group rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-1">
+                    <summary class="min-h-12 flex cursor-pointer items-center justify-between gap-3 py-2 font-bold text-[var(--ink)] list-none [&::-webkit-details-marker]:hidden">
+                        <span>What is the cancellation or reschedule policy?</span>
+                        <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ink-soft)] transition-transform duration-150 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                        </svg>
+                    </summary>
+                    <p class="pb-3 text-[var(--ink-soft)]">{{ $cancelPolicyText }}</p>
+                </details>
+
+                @if ($houseRules !== '')
+                    <details class="group rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-1">
+                        <summary class="min-h-12 flex cursor-pointer items-center justify-between gap-3 py-2 font-bold text-[var(--ink)] list-none [&::-webkit-details-marker]:hidden">
+                            <span>What are the club house rules?</span>
+                            <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ink-soft)] transition-transform duration-150 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                            </svg>
+                        </summary>
+                        <p class="pb-3 text-[var(--ink-soft)] whitespace-pre-line break-words">{{ $houseRules }}</p>
+                    </details>
+                @endif
             </div>
         </section>
     @endif
