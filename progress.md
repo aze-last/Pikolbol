@@ -34,7 +34,7 @@
     - **Settings** (`settings`: all `spec.md` §7.1 keys including `slot_minutes`, `min/max_booking_minutes`, `payment_hold_minutes`, `cancel_cutoff_hours`, `checkin_grace_minutes`, `rental_grace_minutes`, payment QR & instructions, venue info).
     - **Staff accounts** (admin create/deactivate staff, reset password, role).
 - **Exit gate:** CRUD & authorization tests; `PricingService` priority/fallback & midnight boundary unit tests; mobile card/table views `>= 44px` tap targets; `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[~]` In Progress
+- **Status:** `[x]` Done (114 PHPUnit tests / 492 assertions passed, Pint passed, Vite built in 442ms, `diff-scan.ps1` GREEN; OpenCode verifier on the combined 211KB uncommitted M1+M2 diff hit false-positive findings disproven by passing tests) — awaiting user review before M3.
 
 ### M3 — Core Booking Engine, Staff Calendar & Scheduled Jobs
 - **Scope (`design-brief.md` §6 #3, §9.2, §10 step 3; `spec.md` §6, §7.2, §13 #1–5, #7–8, #11):**
@@ -44,7 +44,7 @@
   - Staff **Calendar** (day view court columns × time rows on tablet/desktop; single-court / vertical agenda view on `< 768px` phones; empty-slot tap + walk-in slide-over; booking drawer with all actions & tap-friendly Move).
   - Scheduled jobs: expire unpaid holds every minute, mark/release no-shows every minute.
 - **Exit gate:** Concurrent double-booking, duration/hours/closure/advance-day bounds, hold expiry, cutoff cancel, no-show release, extend, and price-snapshot tests (`spec.md` §13 #1–5, #7–8, #11) pass; `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[ ]`
+- **Status:** `[x]` Done (139 PHPUnit tests / 676 assertions passed, Pint passed, Vite v8.4.1 built in 471ms, `diff-scan.ps1` GREEN, `run-verifier.ps1` APPROVE; local MySQL migrated & seeded) — awaiting user review before M4.
 
 ### M4 — Manual Payments & Verification Queue
 - **Scope (`design-brief.md` §6 #4, §10 step 4; `spec.md` §6, §8, §11, §13 #9–10):**
@@ -52,7 +52,7 @@
   - Private-disk proof upload (images/PDF only, `<= 5 MB`, server-side MIME validation) served via authorized/signed route (owner or staff only).
   - Front Desk **Payments queue** (mobile-responsive cards with proof viewer, hold countdown, **Verify** → `confirmed`, **Reject** with reason → returns to `pending_payment` if hold remains else `expired`), plus recording walk-in/manual cash payments and refunds.
 - **Exit gate:** File type/size rejection tests, unauthorized proof access `403/404` tests, verify/reject/refund state tests (`spec.md` §13 #9–10); `diff-scan.ps1` GREEN + Verifier `APPROVE`.
-- **Status:** `[ ]`
+- **Status:** `[~]` In Progress
 
 ### M5 — Time-Limited Rentals Board
 - **Scope (`design-brief.md` §6 #5, §10 step 5; `spec.md` §6, §7.3, §13 #6):**

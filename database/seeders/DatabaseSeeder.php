@@ -36,6 +36,10 @@ class DatabaseSeeder extends Seeder
             '+639170000003',
             'player@pikolbol.test',
         );
+
+        $this->call(VenueSeeder::class);
+
+        $this->call(DemoBookingsSeeder::class);
     }
 
     /**

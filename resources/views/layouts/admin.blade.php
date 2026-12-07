@@ -102,9 +102,30 @@
                     <a href="{{ route('front-desk') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]">
                         Today
                     </a>
+                    <a href="{{ route('front-desk.calendar') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('front-desk.calendar') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                        Calendar
+                    </a>
                     @if (auth()->user()?->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]">
+                        <a href="{{ route('admin.dashboard') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.dashboard') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
                             Overview
+                        </a>
+                        <a href="{{ route('admin.courts') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.courts') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Courts
+                        </a>
+                        <a href="{{ route('admin.hours') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.hours') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Hours &amp; Closures
+                        </a>
+                        <a href="{{ route('admin.pricing') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.pricing') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Pricing
+                        </a>
+                        <a href="{{ route('admin.rentals') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.rentals') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Rental Inventory
+                        </a>
+                        <a href="{{ route('admin.settings') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.settings') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Settings
+                        </a>
+                        <a href="{{ route('admin.staff') }}" class="min-h-11 flex items-center rounded-xl px-3 text-sm font-medium {{ request()->routeIs('admin.staff') ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}">
+                            Staff
                         </a>
                     @endif
                 </nav>

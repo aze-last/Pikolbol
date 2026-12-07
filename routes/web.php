@@ -1,9 +1,16 @@
 <?php
 
+use App\Livewire\Admin\CourtsIndex;
+use App\Livewire\Admin\HoursIndex;
 use App\Livewire\Admin\Overview;
+use App\Livewire\Admin\PricingIndex;
+use App\Livewire\Admin\RentalsIndex;
+use App\Livewire\Admin\SettingsIndex;
+use App\Livewire\Admin\StaffIndex;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\ResetPassword;
+use App\Livewire\FrontDesk\Calendar;
 use App\Livewire\FrontDesk\Today;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,4 +37,14 @@ Route::post('/logout', function (Request $request): RedirectResponse {
 
 Route::get('/front-desk', Today::class)->middleware(['auth', 'role:staff,admin'])->name('front-desk');
 
-Route::get('/admin', Overview::class)->middleware(['auth', 'role:admin', 'can:admin-access'])->name('admin.dashboard');
+Route::get('/front-desk/calendar', Calendar::class)->middleware(['auth', 'role:staff,admin'])->name('front-desk.calendar');
+
+Route::middleware(['auth', 'role:admin', 'can:admin-access'])->group(function (): void {
+    Route::get('/admin/staff', StaffIndex::class)->name('admin.staff');
+    Route::get('/admin/courts', CourtsIndex::class)->name('admin.courts');
+    Route::get('/admin/hours', HoursIndex::class)->name('admin.hours');
+    Route::get('/admin/pricing', PricingIndex::class)->name('admin.pricing');
+    Route::get('/admin/rentals', RentalsIndex::class)->name('admin.rentals');
+    Route::get('/admin/settings', SettingsIndex::class)->name('admin.settings');
+    Route::get('/admin', Overview::class)->name('admin.dashboard');
+});
