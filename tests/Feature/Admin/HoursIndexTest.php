@@ -47,7 +47,7 @@ class HoursIndexTest extends TestCase
             ]);
         }
 
-        $response = $this->actingAs($admin)->get('/admin/hours');
+        $response = ->actingAs()->get('/admin/hours');
 
         $response->assertSee('Sunday');
         $response->assertSee('Saturday');

@@ -19,7 +19,7 @@
                 Get directions
             </a>
             <a
-                href="{{ route('home') }}"
+                href="{{ route('customer.book') }}"
                 class="min-h-12 inline-flex items-center justify-center rounded-full border border-white/30 px-5 text-sm font-bold text-white"
             >
                 Book now
@@ -34,8 +34,12 @@
                 @foreach ($hours as $hour)
                     <div class="py-2 flex items-center justify-between gap-2">
                         <dt class="font-medium text-[var(--ink)]">{{ $dayNames[$hour->day_of_week] ?? 'Day' }}</dt>
-                        <dd class="tabular-nums text-[var(--ink-soft)]">
-                            {{ $hour->is_closed ? 'Closed' : $hour->open_time.' - '.$hour->close_time }}
+                        <dd class="tabular-nums font-medium text-[var(--ink-soft)]">
+                            @if ($hour->is_closed)
+                                Closed
+                            @else
+                                {{ \Carbon\CarbonImmutable::parse($hour->open_time)->format('g:i A') }} &ndash; {{ \Carbon\CarbonImmutable::parse($hour->close_time)->format('g:i A') }}
+                            @endif
                         </dd>
                     </div>
                 @endforeach

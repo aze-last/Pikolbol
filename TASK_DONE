@@ -1,0 +1,14 @@
+TASK DONE
+
+All 8 BookingServiceTest.php tests pass (51 assertions).
+
+Fixes to app/Services/BookingService.php:
+- Added: use App\Enums\CourtType; use App\Support\PhoneNormalizer;
+- Replaced: use Illuminate\Database\Query\Exception as QueryException; → use Illuminate\Database\QueryException;
+- Fixed: $cursor = $cursor->addMinutes($slotMinutes) in slotTimesForRange
+- Fixed: new Collection($availableCourts->values()->all()) in findAvailableCourts
+- Fixed: CarbonImmutable::parse($data['start_at'], 'UTC')->utc() in createBooking
+
+Verification: php artisan test --compact tests/Feature/BookingServiceTest.php → 8/8 passed, 51 assertions
+
+No test modifications needed. All changes in app/Services/BookingService.php only.

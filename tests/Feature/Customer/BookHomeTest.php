@@ -78,10 +78,13 @@ class BookHomeTest extends TestCase
 
     public function test_home_renders_book_component_without_leaking_court_names(): void
     {
-        $response = $this->get(route('home'));
+        $response = $this->get(route('customer.book'));
 
         $response->assertOk()
             ->assertSeeLivewire(Book::class)
+            ->assertSee('id="facilities-carousel-track"', false)
+            ->assertSee('The Social Hub')
+            ->assertSee('The Prep Zone')
             ->assertSee('Laro tayo!')
             ->assertSee('First available')
             ->assertSee('Morning')

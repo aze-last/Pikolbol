@@ -17,6 +17,23 @@
 
     $venueTitle = ($branding['venue_name'] ?? '') !== '' ? $branding['venue_name'] : 'Pikolbol';
     $announcement = trim((string) ($branding['announcement_banner'] ?? ''));
+    $footerAddress = 'Metro Manila';
+    $footerContact = '+63 917 000 0001';
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
+            $settingSvc = app(\App\Services\SettingService::class);
+            $addr = trim((string) $settingSvc->get('venue_address', 'Metro Manila'));
+            $contact = trim((string) $settingSvc->get('venue_contact', '+63 917 000 0001'));
+            if ($addr !== '') {
+                $footerAddress = $addr;
+            }
+            if ($contact !== '') {
+                $footerContact = $contact;
+            }
+        }
+    } catch (\Throwable) {
+        // Fallback when running view-only smoke tests
+    }
     $customVars = [];
     if (preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($branding['primary_color'] ?? '')) === 1) {
         $customVars[] = '--court: '.strtoupper((string) $branding['primary_color']);
@@ -35,7 +52,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)] antialiased overflow-x-clip font-sans pb-[env(safe-area-inset-bottom)]">
+    <body
+        class="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)] antialiased overflow-x-clip font-sans pb-[env(safe-area-inset-bottom)]"
+        x-data="{ mobileMenuOpen: false }"
+        @keydown.escape.window="mobileMenuOpen = false"
+        x-effect="document.body.style.overflow = mobileMenuOpen ? 'hidden' : ''"
+    >
         @if ($announcement !== '')
             <div class="bg-[var(--court-dark)] text-white text-xs sm:text-sm font-medium px-4 py-2 text-center">
                 <p class="max-w-5xl mx-auto truncate">{{ $announcement }}</p>
@@ -43,30 +65,31 @@
         @endif
 
         <header
-            class="border-b border-[var(--line)] bg-[var(--card)]/95 backdrop-blur sticky top-0 z-40"
+            class="border-b border-[var(--line)] bg-[var(--paper)]/92 backdrop-blur-md sticky top-0 z-40"
             style="padding-top: env(safe-area-inset-top);"
         >
-            <div class="max-w-5xl mx-auto px-4 flex items-center justify-between min-h-16 gap-2">
-                <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-[var(--court)] shrink-0">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between min-h-16 gap-3">
+                <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--ink)] shrink-0">
                     @if (($branding['logo_path'] ?? '') !== '')
-                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) }}" alt="{{ $venueTitle }} logo" class="h-8 w-8 rounded-full object-cover border border-[var(--line)]">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) }}" alt="{{ $venueTitle }} logo" class="h-9 w-9 rounded-full object-cover border border-[var(--line)] shrink-0">
                     @else
-                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ball)] text-[var(--ink)] text-sm font-extrabold">P</span>
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--court-dark)] text-[var(--ball)] text-sm font-extrabold shrink-0">P</span>
                     @endif
-                    <span>{{ $venueTitle }}</span>
+                    <span class="truncate max-w-[11rem] sm:max-w-none">{{ $venueTitle }}</span>
                 </a>
 
-                <nav aria-label="Customer navigation" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+                {{-- Desktop Navigation --}}
+                <nav aria-label="Customer navigation" class="hidden md:flex items-center gap-1.5">
                     <a
-                        href="{{ route('home') }}"
-                        class="min-h-12 inline-flex items-center px-3 sm:px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('home') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
+                        href="{{ route('customer.book') }}"
+                        class="min-h-12 inline-flex items-center px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-150 {{ request()->routeIs('customer.book') ? 'bg-[var(--ball)] text-[var(--ink)] font-bold' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
                     >
                         Book
                     </a>
                     @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
                         <a
                             href="{{ route('customer.open-play') }}"
-                            class="min-h-12 inline-flex items-center px-3 sm:px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('customer.open-play') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
+                            class="min-h-12 inline-flex items-center px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-150 {{ request()->routeIs('customer.open-play') ? 'bg-[var(--ball)] text-[var(--ink)] font-bold' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
                         >
                             Open Play
                         </a>
@@ -74,7 +97,7 @@
                     @if (\Illuminate\Support\Facades\Route::has('customer.find'))
                         <a
                             href="{{ route('customer.find') }}"
-                            class="min-h-12 inline-flex items-center px-3 sm:px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('customer.find') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
+                            class="min-h-12 inline-flex items-center px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-150 {{ request()->routeIs('customer.find') ? 'bg-[var(--ball)] text-[var(--ink)] font-bold' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
                         >
                             Find booking
                         </a>
@@ -82,7 +105,7 @@
                     @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
                         <a
                             href="{{ route('customer.venue') }}"
-                            class="min-h-12 inline-flex items-center px-3 sm:px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('customer.venue') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
+                            class="min-h-12 inline-flex items-center px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-150 {{ request()->routeIs('customer.venue') ? 'bg-[var(--ball)] text-[var(--ink)] font-bold' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
                         >
                             Venue
                         </a>
@@ -90,79 +113,230 @@
 
                     @auth
                         @if (auth()->user()->isStaffOrAdmin())
-                            <a href="{{ route('front-desk') }}" class="min-h-12 inline-flex items-center px-4 rounded-full bg-[var(--court)] text-white text-sm font-semibold whitespace-nowrap sm:hover:bg-[var(--court-dark)] transition-colors">
-                                Open Front Desk
+                            <a href="{{ route('front-desk') }}" class="min-h-12 inline-flex items-center px-5 rounded-full bg-[var(--court-dark)] text-white text-sm font-bold whitespace-nowrap sm:hover:bg-[var(--court)] transition-colors duration-150">
+                                Front Desk
                             </a>
                         @elseif (\Illuminate\Support\Facades\Route::has('customer.profile'))
-                            <a href="{{ route('customer.profile') }}" class="min-h-12 inline-flex items-center px-4 rounded-full border border-[var(--line)] text-sm font-semibold whitespace-nowrap text-[var(--ink)] sm:hover:bg-black/5 transition-colors">
+                            <a href="{{ route('customer.profile') }}" class="min-h-12 inline-flex items-center px-5 rounded-full bg-[var(--court-dark)] text-white text-sm font-bold whitespace-nowrap sm:hover:bg-[var(--court)] transition-colors duration-150">
                                 Profile
                             </a>
                         @endif
                     @else
-                        <a href="{{ route('login') }}" class="min-h-12 inline-flex items-center px-4 rounded-full border border-[var(--line)] text-sm font-semibold whitespace-nowrap text-[var(--ink)] sm:hover:bg-black/5 transition-colors">
+                        <a href="{{ route('login') }}" class="min-h-12 inline-flex items-center px-5 rounded-full bg-[var(--court-dark)] text-white text-sm font-bold whitespace-nowrap sm:hover:bg-[var(--court)] transition-colors duration-150">
                             Log in
                         </a>
                     @endauth
                 </nav>
+
+                {{-- Mobile Quick Action + Menu Button (never clips links off-screen) --}}
+                <div class="flex md:hidden items-center gap-2 shrink-0">
+                    @if (! request()->routeIs('customer.book'))
+                        <a href="{{ route('customer.book') }}" class="min-h-12 inline-flex items-center rounded-full bg-[var(--ball)] px-4 text-sm font-extrabold text-[var(--ink)]">
+                            Book
+                        </a>
+                    @elseif (\Illuminate\Support\Facades\Route::has('customer.find'))
+                        <a href="{{ route('customer.find') }}" class="min-h-12 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 text-xs font-bold text-[var(--ink)]">
+                            My pass
+                        </a>
+                    @endif
+
+                    <button
+                        type="button"
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        aria-controls="customer-mobile-menu"
+                        :aria-expanded="mobileMenuOpen.toString()"
+                        aria-label="Open menu"
+                        class="min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] active:scale-95 transition-transform duration-150"
+                    >
+                        <svg x-show="!mobileMenuOpen" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <line x1="4" y1="7" x2="20" y2="7" />
+                            <line x1="4" y1="12" x2="20" y2="12" />
+                            <line x1="4" y1="17" x2="20" y2="17" />
+                        </svg>
+                        <svg x-show="mobileMenuOpen" x-cloak class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Mobile Slide-Down Drawer Menu --}}
+            <div
+                id="customer-mobile-menu"
+                x-show="mobileMenuOpen"
+                x-cloak
+                x-transition:enter="transition-[transform,opacity] duration-200 ease-[var(--ease-out)]"
+                x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition-[transform,opacity] duration-150 ease-[var(--ease-out)]"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 -translate-y-2"
+                class="md:hidden border-t border-[var(--line)] bg-[var(--card)] px-4 py-3 space-y-1.5 shadow-lg"
+            >
+                <a href="{{ route('customer.book') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.book') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                    <span>Book a court</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+                @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
+                    <a href="{{ route('customer.open-play') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.open-play') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                        <span>Open Play</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                @endif
+                @if (\Illuminate\Support\Facades\Route::has('customer.find'))
+                    <a href="{{ route('customer.find') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.find') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                        <span>Find my booking</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                @endif
+                @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
+                    <a href="{{ route('customer.venue') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.venue') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                        <span>Venue &amp; hours</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                @endif
+                <div class="pt-2 border-t border-[var(--line)]">
+                    @auth
+                        @if (auth()->user()->isStaffOrAdmin())
+                            <a href="{{ route('front-desk') }}" class="min-h-12 flex items-center justify-center rounded-full bg-[var(--court-dark)] text-white text-base font-bold">
+                                Open Front Desk
+                            </a>
+                        @elseif (\Illuminate\Support\Facades\Route::has('customer.profile'))
+                            <a href="{{ route('customer.profile') }}" class="min-h-12 flex items-center justify-center rounded-full bg-[var(--court-dark)] text-white text-base font-bold">
+                                My Profile
+                            </a>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}" class="min-h-12 flex items-center justify-center rounded-full bg-[var(--court-dark)] text-white text-base font-bold">
+                            Log in
+                        </a>
+                    @endauth
+                </div>
             </div>
         </header>
 
-        <main class="max-w-5xl mx-auto px-4 pt-5 pb-28 sm:py-8 min-w-0">
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 sm:pt-6 sm:pb-12 min-w-0">
             {{ $slot }}
         </main>
 
-        <footer class="max-w-5xl mx-auto px-4 pt-2 pb-24 sm:pb-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div class="lg:col-span-4 rounded-2xl bg-[var(--court-dark)] text-white p-6 flex flex-col justify-between gap-5 min-w-0">
-                    <div class="space-y-2">
-                        <p class="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-white truncate">{{ $venueTitle }}</p>
-                        <p class="text-sm text-white/85 leading-relaxed">
-                            Live court holds, Open Play mixers, and instant QR passes built for Philippine pickleball clubs.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/15">
-                        <span class="inline-flex items-center rounded-full bg-[var(--ball)] px-3 py-1 text-xs font-extrabold text-[var(--ink)]">
-                            Laro tayo!
-                        </span>
-                        <span class="text-xs text-white/75 tabular-nums">&copy; {{ date('Y') }} {{ $venueTitle }}</span>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 flex flex-col justify-between gap-6 min-w-0">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
-                        <div class="space-y-1">
-                            <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Play</p>
-                            <ul class="space-y-1">
-                                <li><a href="{{ route('home') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Book a court</a></li>
-                                @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
-                                    <li><a href="{{ route('customer.open-play') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Open Play board</a></li>
+        <footer class="bg-[var(--court-dark)] text-white pt-14 pb-24 sm:pb-10 mt-6">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 pb-12 border-b border-white/15">
+                <div class="sm:col-span-2 md:col-span-4 space-y-4 min-w-0">
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-white min-h-12">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ball)] text-[var(--ink)] text-xs font-extrabold shrink-0">P</span>
+                        <span class="truncate">{{ $venueTitle }}</span>
+                    </a>
+                    <p class="text-xs sm:text-sm text-white/80 max-w-xs leading-relaxed">
+                        Live court holds, Open Play mixers, gear rentals, and instant QR passes built for Philippine pickleball clubs.
+                    </p>
+                    <div class="flex items-center gap-2.5 pt-1">
+                        @foreach (['Facebook', 'X', 'Instagram', 'YouTube'] as $social)
+                            <a
+                                href="{{ \Illuminate\Support\Facades\Route::has('customer.venue') ? route('customer.venue') : route('home') }}"
+                                aria-label="{{ $social }}"
+                                class="min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/90 sm:hover:bg-white/15 transition-colors duration-150"
+                            >
+                                @if ($social === 'Facebook')
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.4l.6-3H13v-1.5c0-.28.22-.5.5-.5Z"/></svg>
+                                @elseif ($social === 'X')
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                @elseif ($social === 'Instagram')
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+                                @else
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42a2.5 2.5 0 0 0-1.76 1.77C2 8.77 2 12 2 12s0 3.23.42 4.81a2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77C22 15.23 22 12 22 12s0-3.23-.42-4.81ZM10 15V9l5.2 3L10 15Z"/></svg>
                                 @endif
-                            </ul>
-                        </div>
-
-                        <div class="space-y-1">
-                            <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Manage &amp; Info</p>
-                            <ul class="space-y-1">
-                                @if (\Illuminate\Support\Facades\Route::has('customer.find'))
-                                    <li><a href="{{ route('customer.find') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Find my booking</a></li>
-                                @endif
-                                @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
-                                    <li><a href="{{ route('customer.venue') }}" class="inline-flex min-h-12 items-center font-semibold text-[var(--ink)] sm:hover:text-[var(--court)]">Venue &amp; Hours</a></li>
-                                @endif
-                            </ul>
-                        </div>
-
-                        <div class="space-y-2.5">
-                            <p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--court)]">Quick Reserve</p>
-                            <p class="text-xs text-[var(--ink-soft)] leading-relaxed">
-                                Reserve a court slot in two taps or check active drop-in rotations anytime.
-                            </p>
-                            <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--court)] px-5 text-sm font-bold text-white transition-[transform,background-color] duration-150 sm:hover:bg-[var(--court-dark)] active:scale-[0.97]">
-                                Book a court
                             </a>
-                        </div>
+                        @endforeach
                     </div>
                 </div>
+
+                <div class="md:col-span-2 space-y-1 text-xs sm:text-sm">
+                    <p class="text-white/70 font-bold uppercase tracking-[0.08em] text-[11px] mb-2">Menu</p>
+                    <ul class="space-y-0.5">
+                        <li><a href="{{ route('home') }}" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Home</a></li>
+                        <li><a href="{{ route('customer.book') }}#facilities" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Facilities</a></li>
+                        <li><a href="{{ route('customer.book') }}#membership" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Membership</a></li>
+                        <li><a href="{{ route('customer.book') }}#faq" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="md:col-span-2 space-y-1 text-xs sm:text-sm">
+                    <p class="text-white/70 font-bold uppercase tracking-[0.08em] text-[11px] mb-2">Services</p>
+                    <ul class="space-y-0.5">
+                        <li><a href="{{ route('customer.book') }}#book-slots" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Court Booking</a></li>
+                        @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
+                            <li><a href="{{ route('customer.open-play') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Open Play</a></li>
+                        @endif
+                        @if (\Illuminate\Support\Facades\Route::has('customer.find'))
+                            <li><a href="{{ route('customer.find') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Find my booking</a></li>
+                        @endif
+                        <li><a href="{{ route('customer.book') }}#membership" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Memberships</a></li>
+                    </ul>
+                </div>
+
+                <div class="md:col-span-2 space-y-1 text-xs sm:text-sm">
+                    <p class="text-white/70 font-bold uppercase tracking-[0.08em] text-[11px] mb-2">Additional</p>
+                    <ul class="space-y-0.5">
+                        @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
+                            <li><a href="{{ route('customer.venue') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Venue &amp; Hours</a></li>
+                        @endif
+                        <li>
+                            <a href="{{ \Illuminate\Support\Facades\Route::has('customer.venue') ? route('customer.venue') : route('home') }}" class="min-h-12 inline-flex items-center gap-2 text-white/90 sm:hover:text-[var(--ball)]">
+                                <span>Careers</span>
+                                <span class="rounded-full bg-[var(--ball)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--ink)]">Hiring!</span>
+                            </a>
+                        </li>
+                        <li><a href="{{ route('login') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Staff &amp; Member Login</a></li>
+                    </ul>
+                </div>
+
+                <div class="md:col-span-2 space-y-2.5 text-xs sm:text-sm text-white/85 min-w-0">
+                    <p class="text-white/70 font-bold uppercase tracking-[0.08em] text-[11px] mb-2">More</p>
+                    <p class="break-words">{{ $footerAddress }}</p>
+                    <p class="tabular-nums">Mon&ndash;Sun: 6:00 AM &ndash; 10:00 PM</p>
+                    <p class="tabular-nums break-all">{{ $footerContact }}</p>
+                </div>
+            </div>
+
+            {{-- Newsletter Row --}}
+            <div
+                class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-white/15 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+                x-data="{ newsletterEmail: '', subscribed: false }"
+            >
+                <div>
+                    <p class="font-[family-name:var(--font-display)] text-lg font-extrabold text-white">Stay Ahead of the Game.</p>
+                    <p class="text-xs sm:text-sm text-white/80 mt-1">
+                        Get court openings, tournament invites, and club updates straight to your inbox.
+                    </p>
+                </div>
+
+                <form
+                    @submit.prevent="if (newsletterEmail.trim()) { subscribed = true; newsletterEmail = ''; }"
+                    class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto"
+                >
+                    <label for="footerNewsletterEmail" class="sr-only">Email address</label>
+                    <input
+                        id="footerNewsletterEmail"
+                        type="email"
+                        required
+                        x-model="newsletterEmail"
+                        placeholder="you@example.com"
+                        class="min-h-12 w-full sm:w-64 bg-white/10 border border-white/20 rounded-full px-5 py-3 text-base text-white placeholder:text-white/60 focus:border-[var(--ball)] focus:outline-none"
+                    >
+                    <button
+                        type="submit"
+                        class="min-h-12 shrink-0 bg-[var(--ball)] sm:hover:brightness-95 text-[var(--ink)] text-xs font-extrabold uppercase tracking-[0.08em] px-6 py-3 rounded-full transition-[transform,filter] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
+                    >
+                        <span x-show="!subscribed">SUBSCRIBE</span>
+                        <span x-show="subscribed" x-cloak>SUBSCRIBED!</span>
+                    </button>
+                </form>
+            </div>
+
+            {{-- Copyright Bar --}}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/75">
+                <p class="tabular-nums">&copy; {{ date('Y') }} {{ $venueTitle }}. All rights reserved.</p>
+                <p>Crafted for court &amp; community.</p>
             </div>
         </footer>
 

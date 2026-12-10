@@ -135,13 +135,13 @@ Rule: any change that raises these numbers needs written justification.
 Guiding shape: **one home screen does the whole booking**, a bottom sheet collects details, then payment, then a "pass".
 
 ### 7.1 Book (home)
-1. **Hero, live and alive.** Rounded `--court-dark` stage (supporting optional uploaded club photo on the right/background with subtle court SVG fallback), live status pill ("2 of 4 courts in play"), subtle animated ball, hold/QR pass reassurance, and compact mobile H1 (`text-3xl` -> `text-5xl`) so **"First available slot"** and **"1. Pick a day"** sit cleanly above/near the fold on `360px` phones.
+1. **Framed Editorial Hero, live and alive.** Full-width `max-w-7xl` rounded `--court-dark` photo stage (`public/images/hero-court.webp` fallback or admin-uploaded `$heroImageUrl` behind dark emerald scrim for >= 8:1 contrast), centered display headline (`Bricolage Grotesque` `text-4xl`–`6xl`), live status pill ("2 of 4 courts in play"), dual high-contrast pill CTAs (`First available slot` in `--ball` + `Drop-in Open Play` in `--paper`), bottom-left glass reassurance pill, and bottom-right floating Open Play / Quickest Opening card.
 2. **Date strip.** Next 7 days as chips with availability dots; default = today (or next day with openings). Not a month grid.
 3. **Duration stepper.** 60 min preselected; +/− in slot steps within limits.
 4. **Time chips** grouped Morning / Afternoon / Evening, each chip shows the price; taken times hidden or disabled (never a grid of courts). "First available" SVG shortcut button.
 5. **Optional chips (no extra screens):** Any court / Indoor / Outdoor; "Add paddles/balls" toggle that expands inline with live stock.
 6. Sticky bottom bar: "Thu 7:00–8:00 PM • ₱400 — Continue".
-7. **Below-the-fold Club Polish (zero extra booking clicks):** Live Open Play mixer feed, 3-card Bento "Why Play Here" highlights (Instant Holds & QR Pass, Courts & Gear Rentals, Drop-In Open Play — Phase 1 features only, no fake memberships), 3-step booking guide, split sticky FAQ `<details>` accordion ("Any question? We got you."), and 2-card Bento footer (`--court-dark` brand card + `--card` navigation/venue hours card).
+7. **Below-the-fold Club Editorial Showcase (zero extra booking clicks):** Live Open Play mixer feed, 3-card Bento "About Pikolbol" (`--court-dark` QR card + `court-surface.webp` photo card + subtle court-line card), dark `--court-dark` 6-tile club feature band, 2-card courts & Open Play photo showcase (`court-surface.webp`, `social-rally.webp`), mid-page rally CTA banner, split sticky FAQ `<details>` accordion, and 2-card Bento footer.
 
 ### 7.2 Confirm sheet (bottom sheet, same page)
 Summary, name, phone (autofill if remembered), rental add-ons, final price breakdown (no surprises), cancellation policy in one line, **Hold my court**. Court is auto-assigned in the background.

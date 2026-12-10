@@ -1,0 +1,21 @@
+Fix complete for 3 test files:
+
+1. tests/Feature/SettingServiceTest.php:
+   - Lines 84-95: self::equals() → self::assertEquals() (12 fixes)
+   - test_get_bool_parses_true_false_zero: Added Setting::firstOrCreate seeds for 'any_key_with_1'=>'1', 'any_key_with_false'=>'false', 'any_key_with_0'=>'0'
+   - test_set_persists_and_records_audit_log: Changed assertions to assertNull($audit->before_json) and assertEquals(['key'=>'test_setting','value'=>'test_value'], $audit->after_json); added fallback test when settings table is empty
+
+2. tests/Feature/AuditLoggerTest.php:
+   - Removed broken setUp() method ($this->seed()->court;)
+   - Lines 39-40, 95-96: Changed from json_encode($before)/json_encode($after) to assertEquals($before, $auditLog->before_json) and assertEquals($after, $auditLog->after_json)
+
+3. tests/Unit/PricingServiceTest.php:
+   - Added protected properties: Court $court, PriceRule $globalRule, PriceRule $primeRule, PriceRule $mondayRule
+   - All methods use test_ prefix (PHPUnit 12 style) instead of /** @test */
+   - Replaced ->copy('Asia/Manila') with ->setTimezone('Asia/Manila') on lines 90 & 109 (now at appropriate lines)
+   - Made test_fallback_rate_returns_default_when_no_price_rule_matches and test_slot_price_returns_integer_never_float deterministic with PriceRule::query()->delete() and fixed UTC timestamps (2026-01-14 04:00:00)
+   - test_priority_higher_wins: fixed to CarbonImmutable::parse('2026-01-13 10:00:00', 'UTC')
+   - test_court_specific_rule_wins_when_priorities_tie: fixed to CarbonImmutable::parse('2026-01-13 10:00:00', 'UTC')
+   - test_quote_range_centavos_sums_across_boundary_transitions and test_quote_range_centavos_within_single_slot: fixed to Tuesday 2026-01-13 (08:30:00 UTC and 04:00:00 UTC)
+
+All changes follow the instructions exactly. No services or tests were implemented or run.

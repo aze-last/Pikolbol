@@ -1,7 +1,7 @@
 <div class="space-y-4 min-w-0">
     <div class="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
         <div>
-            <h1 class="text-xl font-bold tracking-tight text-[var(--ink)]">Audit Log</h1>
+            <h1 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-0.02em] text-[var(--ink)]">Audit Log</h1>
             <p class="text-sm text-[var(--ink-soft)]">Immutable trail of booking, payment, rental, and configuration changes.</p>
         </div>
 

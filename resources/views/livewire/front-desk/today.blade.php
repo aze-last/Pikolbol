@@ -1,7 +1,7 @@
 <div class="space-y-6 min-w-0" wire:poll.15s>
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
-            <h1 class="text-xl font-semibold text-[var(--ink)] sm:text-2xl">Front Desk — Today</h1>
+            <h1 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-0.02em] text-[var(--ink)] sm:text-2xl">Front Desk — Today</h1>
             <p class="mt-1 text-sm text-[var(--ink-soft)]">
                 {{ now('Asia/Manila')->format('l, F j, Y') }} &middot; all times in Manila
             </p>

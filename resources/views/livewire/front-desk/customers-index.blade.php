@@ -7,7 +7,7 @@
 
     <div class="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0">
-            <h1 class="text-xl font-bold tracking-tight text-[var(--ink)]">Customers</h1>
+            <h1 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-0.02em] text-[var(--ink)]">Customers</h1>
             <p class="text-sm text-[var(--ink-soft)] tabular-nums">
                 {{ $customers->count() }} registered customer(s)
             </p>

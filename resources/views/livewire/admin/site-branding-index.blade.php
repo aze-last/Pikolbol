@@ -1,6 +1,6 @@
 <div class="space-y-4 min-w-0">
     <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
-        <h1 class="text-xl font-bold tracking-tight text-[var(--ink)]">Site &amp; Branding</h1>
+        <h1 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-0.02em] text-[var(--ink)]">Site &amp; Branding</h1>
         <p class="text-sm text-[var(--ink-soft)]">Configure public venue copy, announcement banner, house rules, brand accents, and visual assets.</p>
     </div>
 

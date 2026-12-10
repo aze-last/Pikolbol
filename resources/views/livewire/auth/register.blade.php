@@ -40,7 +40,7 @@
                 <input id="regPasswordConfirm" type="password" wire:model="password_confirmation" autocomplete="new-password" class="mt-1 min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 text-base text-[var(--ink)]">
             </div>
 
-            <button type="submit" class="min-h-12 w-full rounded-full bg-[var(--court)] px-6 text-base font-bold text-white sm:hover:bg-[var(--court-dark)] transition">
+            <button type="submit" class="min-h-12 w-full rounded-full bg-[var(--court)] px-6 text-base font-bold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[var(--ease-out)]">
                 Create account
             </button>
         </form>

@@ -25,7 +25,7 @@
         <div class="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] p-8 text-center space-y-2">
             <p class="text-base font-bold text-[var(--ink)]">No upcoming Open Play sessions yet</p>
             <p class="text-sm text-[var(--ink-soft)]">Book a private court anytime on the home screen.</p>
-            <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--ball)] px-5 text-sm font-bold text-[var(--ink)]">
+            <a href="{{ route('customer.book') }}" class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--ball)] px-5 text-sm font-bold text-[var(--ink)]">
                 Book a court
             </a>
         </div>

@@ -15,16 +15,6 @@ use Livewire\Component;
 #[Layout('layouts.admin')]
 class Overview extends Component
 {
-    public int $courtsCount = 0;
-
-    public int $rulesCount = 0;
-
-    public int $closuresCount = 0;
-
-    public int $rentalsCount = 0;
-
-    public int $staffCount = 0;
-
     public function render(): View
     {
         return view('livewire.admin.overview', [

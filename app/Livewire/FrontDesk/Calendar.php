@@ -82,7 +82,23 @@ class Calendar extends Component
         $this->authorizeStaff();
 
         $this->date = now('Asia/Manila')->toDateString();
+        $dayParam = (string) request()->query('day', '');
+        if ($dayParam === 'prev') {
+            $this->date = CarbonImmutable::parse($this->date, 'Asia/Manila')->subDay()->toDateString();
+        } elseif ($dayParam === 'next') {
+            $this->date = CarbonImmutable::parse($this->date, 'Asia/Manila')->addDay()->toDateString();
+        }
+
+        $searchParam = trim((string) request()->query('search', ''));
+        if ($searchParam !== '') {
+            $this->search = $searchParam;
+        }
+
         $this->mobileCourtId = Court::where('is_active', true)->orderBy('sort_order')->value('id');
+
+        if ((string) request()->query('walkin', '') === '1') {
+            $this->openWalkIn();
+        }
 
         $bookingId = request()->query('booking');
         if ($bookingId !== null && is_numeric($bookingId)) {

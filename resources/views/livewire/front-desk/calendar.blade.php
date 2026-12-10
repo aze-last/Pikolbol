@@ -1,37 +1,81 @@
-<div class="space-y-4 min-w-0" wire:poll.15s>
+<div
+    class="space-y-4 min-w-0"
+    wire:poll.15s
+    x-data
+    @pikolbol:calendar-action.window="
+        if ($event.detail.action === 'prev-day') $wire.previousDay();
+        else if ($event.detail.action === 'next-day') $wire.nextDay();
+        else if ($event.detail.action === 'today') $wire.goToToday();
+        else if ($event.detail.action === 'new-booking') $wire.openWalkIn();
+    "
+    x-effect="document.body.style.overflow = @json($showWalkInModal || $selectedBooking !== null) ? 'hidden' : ''"
+    @keydown.escape.window="if (@json($showWalkInModal)) $wire.closeWalkIn(); else if (@json($selectedBooking !== null)) $wire.closeDrawer();"
+>
     @if (session('status'))
-        <div role="status" aria-live="polite" class="rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-sm font-medium text-[var(--court)]">
+        <div role="status" aria-live="polite" class="rounded-xl border border-[var(--court)]/30 bg-[var(--court)]/10 px-4 py-3 text-sm font-medium text-[var(--court-dark)]">
             {{ session('status') }}
         </div>
     @endif
 
-    {{-- Top bar --}}
-    <div class="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 sm:p-4">
-        <div class="flex flex-wrap items-center gap-2">
-            <button type="button" wire:click="previousDay" class="min-h-11 rounded-xl border border-[var(--line)] px-3 text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]">
-                Previous
-            </button>
-            <input
-                type="date"
-                wire:model.live="date"
-                class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
-                aria-label="Selected date"
-            >
-            <button type="button" wire:click="goToToday" class="min-h-11 rounded-xl border border-[var(--line)] px-3 text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]">
-                Today
-            </button>
-            <button type="button" wire:click="nextDay" class="min-h-11 rounded-xl border border-[var(--line)] px-3 text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]">
-                Next
-            </button>
+    @php
+        $selectedDayObj = \Carbon\CarbonImmutable::parse($date, 'Asia/Manila');
+        $statusStyles = [
+            'pending_payment' => 'bg-[var(--amber)]/20 text-[var(--amber-ink)] border-[var(--amber)]/45',
+            'pending_verification' => 'bg-[var(--amber)]/25 text-[var(--amber-ink)] border-[var(--amber)]/55',
+            'pending' => 'bg-[var(--amber)]/20 text-[var(--amber-ink)] border-[var(--amber)]/40',
+            'confirmed' => 'bg-[var(--court)]/12 text-[var(--court-dark)] border-[var(--court)]/35',
+            'checked_in' => 'bg-[var(--sky)]/15 text-[var(--sky-ink)] border-[var(--sky)]/35',
+            'completed' => 'bg-[var(--ball)]/35 text-[var(--court-dark)] border-[var(--court)]/25',
+            'cancelled' => 'bg-[var(--clay)]/12 text-[var(--clay-ink)] border-[var(--clay)]/30',
+            'no_show' => 'bg-[var(--clay)]/10 text-[var(--clay-ink)] border-[var(--clay)]/25',
+            'expired' => 'bg-[var(--paper)] text-[var(--ink-soft)] border-[var(--line)]',
+        ];
+    @endphp
 
-            <div class="ml-auto flex flex-wrap items-center gap-2">
+    {{-- Calendar Header & Filters --}}
+    <div class="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+                <h1 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-0.02em] text-[var(--ink)] sm:text-2xl">
+                    Court Calendar
+                </h1>
+                <p class="text-xs sm:text-sm text-[var(--ink-soft)] tabular-nums">
+                    {{ $selectedDayObj->format('l, M j, Y') }} &middot; {{ $bookings->count() }} booking(s)
+                </p>
+            </div>
+            <button type="button" wire:click="openWalkIn" class="min-h-11 rounded-full bg-[var(--court)] px-4 text-sm font-bold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150 shrink-0">
+                New Walk-In
+            </button>
+        </div>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
+                <button type="button" wire:click="previousDay" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
+                    Prev
+                </button>
+                <button type="button" wire:click="goToToday" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
+                    Today
+                </button>
+                <button type="button" wire:click="nextDay" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
+                    Next
+                </button>
+                <input
+                    type="date"
+                    wire:model.live="date"
+                    class="col-span-3 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none sm:w-auto"
+                    aria-label="Selected date"
+                >
+            </div>
+
+            <div class="flex flex-col gap-2 sm:ml-auto sm:flex-row sm:items-center">
                 <select
                     wire:model.live="statusFilter"
                     class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                     aria-label="Filter by status"
                 >
                     <option value="all">All statuses</option>
-                    <option value="pending">Pending</option>
+                    <option value="pending_payment">Pending Payment</option>
+                    <option value="pending_verification">Pending Verification</option>
                     <option value="confirmed">Confirmed</option>
                     <option value="checked_in">Checked In</option>
                     <option value="completed">Completed</option>
@@ -42,91 +86,110 @@
                     type="search"
                     wire:model.live.debounce.300ms="search"
                     class="min-h-11 w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none sm:w-56"
-                    placeholder="Search customer, phone, token..."
+                    placeholder="Filter customer, phone, token..."
                     aria-label="Search bookings"
                 >
-                <button type="button" wire:click="openWalkIn" class="min-h-11 rounded-full bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
-                    New Walk-In
-                </button>
             </div>
         </div>
     </div>
 
+    {{-- Desktop court grid with multi-slot rowspan --}}
     @php
-        $statusStyles = [
-            'pending' => 'bg-[var(--amber)]/20 text-[var(--amber-ink)] border-[var(--amber)]/40',
-            'confirmed' => 'bg-[var(--sky)]/15 text-[var(--sky-ink)] border-[var(--sky)]/30',
-            'checked_in' => 'bg-[var(--court)]/15 text-[var(--court-dark)] border-[var(--court)]/30',
-            'completed' => 'bg-[var(--ball)]/30 text-[var(--court-dark)] border-[var(--ball)]/60',
-            'cancelled' => 'bg-[var(--clay)]/15 text-[var(--clay-ink)] border-[var(--clay)]/30',
-            'no_show' => 'bg-[var(--clay)]/10 text-[var(--clay-ink)] border-[var(--clay)]/20',
-        ];
+        $coveredSlots = [];
+        $slotCount = count($timeSlots);
     @endphp
-
-    {{-- Desktop court grid --}}
     <div class="hidden md:block overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]">
-        <div class="max-h-[70vh] overflow-auto">
+        <div class="max-h-[72dvh] overflow-auto overscroll-contain">
             <table class="w-full border-collapse text-left text-sm">
-                <thead class="sticky top-0 z-10 bg-[var(--card)]">
+                <thead class="sticky top-0 z-10 bg-[var(--paper)]">
                     <tr>
-                        <th class="sticky left-0 z-20 min-w-20 border-b border-r border-[var(--line)] bg-[var(--card)] px-3 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">
+                        <th class="sticky left-0 z-20 min-w-24 border-b border-r border-[var(--line)] bg-[var(--paper)] px-3 py-3 text-xs font-bold uppercase tracking-wide text-[var(--ink-soft)]">
                             Time
                         </th>
                         @foreach ($courts as $court)
-                            <th class="min-w-40 border-b border-[var(--line)] px-3 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">
-                                {{ $court->name }}
+                            <th class="min-w-44 border-b border-[var(--line)] px-3 py-3 text-xs font-bold uppercase tracking-wide text-[var(--ink-soft)]">
+                                <span class="text-[var(--ink)]">{{ $court->name }}</span>
+                                <span class="ml-1 font-medium text-[var(--ink-soft)]">({{ ucfirst($court->type->value) }})</span>
                             </th>
                         @endforeach
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($timeSlots as $slot)
+                    @forelse ($timeSlots as $slotIndex => $slot)
                         @php
                             $slotStart = \Carbon\CarbonImmutable::parse($date.' '.$slot, 'Asia/Manila');
                         @endphp
                         <tr class="align-top">
-                            <th class="sticky left-0 z-10 border-b border-r border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--ink-soft)]">
+                            <th class="sticky left-0 z-10 border-b border-r border-[var(--line)] bg-[var(--card)] px-3 py-3 text-xs font-semibold tabular-nums text-[var(--ink-soft)] whitespace-nowrap">
                                 {{ $slotStart->format('g:i A') }}
                             </th>
                             @foreach ($courts as $court)
+                                @if (! empty($coveredSlots[$court->id][$slot]))
+                                    @continue
+                                @endif
                                 @php
-                                    $cellBooking = $bookings->first(function ($b) use ($court, $slotStart) {
-                                        return $b->court_id === $court->id
-                                            && $b->start_at->setTimezone('Asia/Manila')->format('H:i') === $slotStart->format('H:i');
+                                    $slotStartUtc = $slotStart->utc();
+                                    $slotEndUtc = $slotStart->addMinutes($slotMinutes)->utc();
+
+                                    $cellBooking = $bookings->first(function ($b) use ($court, $slotStart, $slotStartUtc, $slotEndUtc) {
+                                        if ($b->court_id !== $court->id) {
+                                            return false;
+                                        }
+                                        if ($b->start_at->setTimezone('Asia/Manila')->format('H:i') === $slotStart->format('H:i')) {
+                                            return true;
+                                        }
+                                        return $b->status->holdsSlots()
+                                            && $b->start_at->lt($slotEndUtc)
+                                            && $b->end_at->gt($slotStartUtc);
                                     });
+
+                                    $rowSpan = 1;
+                                    if ($cellBooking && $cellBooking->status->holdsSlots()) {
+                                        $remainingSlots = max(1, $slotCount - $slotIndex);
+                                        $durationSlots = max(1, (int) ceil($slotStartUtc->diffInMinutes($cellBooking->end_at) / max(1, $slotMinutes)));
+                                        $rowSpan = min($remainingSlots, $durationSlots);
+                                        for ($i = 1; $i < $rowSpan; $i++) {
+                                            if (isset($timeSlots[$slotIndex + $i])) {
+                                                $coveredSlots[$court->id][$timeSlots[$slotIndex + $i]] = true;
+                                            }
+                                        }
+                                    }
                                 @endphp
-                                <td class="border-b border-[var(--line)] p-1.5">
+                                <td @if ($rowSpan > 1) rowspan="{{ $rowSpan }}" @endif class="border-b border-r last:border-r-0 border-[var(--line)] p-1.5 align-stretch">
                                     @if ($cellBooking)
                                         @php
                                             $style = $statusStyles[$cellBooking->status->value] ?? 'bg-[var(--paper)] text-[var(--ink)] border-[var(--line)]';
+                                            $durationMins = max($slotMinutes, (int) $cellBooking->start_at->diffInMinutes($cellBooking->end_at));
                                         @endphp
                                         <button
                                             type="button"
                                             wire:click="selectBooking({{ $cellBooking->id }})"
-                                            class="min-h-11 w-full rounded-xl border {{ $style }} p-2 text-left"
+                                            class="min-h-11 h-full w-full rounded-xl border {{ $style }} p-2.5 text-left flex flex-col justify-between gap-1 transition-[transform,filter] duration-150 sm:hover:brightness-95 active:scale-[0.99]"
                                         >
-                                            <div class="truncate text-sm font-semibold">{{ $cellBooking->customer_name }}</div>
-                                            <div class="mt-0.5 text-xs text-[var(--ink-soft)]">
-                                                {{ $cellBooking->start_at->setTimezone('Asia/Manila')->format('g:i A') }}–{{ $cellBooking->end_at->setTimezone('Asia/Manila')->format('g:i A') }}
+                                            <div class="min-w-0">
+                                                <div class="truncate text-sm font-bold text-[var(--ink)]">{{ $cellBooking->customer_name }}</div>
+                                                <div class="mt-0.5 text-xs tabular-nums text-[var(--ink-soft)]">
+                                                    {{ $cellBooking->start_at->setTimezone('Asia/Manila')->format('g:i A') }}–{{ $cellBooking->end_at->setTimezone('Asia/Manila')->format('g:i A') }}
+                                                </div>
                                             </div>
                                             <div class="mt-1 flex flex-wrap items-center gap-1">
-                                                <span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide {{ $style }}">
-                                                    {{ str_replace('_', ' ', $cellBooking->status->value) }}
+                                                <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide {{ $style }}">
+                                                    {{ $cellBooking->status->label() }}
                                                 </span>
-                                                <span class="text-[10px] text-[var(--ink-soft)]">{{ $court->name }}</span>
+                                                <span class="rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--ink-soft)]">
+                                                    {{ $durationMins }}m
+                                                </span>
                                             </div>
                                         </button>
                                     @else
-                                        @if (in_array($slot, $timeSlots, true))
-                                            <button
-                                                type="button"
-                                                wire:click="openWalkIn({{ $court->id }}, '{{ $slot }}')"
-                                                class="min-h-11 w-full rounded-xl border border-dashed border-[var(--line)] text-center text-lg font-semibold text-[var(--ink-soft)] sm:hover:border-[var(--court)] sm:hover:text-[var(--court)]"
-                                                aria-label="Book {{ $court->name }} at {{ $slotStart->format('g:i A') }}"
-                                            >
-                                                +
-                                            </button>
-                                        @endif
+                                        <button
+                                            type="button"
+                                            wire:click="openWalkIn({{ $court->id }}, '{{ $slot }}')"
+                                            class="min-h-11 w-full rounded-xl border border-transparent text-center text-sm font-semibold text-[var(--ink-soft)]/50 transition-colors duration-150 sm:hover:border-dashed sm:hover:border-[var(--court)] sm:hover:bg-[var(--paper)] sm:hover:text-[var(--court)]"
+                                            aria-label="Book {{ $court->name }} at {{ $slotStart->format('g:i A') }}"
+                                        >
+                                            +
+                                        </button>
                                     @endif
                                 </td>
                             @endforeach
@@ -143,14 +206,14 @@
         </div>
     </div>
 
-    {{-- Mobile view --}}
+    {{-- Mobile Court Selector + Agenda + Quick Book --}}
     <div class="space-y-3 md:hidden">
-        <div class="flex gap-2 overflow-x-auto pb-1">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             @foreach ($courts as $court)
                 <button
                     type="button"
                     wire:click="$set('mobileCourtId', {{ $court->id }})"
-                    class="min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold {{ (int) $mobileCourtId === $court->id ? 'border-[var(--court)] bg-[var(--court)] text-white' : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink)]' }}"
+                    class="min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 {{ (int) $mobileCourtId === $court->id ? 'border-[var(--court)] bg-[var(--court)] text-white shadow-xs' : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink)]' }}"
                 >
                     {{ $court->name }}
                 </button>
@@ -162,9 +225,18 @@
             $mobileBookings = $mobileCourt
                 ? $bookings->where('court_id', $mobileCourt->id)->sortBy('start_at')->values()
                 : collect();
-            $bookedStarts = $mobileBookings
-                ->map(fn ($b) => $b->start_at->setTimezone('Asia/Manila')->format('H:i'))
-                ->all();
+            $occupiedMobileSlots = [];
+            foreach ($mobileBookings as $mb) {
+                if (! $mb->status->holdsSlots()) {
+                    continue;
+                }
+                $cursor = $mb->start_at->toImmutable()->setTimezone('Asia/Manila');
+                $endManila = $mb->end_at->toImmutable()->setTimezone('Asia/Manila');
+                while ($cursor->lt($endManila)) {
+                    $occupiedMobileSlots[$cursor->format('H:i')] = true;
+                    $cursor = $cursor->addMinutes(max(15, $slotMinutes));
+                }
+            }
         @endphp
 
         <div class="space-y-2">
@@ -175,37 +247,42 @@
                 <button
                     type="button"
                     wire:click="selectBooking({{ $b->id }})"
-                    class="min-h-11 w-full rounded-2xl border {{ $style }} p-3 text-left"
+                    class="min-h-11 w-full rounded-2xl border {{ $style }} p-3.5 text-left active:scale-[0.99] transition-transform duration-150"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="truncate text-base font-semibold">{{ $b->customer_name }}</div>
-                            <div class="mt-0.5 text-sm text-[var(--ink-soft)]">
+                            <div class="truncate text-base font-bold text-[var(--ink)]">{{ $b->customer_name }}</div>
+                            <div class="mt-0.5 text-sm tabular-nums text-[var(--ink-soft)]">
                                 {{ $b->start_at->setTimezone('Asia/Manila')->format('g:i A') }}–{{ $b->end_at->setTimezone('Asia/Manila')->format('g:i A') }}
                             </div>
                         </div>
-                        <span class="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide {{ $style }}">
-                            {{ str_replace('_', ' ', $b->status->value) }}
+                        <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide {{ $style }}">
+                            {{ $b->status->label() }}
                         </span>
                     </div>
                 </button>
             @empty
-                <p class="rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-6 text-center text-sm text-[var(--ink-soft)]">
-                    No bookings for this court.
-                </p>
+                <div class="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] px-4 py-6 text-center space-y-2">
+                    <p class="text-sm font-semibold text-[var(--ink)]">No bookings for this court</p>
+                    @if ($mobileCourt)
+                        <button type="button" wire:click="openWalkIn({{ $mobileCourt->id }})" class="min-h-11 inline-flex items-center justify-center rounded-full bg-[var(--court)] px-4 text-xs font-bold text-white">
+                            Add walk-in booking
+                        </button>
+                    @endif
+                </div>
             @endforelse
         </div>
 
         @if ($mobileCourt)
-            <div class="space-y-2">
-                <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">Quick book</h3>
+            <div class="space-y-2 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5">
+                <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--ink-soft)]">Quick book open slots</h2>
                 <div class="grid grid-cols-3 gap-2">
                     @foreach ($timeSlots as $slot)
-                        @if (! in_array($slot, $bookedStarts, true))
+                        @if (! isset($occupiedMobileSlots[$slot]))
                             <button
                                 type="button"
                                 wire:click="openWalkIn({{ $mobileCourt->id }}, '{{ $slot }}')"
-                                class="min-h-11 rounded-xl border border-dashed border-[var(--line)] bg-[var(--card)] text-sm font-medium text-[var(--ink-soft)] sm:hover:border-[var(--court)] sm:hover:text-[var(--court)]"
+                                class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-xs font-semibold tabular-nums text-[var(--ink)] sm:hover:border-[var(--court)] active:scale-95 transition-transform duration-150"
                             >
                                 {{ \Carbon\CarbonImmutable::parse($date.' '.$slot, 'Asia/Manila')->format('g:i A') }}
                             </button>

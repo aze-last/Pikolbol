@@ -49,7 +49,7 @@
             <div class="sm:col-span-2">
                 <button
                     type="submit"
-                    class="min-h-12 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-base font-bold text-white sm:hover:bg-[var(--court-dark)] transition"
+                    class="min-h-12 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-base font-bold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150 ease-[var(--ease-out)]"
                 >
                     Look up booking
                 </button>
@@ -61,7 +61,7 @@
         <div class="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] p-6 text-center space-y-2">
             <p class="text-base font-bold text-[var(--ink)]">No bookings matched that number and pass code</p>
             <p class="text-sm text-[var(--ink-soft)]">Double check your 8-character pass reference or book a new slot.</p>
-            <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--ball)] px-5 text-sm font-bold text-[var(--ink)]">
+            <a href="{{ route('customer.book') }}" class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--ball)] px-5 text-sm font-bold text-[var(--ink)]">
                 Book a court
             </a>
         </div>

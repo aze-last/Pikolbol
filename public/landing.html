@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Picklefit — Elevate Your Game. Build Your Network.</title>
+    <meta name="description"
+        content="The ultimate blend of sport and social. Book a court, join the club, and meet your new favorite people at the city's premier pickleball destination.">
+    <meta property="og:title" content="Picklefit — Elevate Your Game. Build Your Network.">
+    <meta property="og:description"
+        content="The #1 premier pickleball destination. Book a court, master the dink, and join the community.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0B192C">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="stylesheet" href="/css/landing.css">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body id="top" class="bg-surface font-sans text-navy antialiased">
+
+    <a href="#main"
+        class="sr-only rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
+        Skip to content
+    </a>
+
+    <!-- Viewport lock: announcement + navbar + hero card fill the first screen. -->
+    <header class="hero-shell flex flex-col justify-between bg-white px-4 pb-4 md:px-6 md:pb-6">
+
+        <!-- 1. Announcement bar — full-bleed dark strip -->
+        <div class="-mx-4 bg-navy md:-mx-6">
+            <p
+                class="mx-auto max-w-7xl px-4 py-2.5 text-center text-[11px] font-bold uppercase leading-snug tracking-[0.12em] text-white text-balance sm:text-[12px] md:px-6 md:tracking-[0.16em]">
+                Early bird registration for National Open 2026 is now open. Save $50 today!
+            </p>
+        </div>
+
+        <!-- 2. Main navbar -->
+        <nav class="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-3" aria-label="Main">
+            <a href="#top"
+                class="inline-flex min-h-12 items-center font-display text-[22px] font-extrabold tracking-[-0.02em] text-navy md:text-2xl">
+                Pikolbol
+            </a>
+
+            <ul class="hidden items-center gap-7 text-[14px] font-medium text-slate-600 lg:flex">
+                <li><a href="#top"
+                        class="inline-flex min-h-12 items-center transition-colors duration-150 hover:text-navy">Home</a>
+                </li>
+                <li><a href="#about"
+                        class="inline-flex min-h-12 items-center transition-colors duration-150 hover:text-navy">About
+                        Us</a></li>
+                <li><a href="#services"
+                        class="inline-flex min-h-12 items-center transition-colors duration-150 hover:text-navy">Services</a>
+                </li>
+                <li class="relative" data-dropdown>
+                    <button type="button" id="pages-trigger"
+                        class="inline-flex min-h-12 items-center gap-1.5 transition-colors duration-150 hover:text-navy"
+                        aria-expanded="false" aria-controls="pages-menu" aria-haspopup="true" data-dropdown-trigger>
+                        Pages
+                        <svg class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="none"
+                            aria-hidden="true" data-chevron>
+                            <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                    <div id="pages-menu"
+                        class="absolute left-0 top-full z-30 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-xl shadow-navy/10"
+                        hidden data-dropdown-menu>
+                        <a href="#about"
+                            class="flex min-h-12 items-center rounded-xl px-3 text-sm text-slate-600 transition-colors duration-150 hover:bg-mist hover:text-navy">About
+                            the Club</a>
+                        <a href="#program"
+                            class="flex min-h-12 items-center rounded-xl px-3 text-sm text-slate-600 transition-colors duration-150 hover:bg-mist hover:text-navy">Programs
+                            &amp; Coaching</a>
+                        <a href="#amenities"
+                            class="flex min-h-12 items-center rounded-xl px-3 text-sm text-slate-600 transition-colors duration-150 hover:bg-mist hover:text-navy">Club
+                            Amenities</a>
+                        <a href="#partners"
+                            class="flex min-h-12 items-center rounded-xl px-3 text-sm text-slate-600 transition-colors duration-150 hover:bg-mist hover:text-navy">Partner
+                            Network</a>
+                    </div>
+                </li>
+                <li><a href="#program"
+                        class="inline-flex min-h-12 items-center transition-colors duration-150 hover:text-navy">Blog</a>
+                </li>
+                <li><a href="#partners"
+                        class="inline-flex min-h-12 items-center transition-colors duration-150 hover:text-navy">Contact
+                        Us</a></li>
+            </ul>
+
+            <div class="flex items-center gap-2">
+                <a href="#membership"
+                    class="inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors duration-150 hover:bg-navy-hover sm:px-6 sm:text-xs">
+                    Join the Club
+                </a>
+                <button type="button"
+                    class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-line text-navy lg:hidden"
+                    aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu" id="menu-toggle">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-icon-open>
+                        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.75"
+                            stroke-linecap="round" />
+                    </svg>
+                    <svg class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-icon-close>
+                        <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.75"
+                            stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile disclosure nav -->
+        <nav id="mobile-menu" class="mx-auto w-full max-w-7xl lg:hidden" aria-label="Mobile" hidden>
+            <ul class="mb-3 rounded-2xl border border-line bg-white p-2 shadow-lg shadow-navy/5">
+                <li><a href="#top"
+                        class="flex min-h-12 items-center rounded-xl px-4 text-[15px] font-medium text-slate-600 hover:bg-mist hover:text-navy">Home</a>
+                </li>
+                <li><a href="#about"
+                        class="flex min-h-12 items-center rounded-xl px-4 text-[15px] font-medium text-slate-600 hover:bg-mist hover:text-navy">About
+                        Us</a></li>
+                <li><a href="#services"
+                        class="flex min-h-12 items-center rounded-xl px-4 text-[15px] font-medium text-slate-600 hover:bg-mist hover:text-navy">Services</a>
+                </li>
+                <li><a href="#amenities"
+                        class="flex min-h-12 items-center rounded-xl px-4 text-[15px] font-medium text-slate-600 hover:bg-mist hover:text-navy">Amenities</a>
+                </li>
+                <li><a href="#why"
+                        class="flex min-h-12 items-center rounded-xl px-4 text-[15px] font-medium text-slate-600 hover:bg-mist hover:text-navy">Pages</a>
+                </li>
+                <li><a href="#program"
+                        class="flex min-h-12 items-center rounded-xl px-4 text-[15px] font-medium text-slate-600 hover:bg-mist hover:text-navy">Blog</a>
+                </li>
+                <li><a href="#partners"
+                        class="flex min-h-12 items-center rounded-xl px-4 text-[15px] font-medium text-slate-600 hover:bg-mist hover:text-navy">Contact
+                        Us</a></li>
+            </ul>
+        </nav>
+
+        <!-- 3. Full-viewport hero card -->
+        <section
+            class="on-photo relative mt-4 flex w-full flex-1 flex-col justify-between overflow-hidden rounded-3xl p-6 md:mt-5 md:p-12"
+            aria-labelledby="hero-title">
+            <img src="https://images.unsplash.com/photo-1659318006095-4d44845f3a1b?q=75&w=1920&auto=format&fit=crop"
+                alt="" class="absolute inset-0 h-full w-full object-cover object-center" width="1920" height="960"
+                fetchpriority="high" decoding="async">
+            <div class="hero-scrim absolute inset-0" aria-hidden="true"></div>
+
+            <div class="relative z-10 flex flex-1 flex-col justify-between gap-10">
+
+                <!-- Center focal stack -->
+                <div class="mx-auto my-auto max-w-3xl text-center">
+                    <p data-reveal
+                        class="mb-5 inline-flex items-center gap-2 rounded-full border border-frost-border bg-frost px-4 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-white backdrop-blur-md">
+                        <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#D6F23A]" aria-hidden="true"></span>
+                        The #1 Premier Pickleball Destination
+                    </p>
+
+                    <h1 id="hero-title" data-reveal style="--reveal-delay:70ms"
+                        class="font-display text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-white text-balance sm:text-5xl md:text-6xl">
+                        Elevate Your Game.<br class="hidden sm:block"> Build Your Network.
+                    </h1>
+
+                    <p data-reveal style="--reveal-delay:140ms"
+                        class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">
+                        The ultimate blend of sport and social. Whether you're smashing a winner or meeting your new
+                        favorite people, this is where the community happens.
+                    </p>
+
+                    <div data-reveal style="--reveal-delay:210ms"
+                        class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                        <a href="/book"
+                            class="inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors duration-150 hover:bg-navy-hover">
+                            Book a Court
+                        </a>
+                        <a href="#program"
+                            class="inline-flex min-h-12 items-center justify-center rounded-full border border-frost-border-strong bg-frost-strong px-7 py-3.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md transition-colors duration-150 hover:bg-frost-hover">
+                            Explore Program
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bottom bar: social proof + social links -->
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="flex -space-x-2.5" aria-hidden="true">
+                            <img src="/images/landing/avatar-1.webp" alt=""
+                                class="h-9 w-9 rounded-full object-cover ring-2 ring-white/80" loading="lazy"
+                                decoding="async" width="72" height="72">
+                            <img src="/images/landing/avatar-2.webp" alt=""
+                                class="h-9 w-9 rounded-full object-cover ring-2 ring-white/80" loading="lazy"
+                                decoding="async" width="72" height="72">
+                            <img src="/images/landing/avatar-3.webp" alt=""
+                                class="h-9 w-9 rounded-full object-cover ring-2 ring-white/80" loading="lazy"
+                                decoding="async" width="72" height="72">
+                            <img src="/images/landing/avatar-4.webp" alt=""
+                                class="h-9 w-9 rounded-full object-cover ring-2 ring-white/80" loading="lazy"
+                                decoding="async" width="72" height="72">
+                        </div>
+                        <div class="text-xs leading-snug text-white">
+                            <p class="flex items-center gap-1 font-semibold">
+                                <svg class="h-3.5 w-3.5 text-[#F2B233]" viewBox="0 0 20 20" fill="currentColor"
+                                    aria-hidden="true">
+                                    <path
+                                        d="M10 1.6l2.47 5.01 5.53.8-4 3.9.94 5.5L10 14.2l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 1.6z" />
+                                </svg>
+                                4.9 Rating from 500+
+                            </p>
+                            <p class="text-white/80">active members</p>
+                        </div>
+                    </div>
+
+                    <ul class="flex items-center gap-2.5" aria-label="Picklefit on social media">
+                        <li>
+                            <a href="#" aria-label="Picklefit on Facebook"
+                                class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-frost-border bg-frost text-white backdrop-blur-md transition-colors duration-150 before:absolute before:-inset-1 before:content-[''] hover:bg-frost-hover">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5H17V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V11H8v3h2.8v8h2.7Z" />
+                                </svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" aria-label="Picklefit on X"
+                                class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-frost-border bg-frost text-white backdrop-blur-md transition-colors duration-150 before:absolute before:-inset-1 before:content-[''] hover:bg-frost-hover">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M17.7 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2l7.3-8.4L2 3h6.4l4.4 5.8L17.7 3Zm-1.1 16.1h1.7L7.4 4.8H5.6l11 14.3Z" />
+                                </svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" aria-label="Picklefit on Instagram"
+                                class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-frost-border bg-frost text-white backdrop-blur-md transition-colors duration-150 before:absolute before:-inset-1 before:content-[''] hover:bg-frost-hover">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.3 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .3-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.3-1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.3 2.2-.4 1.3-.1 1.7-.1 4.9-.1Zm0 1.8c-3.1 0-3.5 0-4.7.1-1.1.1-1.5.2-1.8.3-.5.2-.8.4-1.1.7-.3.3-.5.6-.7 1.1-.1.3-.2.7-.3 1.8-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c.1 1.1.2 1.5.3 1.8.2.5.4.8.7 1.1.3.3.6.5 1.1.7.3.1.7.2 1.8.3 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c1.1-.1 1.5-.2 1.8-.3.5-.2.8-.4 1.1-.7.3-.3.5-.6.7-1.1.1-.3.2-.7.3-1.8.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c-.1-1.1-.2-1.5-.3-1.8-.2-.5-.4-.8-.7-1.1-.3-.3-.6-.5-1.1-.7-.3-.1-.7-.2-1.8-.3-1.2-.1-1.6-.1-4.7-.1Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Zm5.2-2.9a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z" />
+                                </svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" aria-label="Picklefit on YouTube"
+                                class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-frost-border bg-frost text-white backdrop-blur-md transition-colors duration-150 before:absolute before:-inset-1 before:content-[''] hover:bg-frost-hover">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M23 12s0-3.2-.4-4.7c-.2-.8-.9-1.5-1.7-1.7C19.4 5.2 12 5.2 12 5.2s-7.4 0-8.9.4c-.8.2-1.5.9-1.7 1.7C1 8.8 1 12 1 12s0 3.2.4 4.7c.2.8.9 1.5 1.7 1.7 1.5.4 8.9.4 8.9.4s7.4 0 8.9-.4c.8-.2 1.5-.9 1.7-1.7.4-1.5.4-4.7.4-4.7ZM9.8 15.3V8.7l6 3.3-6 3.3Z" />
+                                </svg>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </header>
+
+    <main id="main">
+
+        <!-- 4. About intro + 3 feature cards -->
+        <section id="about" class="mx-auto max-w-7xl px-4 pb-12 pt-20 md:px-6" aria-labelledby="about-title">
+            <div class="mb-12 grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+                <p data-reveal class="pt-2 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                    About Pickleball
+                </p>
+                <h2 id="about-title" data-reveal style="--reveal-delay:80ms"
+                    class="font-display text-3xl font-semibold leading-[1.15] tracking-[-0.015em] text-navy text-balance sm:text-4xl md:col-span-9 md:text-[42px]">
+                    More Than a Game—Your New Third Place. Master Every Shot and Join the Community.
+                </h2>
+            </div>
+
+            <div id="program" class="grid scroll-mt-24 grid-cols-1 gap-6 md:grid-cols-3" data-reveal-group>
+
+                <!-- Card 1 — dark navy value card -->
+                <article id="membership"
+                    class="flex min-h-[340px] scroll-mt-24 flex-col justify-between rounded-2xl bg-navy p-8 text-white">
+                    <div>
+                        <p class="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">Membership
+                        </p>
+                        <h3 class="font-display text-2xl font-semibold leading-tight tracking-[-0.01em]">Join the Inner
+                            Circle</h3>
+                        <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                            Skip the waitlist with priority booking, exclusive member-only mixers, and access to our
+                            premium lounge. Perfect for that post-match networking.
+                        </p>
+                    </div>
+                    <a href="/book"
+                        class="mt-8 inline-flex w-fit min-h-12 items-center justify-center rounded-full bg-white px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-navy transition-colors duration-150 hover:bg-slate-100">
+                        Get Exclusive Access
+                    </a>
+                </article>
+
+                <!-- Card 2 — photo overlay training card -->
+                <article
+                    class="relative flex min-h-[340px] flex-col justify-start overflow-hidden rounded-2xl p-8 text-white">
+                    <img src="/images/landing/training-action.webp"
+                        alt="Player in a ready position holding a paddle on a blue pickleball court"
+                        class="absolute inset-0 h-full w-full object-cover object-center" loading="lazy"
+                        decoding="async" width="640" height="640">
+                    <div class="absolute inset-0 bg-gradient-to-b from-slate-900/80 via-slate-900/40 to-transparent"
+                        aria-hidden="true"></div>
+                    <div class="relative z-10">
+                        <p class="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Professional
+                            Training</p>
+                        <h3 class="font-display text-2xl font-semibold leading-tight tracking-[-0.01em]">Master the Art
+                            of the Dink</h3>
+                        <p class="mt-3 text-sm leading-relaxed text-white/85">
+                            Strategic coaching from certified pros, drill sessions built around your weaknesses, and
+                            tournament prep that turns soft hands into match points.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Card 3 — light aerial court card -->
+                <article
+                    class="relative flex min-h-[340px] flex-col justify-start overflow-hidden rounded-2xl bg-mist p-8">
+                    <img src="/images/landing/courts-wide.webp"
+                        alt="Wide view of outdoor pickleball courts with blue surfacing and stadium seating"
+                        class="absolute inset-x-0 bottom-0 h-36 w-full object-cover object-center opacity-90"
+                        loading="lazy" decoding="async" width="1320" height="540">
+                    <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-mist via-mist/60 to-transparent"
+                        aria-hidden="true"></div>
+                    <div class="relative z-10">
+                        <div
+                            class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M4 20V9.5L12 4l8 5.5V20h-5.5v-5.5h-5V20H4Z" stroke="currentColor"
+                                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-2xl font-semibold leading-tight tracking-[-0.01em] text-navy">
+                            Pro-Tour Standards. Local Vibe.</h3>
+                        <p class="mt-3 text-sm leading-relaxed text-slate-500">
+                            Play on high-performance surfaces with pro-grade lighting and climate control. It's the
+                            highest quality court in the city, period.
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 6. Why Picklefit — feature grid -->
+        <section id="why" class="mx-auto max-w-7xl scroll-mt-20 px-4 pb-20 pt-16 md:px-6" aria-labelledby="why-title">
+            <h2 id="why-title" data-reveal
+                class="text-center font-display text-3xl font-semibold tracking-[-0.015em] text-navy text-balance md:text-4xl">
+                Why Picklefit is Your Best Move
+            </h2>
+
+            <div class="mt-14 grid grid-cols-1 gap-10 text-center md:grid-cols-3" data-reveal-group>
+                <div>
+                    <svg class="mx-auto h-10 w-10 text-navy" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            d="M14.5 3.5c3.2.6 5.4 3.7 4.8 6.9-.6 3.3-3.8 5.5-7 4.9l-1.2-.2-3.8 4.4a1.6 1.6 0 0 1-2.3.1l-.3-.3a1.6 1.6 0 0 1 .1-2.3l4.4-3.8-.2-1.2c-.6-3.2 1.6-6.4 4.9-7l.6-.1Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                        <path d="m8.3 13.3 3.4 2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <circle cx="17.8" cy="5.8" r="1.4" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                    <h3 class="mt-4 text-lg font-semibold text-navy">Pro-Grade Play</h3>
+                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-500">
+                        High-performance surfaces engineered for competitive rallies and casual hangouts.
+                    </p>
+                </div>
+
+                <div>
+                    <svg class="mx-auto h-10 w-10 text-navy" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="12" cy="12" r="1.1" fill="currentColor" />
+                        <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
+                    </svg>
+                    <h3 class="mt-4 text-lg font-semibold text-navy">Level Up Faster</h3>
+                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-500">
+                        Personalized training from certified pros to sharpen your strategy and your shots.
+                    </p>
+                </div>
+
+                <div>
+                    <svg class="mx-auto h-10 w-10 text-navy" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="9" cy="8.5" r="3" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M3.5 19c0-3 2.5-5.4 5.5-5.4s5.5 2.4 5.5 5.4" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
+                        <circle cx="17" cy="7.5" r="2.4" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M16 12.8c2.7-.2 4.5 1.8 4.5 4.6" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
+                    </svg>
+                    <h3 class="mt-4 text-lg font-semibold text-navy">More Than Just Games</h3>
+                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-500">
+                        Plug into a high-energy community with regular leagues, social mixers, and events.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-10 text-center md:grid-cols-2" data-reveal-group>
+                <div>
+                    <svg class="mx-auto h-10 w-10 text-navy" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M12 7.2v5.1l3.2 1.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                    <h3 class="mt-4 text-lg font-semibold text-navy">Play on Your Schedule</h3>
+                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-500">
+                        Courts open from 6 AM to midnight with instant booking. Grab a slot on your lunch break or after
+                        work.
+                    </p>
+                </div>
+
+                <div>
+                    <svg class="mx-auto h-10 w-10 text-navy" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            d="M20.4 9.1c0 4.2-6 8.2-8.4 9.9-2.4-1.7-8.4-5.7-8.4-9.9A4.3 4.3 0 0 1 12 6.5a4.3 4.3 0 0 1 8.4 2.6Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                        <path d="M4.4 12.3h3.3l1.5-2.9 2.4 5.1 1.8-2.9h6.2" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <h3 class="mt-4 text-lg font-semibold text-navy">Recover Between Rallies</h3>
+                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-slate-500">
+                        A dedicated recovery corner with compression boots, mobility tools, and cold towels to keep you
+                        fresh.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Dark navy programs container -->
+        <section id="services"
+            class="mx-4 scroll-mt-20 rounded-3xl bg-navy px-6 py-16 text-white md:mx-6 md:px-14 md:py-20"
+            aria-labelledby="play-style-title">
+            <div class="mx-auto mb-14 max-w-2xl text-center" data-reveal>
+                <p
+                    class="mb-4 inline-block rounded-full bg-white/10 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-white/90">
+                    Services
+                </p>
+                <h2 id="play-style-title"
+                    class="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-5xl">
+                    Pick Your Play Style
+                </h2>
+                <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                    From total beginner basics to high-stakes competitive play, we've got a program designed for your
+                    lifestyle and your skill level.
+                </p>
+            </div>
+
+            <div class="mx-auto grid max-w-6xl grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-3" data-reveal-group>
+
+                <article>
+                    <svg class="h-8 w-8 text-white/90" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5.5 21V3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M5.5 4.5h11.2l-1.9 3.7 1.9 3.8H5.5" stroke="currentColor" stroke-width="1.5"
+                            stroke-linejoin="round" />
+                    </svg>
+                    <h3 class="mt-5 text-lg font-semibold text-white">The Kickoff</h3>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300/85 sm:text-sm">
+                        Zero experience? No problem. Master the basics, learn the rules, and get court-ready in a
+                        low-pressure, high-fun setting.
+                    </p>
+                    <a href="/book" aria-label="See more about The Kickoff"
+                        class="group mt-4 inline-flex min-h-12 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-opacity duration-150 hover:opacity-80">
+                        See more
+                        <svg class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
+                            viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                </article>
+
+                <article>
+                    <svg class="h-8 w-8 text-white/90" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
+                    </svg>
+                    <h3 class="mt-5 text-lg font-semibold text-white">1-on-1 Strategy</h3>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300/85 sm:text-sm">
+                        Fast-track your progress with elite coaching tailored to your specific strengths. Perfect for
+                        sharpening your competitive edge.
+                    </p>
+                    <a href="/book" aria-label="See more about 1-on-1 Strategy"
+                        class="group mt-4 inline-flex min-h-12 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-opacity duration-150 hover:opacity-80">
+                        See more
+                        <svg class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
+                            viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                </article>
+
+                <article>
+                    <svg class="h-8 w-8 text-white/90" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="3.5" y="7.5" width="17" height="12" rx="2.2" stroke="currentColor"
+                            stroke-width="1.5" />
+                        <path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
+                        <path d="M3.5 12h17" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                    <h3 class="mt-5 text-lg font-semibold text-white">The Office Reset</h3>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300/85 sm:text-sm">
+                        Trade the boardroom for the baseline. Boost team morale with custom event packages and
+                        professional networking mixers.
+                    </p>
+                    <a href="/book" aria-label="See more about The Office Reset"
+                        class="group mt-4 inline-flex min-h-12 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-opacity duration-150 hover:opacity-80">
+                        See more
+                        <svg class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
+                            viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                </article>
+
+                <article>
+                    <svg class="h-8 w-8 text-white/90" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m12 3 2.3 5.7L20 11l-5.7 2.3L12 19l-2.3-5.7L4 11l5.7-2.3L12 3Z" stroke="currentColor"
+                            stroke-width="1.5" stroke-linejoin="round" />
+                        <path d="m18.5 16.5.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="currentColor" />
+                    </svg>
+                    <h3 class="mt-5 text-lg font-semibold text-white">Next-Gen Stars</h3>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300/85 sm:text-sm">
+                        Building the future of the game. Engaging, high-energy drills designed to keep kids active and
+                        improving every week.
+                    </p>
+                    <a href="/book" aria-label="See more about Next-Gen Stars"
+                        class="group mt-4 inline-flex min-h-12 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-opacity duration-150 hover:opacity-80">
+                        See more
+                        <svg class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
+                            viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                </article>
+
+                <article>
+                    <svg class="h-8 w-8 text-white/90" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M8 4.5h8V10a4 4 0 0 1-8 0V4.5Z" stroke="currentColor" stroke-width="1.5"
+                            stroke-linejoin="round" />
+                        <path d="M8 6.5H5v1.2A3.3 3.3 0 0 0 8.3 11M16 6.5h3v1.2A3.3 3.3 0 0 1 15.7 11"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M12 14v3.5M8.5 20.5h7l-.7-3h-5.6l-.7 3Z" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <h3 class="mt-5 text-lg font-semibold text-white">Climb the Ranks</h3>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300/85 sm:text-sm">
+                        Put your skills to the test in our organized leagues. Compete for the top spot, earn bragging
+                        rights, and join the elite tier of local players.
+                    </p>
+                    <a href="/book" aria-label="See more about Climb the Ranks"
+                        class="group mt-4 inline-flex min-h-12 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-opacity duration-150 hover:opacity-80">
+                        See more
+                        <svg class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
+                            viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                </article>
+
+                <article>
+                    <svg class="h-8 w-8 text-white/90" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            d="M4 6.8A2.3 2.3 0 0 1 6.3 4.5h5.4A2.3 2.3 0 0 1 14 6.8v2.4a2.3 2.3 0 0 1-2.3 2.3H9l-3.2 2.4v-2.5A2.3 2.3 0 0 1 4 9.2V6.8Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                        <path d="M17.7 9h.6A1.7 1.7 0 0 1 20 10.7v2.6a1.7 1.7 0 0 1-1.4 1.7v2l-2.7-2H13"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <h3 class="mt-5 text-lg font-semibold text-white">Social Mixers</h3>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300/85 sm:text-sm">
+                        Drop in and dive in! The fastest way to meet the community, find new partners, and enjoy the
+                        game in a vibrant social vibe.
+                    </p>
+                    <a href="/book" aria-label="See more about Social Mixers"
+                        class="group mt-4 inline-flex min-h-12 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-opacity duration-150 hover:opacity-80">
+                        See more
+                        <svg class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
+                            viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="m4.5 2.5 3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                </article>
+            </div>
+        </section>
+
+        <!-- 8. Amenities header + carousel -->
+        <section id="amenities" class="mx-auto max-w-7xl scroll-mt-20 px-4 pb-24 pt-20 md:px-6"
+            aria-labelledby="amenities-title">
+            <div class="mx-auto mb-10 max-w-3xl text-center" data-reveal>
+                <p
+                    class="mb-4 inline-block rounded-full border border-slate-200 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+                    Facilities
+                </p>
+                <h2 id="amenities-title"
+                    class="text-balance font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl md:text-5xl">
+                    Elite Amenities for the Ultimate Play
+                </h2>
+                <p class="mt-3 text-sm leading-relaxed text-slate-500">
+                    Experience pickleball at its peak with pro-grade surfaces and premium facilities designed for your
+                    total comfort and performance.
+                </p>
+            </div>
+
+            <div class="relative" role="region" aria-roledescription="carousel" aria-label="Club amenities"
+                data-carousel data-reveal>
+                <div id="amenity-slides"
+                    class="relative aspect-[16/9] max-h-[540px] w-full overflow-hidden rounded-3xl bg-slate-200">
+
+                    <div class="pointer-events-none absolute inset-0 is-active" role="group"
+                        aria-roledescription="slide" aria-label="1 of 4" aria-hidden="false" data-slide
+                        data-title="The Prep Room" data-category="Locker &amp; Prep"
+                        data-description="Arrive early, leave ready. Private changing rooms, towel service, and a prep station stocked with tape, grips, and the good stretch bands.">
+                        <img src="/images/landing/amenity-prep.webp"
+                            alt="Athlete wrapping his wrists with black athletic tape before training"
+                            class="h-full w-full object-cover object-center" loading="lazy" decoding="async"
+                            width="1200" height="800">
+                    </div>
+
+                    <div class="pointer-events-none absolute inset-0" role="group" aria-roledescription="slide"
+                        aria-label="2 of 4" aria-hidden="true" data-slide data-title="Courtside Lounge"
+                        data-category="Social Lounge"
+                        data-description="Between matches, sink into a deep seat. Cold drinks, fast Wi-Fi, and a menu built for sharing after the final point."
+                        hidden>
+                        <img src="/images/landing/amenity-lounge.webp"
+                            alt="Upscale club lounge with velvet armchairs, a billiards table, and warm pendant lighting"
+                            class="h-full w-full object-cover object-[50%_88%]" loading="lazy" decoding="async"
+                            width="1200" height="1600">
+                    </div>
+
+                    <div class="pointer-events-none absolute inset-0" role="group" aria-roledescription="slide"
+                        aria-label="3 of 4" aria-hidden="true" data-slide data-title="The Pro Shop"
+                        data-category="Gear &amp; Retail"
+                        data-description="Paddles, balls, and grips hand-picked by our pros. Demo any paddle on court before you commit to it."
+                        hidden>
+                        <img src="/images/landing/amenity-proshop.webp"
+                            alt="Two carbon-fiber pickleball paddles and orange balls resting on a sunlit court"
+                            class="h-full w-full object-cover object-center" loading="lazy" decoding="async"
+                            width="1200" height="1600">
+                    </div>
+
+                    <div class="pointer-events-none absolute inset-0" role="group" aria-roledescription="slide"
+                        aria-label="4 of 4" aria-hidden="true" data-slide data-title="Performance Studio"
+                        data-category="Recovery &amp; Strength"
+                        data-description="Mobility tools, compression boots, and guided cool-downs. Because tomorrow's game starts with today's recovery."
+                        hidden>
+                        <img src="/images/landing/amenity-performance.webp"
+                            alt="Sunlit performance gym with strength machines, bikes, and floor-to-ceiling windows"
+                            class="h-full w-full object-cover object-center" loading="lazy" decoding="async"
+                            width="1200" height="801">
+                    </div>
+
+                    <div class="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent md:block"
+                        aria-hidden="true"></div>
+
+                    <button type="button"
+                        class="group absolute left-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-navy md:left-4"
+                        aria-label="Previous amenity" aria-controls="amenity-slides" data-carousel-prev>
+                        <span
+                            class="flex h-9 w-9 items-center justify-center rounded-full bg-white/85 shadow-md backdrop-blur-sm transition-colors duration-150 group-hover:bg-white">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="m14.5 6-6 6 6 6" stroke="currentColor" stroke-width="1.75"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                    </button>
+
+                    <button type="button"
+                        class="group absolute right-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-navy md:right-4"
+                        aria-label="Next amenity" aria-controls="amenity-slides" data-carousel-next>
+                        <span
+                            class="flex h-9 w-9 items-center justify-center rounded-full bg-white/85 shadow-md backdrop-blur-sm transition-colors duration-150 group-hover:bg-white">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="m9.5 6 6 6-6 6" stroke="currentColor" stroke-width="1.75"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                    </button>
+
+                    <p class="pointer-events-none absolute right-4 top-4 z-20 rounded-full bg-slate-950/30 px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-white backdrop-blur-sm"
+                        aria-hidden="true" data-carousel-counter>
+                        01 / 04
+                    </p>
+                </div>
+
+                <div class="mt-5 md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:p-9" data-carousel-caption>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 md:text-white/70"
+                        data-caption-category>Locker &amp; Prep</p>
+                    <h3 class="mt-1 font-display text-lg font-semibold leading-tight text-navy md:mt-1.5 md:text-2xl md:text-white"
+                        data-caption-title>The Prep Room</h3>
+                    <p class="mt-2 max-w-md text-sm leading-relaxed text-slate-500 md:mt-1.5 md:text-white/80"
+                        data-caption-description>
+                        Arrive early, leave ready. Private changing rooms, towel service, and a prep station stocked
+                        with tape, grips, and the good stretch bands.
+                    </p>
+                </div>
+
+                <p class="sr-only" aria-live="polite" data-carousel-status>The Prep Room, 1 of 4</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            /* ---------- Mobile menu disclosure ---------- */
+            var menuToggle = document.getElementById('menu-toggle');
+            var mobileMenu = document.getElementById('mobile-menu');
+
+            function setMenu(open) {
+                mobileMenu.hidden = !open;
+                menuToggle.setAttribute('aria-expanded', String(open));
+                menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+                menuToggle.querySelector('[data-icon-open]').classList.toggle('hidden', open);
+                menuToggle.querySelector('[data-icon-close]').classList.toggle('hidden', !open);
+            }
+
+            menuToggle.addEventListener('click', function () {
+                setMenu(mobileMenu.hidden);
+            });
+
+            mobileMenu.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () { setMenu(false); });
+            });
+
+            /* ---------- Pages dropdown (click/tap, keyboard, outside click) ---------- */
+            var dropdown = document.querySelector('[data-dropdown]');
+            var dropdownTrigger = dropdown.querySelector('[data-dropdown-trigger]');
+            var dropdownMenu = dropdown.querySelector('[data-dropdown-menu]');
+
+            function setDropdown(open) {
+                dropdownMenu.hidden = !open;
+                dropdownTrigger.setAttribute('aria-expanded', String(open));
+                dropdown.querySelector('[data-chevron]').classList.toggle('rotate-180', open);
+            }
+
+            dropdownTrigger.addEventListener('click', function (event) {
+                event.stopPropagation();
+                setDropdown(dropdownMenu.hidden);
+            });
+
+            dropdownMenu.addEventListener('click', function () { setDropdown(false); });
+
+            document.addEventListener('click', function (event) {
+                if (!dropdown.contains(event.target)) { setDropdown(false); }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') { return; }
+                if (!dropdownMenu.hidden) { setDropdown(false); dropdownTrigger.focus(); }
+                if (!mobileMenu.hidden) { setMenu(false); menuToggle.focus(); }
+            });
+
+            /* ---------- Amenities carousel (manual, wrap-around) ---------- */
+            var carousel = document.querySelector('[data-carousel]');
+
+            if (carousel) {
+                var slides = Array.prototype.slice.call(carousel.querySelectorAll('[data-slide]'));
+                var prevButton = carousel.querySelector('[data-carousel-prev]');
+                var nextButton = carousel.querySelector('[data-carousel-next]');
+                var counter = carousel.querySelector('[data-carousel-counter]');
+                var status = carousel.querySelector('[data-carousel-status]');
+                var captionCategory = carousel.querySelector('[data-caption-category]');
+                var captionTitle = carousel.querySelector('[data-caption-title]');
+                var captionDescription = carousel.querySelector('[data-caption-description]');
+                var currentIndex = 0;
+
+                function padNumber(value) {
+                    return value < 10 ? '0' + value : String(value);
+                }
+
+                function showSlide(nextIndex) {
+                    currentIndex = (nextIndex + slides.length) % slides.length;
+
+                    slides.forEach(function (slide, slideIndex) {
+                        var isActive = slideIndex === currentIndex;
+                        slide.hidden = !isActive;
+                        slide.classList.toggle('is-active', isActive);
+                        slide.setAttribute('aria-hidden', String(!isActive));
+                    });
+
+                    var activeSlide = slides[currentIndex];
+                    counter.textContent = padNumber(currentIndex + 1) + ' / ' + padNumber(slides.length);
+                    status.textContent = activeSlide.getAttribute('data-title') + ', ' + (currentIndex + 1) + ' of ' + slides.length;
+                    captionCategory.textContent = activeSlide.getAttribute('data-category');
+                    captionTitle.textContent = activeSlide.getAttribute('data-title');
+                    captionDescription.textContent = activeSlide.getAttribute('data-description');
+                }
+
+                prevButton.addEventListener('click', function () { showSlide(currentIndex - 1); });
+                nextButton.addEventListener('click', function () { showSlide(currentIndex + 1); });
+
+                carousel.addEventListener('keydown', function (event) {
+                    if (event.key === 'ArrowLeft') {
+                        event.preventDefault();
+                        showSlide(currentIndex - 1);
+                    } else if (event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        showSlide(currentIndex + 1);
+                    }
+                });
+
+                var touchStartX = null;
+                var touchStartY = null;
+
+                carousel.addEventListener('touchstart', function (event) {
+                    touchStartX = event.changedTouches[0].clientX;
+                    touchStartY = event.changedTouches[0].clientY;
+                }, { passive: true });
+
+                carousel.addEventListener('touchend', function (event) {
+                    if (touchStartX === null) { return; }
+
+                    var deltaX = event.changedTouches[0].clientX - touchStartX;
+                    var deltaY = event.changedTouches[0].clientY - touchStartY;
+                    touchStartX = null;
+                    touchStartY = null;
+
+                    if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY)) { return; }
+
+                    showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+                }, { passive: true });
+
+                showSlide(0);
+
+                /* Warm the off-screen slides once the page is idle so arrows never flash an empty frame. */
+                function preloadAmenitySlides() {
+                    slides.forEach(function (slide) {
+                        var image = slide.querySelector('img');
+                        if (!image) { return; }
+                        var preload = new Image();
+                        preload.src = image.getAttribute('src');
+                    });
+                }
+
+                if ('requestIdleCallback' in window) {
+                    window.requestIdleCallback(preloadAmenitySlides, { timeout: 2500 });
+                } else {
+                    window.addEventListener('load', preloadAmenitySlides);
+                }
+            }
+
+            /* ---------- Scroll reveal (compositor-only) ---------- */
+            var revealTargets = document.querySelectorAll('[data-reveal], [data-reveal-group]');
+
+            if (reduceMotion || !('IntersectionObserver' in window)) {
+                revealTargets.forEach(function (el) { el.classList.add('is-revealed'); });
+            } else {
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (!entry.isIntersecting) { return; }
+                        entry.target.classList.add('is-revealed');
+                        observer.unobserve(entry.target);
+                    });
+                }, { threshold: 0.16, rootMargin: '0px 0px -6% 0px' });
+
+                revealTargets.forEach(function (el) { observer.observe(el); });
+            }
+        })();
+    </script>
+</body>
+
+</html>

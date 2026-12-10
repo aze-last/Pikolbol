@@ -8,21 +8,23 @@ class LandingMobileTest extends TestCase
 {
     public function test_landing_page_mobile(): void
     {
-        $response = $this->get('/');
+        $landingResponse = $this->get('/');
 
-        $response->assertStatus(200);
+        $landingResponse->assertStatus(200);
+        $landingResponse->assertSee('<meta name="viewport" content="width=device-width, initial-scale=1', false);
+        $landingResponse->assertSee('min-h-12');
+        $landingResponse->assertSee('Picklefit');
+        $landingResponse->assertSee('href="/book"', false);
+        $landingResponse->assertSee('aria-roledescription="carousel"', false);
+        $landingResponse->assertDontSee('badminton');
 
-        // mobile-first viewport meta tag
-        $response->assertSee('<meta name="viewport" content="width=device-width, initial-scale=1', false);
+        $bookResponse = $this->get('/book');
 
-        // overflow-x-clip and min-h-12 (48px customer tap target) on primary CTA
-        $response->assertSee('overflow-x-clip');
-        $response->assertSee('min-h-12');
-
-        // 'Pikolbol' appears on the landing page
-        $response->assertSee('Pikolbol');
-
-        // 'badminton' does NOT appear anywhere on the landing page
-        $response->assertDontSee('badminton');
+        $bookResponse->assertStatus(200);
+        $bookResponse->assertSee('<meta name="viewport" content="width=device-width, initial-scale=1', false);
+        $bookResponse->assertSee('overflow-x-clip');
+        $bookResponse->assertSee('min-h-12');
+        $bookResponse->assertSee('Pikolbol');
+        $bookResponse->assertDontSee('badminton');
     }
 }

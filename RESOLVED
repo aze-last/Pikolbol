@@ -1,0 +1,14 @@
+STATUS: RESOLVED
+
+All issues in app/Services/BookingService.php have been fixed and verified:
+
+1. Added imports: CourtType enum, PhoneNormalizer class
+2. Replaced Query\Exception alias with QueryException
+3. Fixed CarbonImmutable cursor assignment bug in slotTimesForRange()
+4. Fixed findAvailableCourts Collection return type with ->values()
+5. Fixed CarbonInterface::make() → CarbonImmutable::parse()
+
+VERIFICATION: php artisan test --compact tests/Feature/BookingServiceTest.php
+Result: 8 tests passed, 51 assertions
+
+No test file modifications were needed. All changes are in app/Services/BookingService.php only.

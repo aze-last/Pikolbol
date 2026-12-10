@@ -40,9 +40,9 @@ class PricingServiceTest extends TestCase
 
     public function test_fallback_rate_returns_default_when_no_price_rule_matches(): void
     {
+        $service = app(PricingService::class);
         PriceRule::query()->delete();
 
-        $service = app(PricingService::class);
         $rate = $service->hourlyRateFor($this->court, CarbonImmutable::parse('2026-01-14 04:00:00', 'UTC'));
         self::assertIsInt($rate);
         self::assertSame(30000, $rate);
@@ -50,9 +50,9 @@ class PricingServiceTest extends TestCase
 
     public function test_slot_price_returns_integer_never_float(): void
     {
+        $service = app(PricingService::class);
         PriceRule::query()->delete();
 
-        $service = app(PricingService::class);
         $price = $service->slotPriceCentavos($this->court, CarbonImmutable::parse('2026-01-14 04:00:00', 'UTC'));
         self::assertIsInt($price);
         self::assertSame(15000, $price);

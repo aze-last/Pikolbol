@@ -31,10 +31,20 @@ use App\Livewire\FrontDesk\RentalsBoard;
 use App\Livewire\FrontDesk\Today;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', Book::class)->name('home');
+Route::get('/', function (): Response {
+    $landingPath = public_path('landing.html');
+
+    abort_unless(is_file($landingPath), 404);
+
+    return response((string) file_get_contents($landingPath), 200, [
+        'Content-Type' => 'text/html; charset=UTF-8',
+    ]);
+})->name('home');
+Route::get('/book', Book::class)->name('customer.book');
 Route::get('/open-play', OpenPlayBoard::class)->name('customer.open-play');
 Route::get('/find-booking', FindBooking::class)->name('customer.find');
 Route::get('/venue', VenueInfo::class)->name('customer.venue');

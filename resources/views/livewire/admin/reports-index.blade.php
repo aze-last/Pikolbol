@@ -1,7 +1,7 @@
 <div class="space-y-6 min-w-0">
     <div class="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-end sm:justify-between">
         <div class="min-w-0">
-            <h1 class="text-xl font-bold tracking-tight text-[var(--ink)]">Reports</h1>
+            <h1 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-0.02em] text-[var(--ink)]">Reports</h1>
             <p class="text-sm text-[var(--ink-soft)]">Revenue, court occupancy, and cancellation metrics (Asia/Manila).</p>
         </div>
 
@@ -21,7 +21,7 @@
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
+        <div class="col-span-2 lg:col-span-1 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
             <p class="text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">Collected Revenue</p>
             <p class="mt-2 text-2xl font-bold text-[var(--court)] tabular-nums">₱{{ number_format($summary['collected_revenue_centavos'] / 100, 2) }}</p>
         </div>

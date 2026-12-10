@@ -51,7 +51,7 @@
                 The payment window ended or this booking was cancelled. Pick a new play time in two taps.
             </p>
             <a
-                href="{{ route('home') }}"
+                href="{{ route('customer.book') }}"
                 class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--court)] px-6 text-base font-bold text-white sm:hover:bg-[var(--court-dark)]"
             >
                 Book another court

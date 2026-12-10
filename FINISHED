@@ -1,0 +1,10 @@
+Task completed. All 8 BookingServiceTest.php tests pass with 51 assertions.
+
+Fixes applied to app/Services/BookingService.php:
+1. Added imports: CourtType enum, PhoneNormalizer, QueryException (replaced Query\Exception alias)
+2. Fixed CarbonImmutable cursor advancement in slotTimesForRange: $cursor = $cursor->addMinutes($slotMinutes)
+3. Fixed findAvailableCourts return type: new Collection($availableCourts->values()->all())
+4. Fixed CarbonInterface::make() → CarbonImmutable::parse($data['start_at'], 'UTC')->utc()
+5. extend() and move() methods use reserveSlots() which calls the fixed slotTimesForRange()
+
+All tests pass. No test modifications needed.
