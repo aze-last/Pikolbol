@@ -8,7 +8,7 @@
         <button
             type="button"
             wire:click="openCreateModal"
-            class="min-h-11 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] transition shrink-0"
+            class="min-h-11 rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] transition shrink-0"
         >
             New Open Play
         </button>
@@ -46,7 +46,7 @@
                                 {{ $startManila->format('D, M j \a\t g:i A') }} &ndash; {{ $endManila->format('g:i A') }} &bull; {{ $session->court?->name }}
                             </p>
                         </div>
-                        <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold shrink-0 {{ $session->status === $scheduledStatus ? 'bg-[var(--court)] text-white' : 'bg-[var(--clay-ink)] text-white' }}">
+                        <span class="rounded-full px-2.5 py-0.5 text-xs font-bold shrink-0 {{ $session->status === $scheduledStatus ? 'bg-[var(--ball)] text-[var(--ink)]' : 'bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
                             {{ $session->status->label() }}
                         </span>
                     </div>
@@ -60,7 +60,7 @@
                     <button
                         type="button"
                         wire:click="openRoster({{ $session->id }})"
-                        class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]"
+                        class="min-h-11 w-full rounded-full border border-[var(--line)] bg-[var(--mist)] px-4 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]"
                     >
                         Manage roster
                     </button>

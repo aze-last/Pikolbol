@@ -15,6 +15,16 @@ use Livewire\Component;
 #[Layout('layouts.admin')]
 class Overview extends Component
 {
+    protected function authorizeAdmin(): void
+    {
+        abort_unless(auth()->user()?->is_active && auth()->user()?->isAdmin(), 403);
+    }
+
+    public function mount(): void
+    {
+        $this->authorizeAdmin();
+    }
+
     public function render(): View
     {
         return view('livewire.admin.overview', [

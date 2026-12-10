@@ -32,7 +32,7 @@
             @endforeach
         </div>
 
-        <button type="submit" class="min-h-11 px-5 rounded-xl bg-[var(--court)] sm:hover:bg-[var(--court-dark)] text-white text-sm font-semibold transition-[transform,background-color] duration-150 active:scale-[0.98]">
+        <button type="submit" class="min-h-11 px-5 rounded-full bg-[var(--court)] sm:hover:bg-[var(--court-dark)] text-white text-sm font-semibold transition-[transform,background-color] duration-150 active:scale-[0.98]">
             Save Hours
         </button>
     </form>

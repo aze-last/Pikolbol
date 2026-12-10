@@ -47,7 +47,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="#0E5A44">
+        <meta name="theme-color" content="#0B192C">
         <title>{{ $title ?? $venueTitle.' — Court Booking' }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
@@ -59,7 +59,7 @@
         x-effect="document.body.style.overflow = mobileMenuOpen ? 'hidden' : ''"
     >
         @if ($announcement !== '')
-            <div class="bg-[var(--court-dark)] text-white text-xs sm:text-sm font-medium px-4 py-2 text-center">
+            <div class="bg-[var(--court)] text-white text-xs sm:text-sm font-medium px-4 py-2 text-center">
                 <p class="max-w-5xl mx-auto truncate">{{ $announcement }}</p>
             </div>
         @endif
@@ -73,7 +73,7 @@
                     @if (($branding['logo_path'] ?? '') !== '')
                         <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) }}" alt="{{ $venueTitle }} logo" class="h-9 w-9 rounded-full object-cover border border-[var(--line)] shrink-0">
                     @else
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--court-dark)] text-[var(--ball)] text-sm font-extrabold shrink-0">P</span>
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-sm font-extrabold shrink-0">P</span>
                     @endif
                     <span class="truncate max-w-[11rem] sm:max-w-none">{{ $venueTitle }}</span>
                 </a>
@@ -219,7 +219,7 @@
             {{ $slot }}
         </main>
 
-        <footer class="bg-[var(--court-dark)] text-white pt-14 pb-24 sm:pb-10 mt-6">
+        <footer class="bg-[var(--court)] text-white pt-14 pb-24 sm:pb-10 mt-6">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 pb-12 border-b border-white/15">
                 <div class="sm:col-span-2 md:col-span-4 space-y-4 min-w-0">
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-white min-h-12">
@@ -254,9 +254,9 @@
                     <p class="text-white/70 font-bold uppercase tracking-[0.08em] text-[11px] mb-2">Menu</p>
                     <ul class="space-y-0.5">
                         <li><a href="{{ route('home') }}" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Home</a></li>
-                        <li><a href="{{ route('customer.book') }}#facilities" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Facilities</a></li>
-                        <li><a href="{{ route('customer.book') }}#membership" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Membership</a></li>
-                        <li><a href="{{ route('customer.book') }}#faq" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">FAQ</a></li>
+                        <li><a href="{{ route('home') }}#amenities" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Facilities</a></li>
+                        <li><a href="{{ route('home') }}#pricing" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Membership</a></li>
+                        <li><a href="{{ route('home') }}#faq" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">FAQ</a></li>
                     </ul>
                 </div>
 

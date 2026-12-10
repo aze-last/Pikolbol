@@ -1,13 +1,20 @@
 <div class="min-h-[100dvh] flex items-center justify-center px-4 py-8">
     <div class="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:p-8 shadow-sm space-y-5">
-        <div class="space-y-1">
-            <a href="{{ route('home') }}" class="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--court)]">
-                Pikolbol
+        <div class="flex items-center justify-between gap-3">
+            <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-[var(--ink)]">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-xs font-extrabold">P</span>
+                <span>Pikolbol</span>
             </a>
-            <h1 class="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
-                Save your details
+            <a href="{{ route('customer.book') }}" class="min-h-12 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--mist)] px-3.5 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)] transition-[border-color] duration-150">
+                Book a court
+            </a>
+        </div>
+
+        <div class="space-y-1">
+            <h1 class="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-[-0.02em] text-[var(--ink)]">
+                Join the club
             </h1>
-            <p class="text-sm text-[var(--ink-soft)]">Optional account for faster 2-tap bookings and booking history.</p>
+            <p class="text-sm text-[var(--ink-soft)]">Save your details for faster 2-tap bookings and booking history.</p>
         </div>
 
         <form wire:submit="register" class="space-y-4">

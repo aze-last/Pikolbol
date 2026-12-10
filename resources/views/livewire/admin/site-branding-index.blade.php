@@ -89,7 +89,7 @@
                     <div>
                         <label for="primaryColor" class="block text-sm font-medium text-[var(--ink)]">Primary color (#RRGGBB)</label>
                         <div class="mt-1 flex items-center gap-2">
-                            <span class="h-11 w-11 shrink-0 rounded-xl border border-[var(--line)]" style="background-color: {{ preg_match('/^#[0-9A-Fa-f]{6}$/', $primaryColor) ? $primaryColor : '#1B7F4E' }}"></span>
+                            <span class="h-11 w-11 shrink-0 rounded-xl border border-[var(--line)]" style="background-color: {{ preg_match('/^#[0-9A-Fa-f]{6}$/', $primaryColor) ? $primaryColor : '#0B192C' }}"></span>
                             <input
                                 id="primaryColor"
                                 type="text"
@@ -106,7 +106,7 @@
                     <div>
                         <label for="accentColor" class="block text-sm font-medium text-[var(--ink)]">Accent color (#RRGGBB)</label>
                         <div class="mt-1 flex items-center gap-2">
-                            <span class="h-11 w-11 shrink-0 rounded-xl border border-[var(--line)]" style="background-color: {{ preg_match('/^#[0-9A-Fa-f]{6}$/', $accentColor) ? $accentColor : '#DDF227' }}"></span>
+                            <span class="h-11 w-11 shrink-0 rounded-xl border border-[var(--line)]" style="background-color: {{ preg_match('/^#[0-9A-Fa-f]{6}$/', $accentColor) ? $accentColor : '#D6F23A' }}"></span>
                             <input
                                 id="accentColor"
                                 type="text"
@@ -160,7 +160,7 @@
         <div class="flex justify-end">
             <button
                 type="submit"
-                class="min-h-11 w-full sm:w-auto rounded-xl bg-[var(--court)] px-6 text-sm font-semibold text-white transition sm:hover:bg-[var(--court-dark)]"
+                class="min-h-11 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-sm font-semibold text-white transition sm:hover:bg-[var(--court-dark)]"
             >
                 Save branding settings
             </button>

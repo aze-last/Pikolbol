@@ -116,6 +116,86 @@ class Book extends Component
                 }
             }
         }
+
+        if (auth()->check()) {
+            $this->restorePendingReservation();
+        }
+    }
+
+    /**
+     * Stash the current selection in the session so the customer can resume
+     * after logging in, then send them to the login page.
+     */
+    public function stashAndGoToLogin(): void
+    {
+        $this->stashPendingReservation();
+
+        $this->redirect(route('login', absolute: false), navigate: false);
+    }
+
+    /**
+     * Persist the in-progress reservation for resumption after login.
+     */
+    private function stashPendingReservation(): void
+    {
+        session()->put('resume_booking', [
+            'selectedDate' => $this->selectedDate,
+            'selectedStartAt' => $this->selectedStartAt,
+            'durationMinutes' => $this->durationMinutes,
+            'preference' => $this->preference,
+            'rentalQuantities' => $this->rentalQuantities,
+        ]);
+        session()->flash('status', 'Please log in to confirm your reservation.');
+    }
+
+    /**
+     * Restore a reservation stashed before the login redirect, then reopen the
+     * confirm sheet so the customer only needs one tap to finish booking.
+     */
+    private function restorePendingReservation(): void
+    {
+        $resume = session()->pull('resume_booking');
+
+        if (! is_array($resume)) {
+            return;
+        }
+
+        $date = (string) ($resume['selectedDate'] ?? '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
+            $this->selectedDate = $date;
+        }
+
+        $duration = (int) ($resume['durationMinutes'] ?? 0);
+        if ($duration >= $this->minDuration && $duration <= $this->maxDuration && ($duration % $this->slotStep) === 0) {
+            $this->durationMinutes = $duration;
+        }
+
+        $preference = (string) ($resume['preference'] ?? 'any');
+        if (in_array($preference, ['any', 'indoor', 'outdoor'], true)) {
+            $this->preference = $preference;
+        }
+
+        $startAt = (string) ($resume['selectedStartAt'] ?? '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/', $startAt) === 1) {
+            $this->selectedStartAt = $startAt;
+        }
+
+        $quantities = $resume['rentalQuantities'] ?? [];
+        if (! is_array($quantities)) {
+            $quantities = [];
+        }
+
+        $activeCodes = RentalItem::query()->where('is_active', true)->pluck('code')->all();
+
+        $this->rentalQuantities = collect($quantities)
+            ->only($activeCodes)
+            ->filter(fn ($qty): bool => is_numeric($qty) && (int) $qty > 0)
+            ->map(fn ($qty): int => (int) $qty)
+            ->all();
+
+        if ($this->selectedStartAt !== '') {
+            $this->showConfirmSheet = true;
+        }
     }
 
     public function selectDate(string $date): void
@@ -262,6 +342,15 @@ class Book extends Component
             'customerPhone.required' => 'Please enter your mobile number.',
         ]);
 
+        if (! auth()->check()) {
+            // Reservations require an account. Stash the selection so the
+            // customer resumes exactly where they left off after logging in.
+            $this->stashPendingReservation();
+            $this->redirect(route('login', absolute: false), navigate: false);
+
+            return;
+        }
+
         $preferenceEnum = $this->courtPreferenceEnum();
         $startUtc = CarbonImmutable::parse($validated['selectedStartAt'])->utc();
         $duration = (int) $validated['durationMinutes'];
@@ -342,10 +431,9 @@ class Book extends Component
                 'cancelPolicyText' => 'Free cancellation up to 2 hours before start.',
                 'holdMinutes' => 30,
                 'upcomingOpenPlay' => collect(),
-                'faqText' => '',
+                'courtOccupancy' => [],
                 'houseRules' => '',
                 'venueAddress' => 'Metro Manila',
-                'directionsUrl' => 'https://www.google.com/maps/search/?api=1&query=Pikolbol+Club',
             ]);
         }
 
@@ -357,12 +445,31 @@ class Book extends Component
 
         $nowUtc = CarbonImmutable::now('UTC');
         $totalCourts = Court::query()->where('is_active', true)->count();
-        $courtsInUse = Booking::query()
+
+        $occupying = Booking::query()
             ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::CheckedIn, BookingStatus::PendingVerification, BookingStatus::PendingPayment])
             ->where('start_at', '<=', $nowUtc)
             ->where('end_at', '>', $nowUtc)
-            ->distinct('court_id')
-            ->count('court_id');
+            ->get(['id', 'court_id', 'customer_name', 'end_at']);
+
+        $courtsInUse = $occupying->pluck('court_id')->unique()->count();
+
+        $courtOccupancy = Court::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['id', 'name'])
+            ->map(function (Court $court) use ($occupying, $nowUtc): array {
+                $current = $occupying->firstWhere('court_id', $court->id);
+
+                return [
+                    'court' => $court->name,
+                    'occupied' => $current !== null,
+                    'group' => $current !== null ? $this->groupLabel($current->customer_name) : '',
+                    'minutes_left' => $current !== null ? max(1, (int) ceil($nowUtc->diffInMinutes($current->end_at))) : 0,
+                ];
+            })
+            ->all();
 
         $todayManila = CarbonImmutable::now('Asia/Manila')->startOfDay();
         $maxDays = min(7, max(1, $settings->getInt('max_advance_days', 7)));
@@ -434,7 +541,7 @@ class Book extends Component
                 ->where('status', OpenPlaySessionStatus::Scheduled)
                 ->where('end_at', '>', $nowUtc)
                 ->orderBy('start_at')
-                ->limit(4)
+                ->limit(2)
                 ->get()
                 ->map(function (OpenPlaySession $session): array {
                     $taken = $session->signups->filter(fn ($s): bool => $s->status->occupiesSpot())->count();
@@ -472,11 +579,31 @@ class Book extends Component
             'cancelPolicyText' => (string) $settings->get('cancellation_policy_text', 'Free cancellation up to 2 hours before start.'),
             'holdMinutes' => $settings->getInt('payment_hold_minutes', 30),
             'upcomingOpenPlay' => $upcomingOpenPlay,
-            'faqText' => trim((string) ($branding['faq_text'] ?? '')),
+            'courtOccupancy' => $courtOccupancy,
             'houseRules' => trim((string) ($branding['house_rules'] ?? '')),
             'venueAddress' => $venueAddress,
-            'directionsUrl' => 'https://www.google.com/maps/search/?api=1&query='.urlencode(trim($venueName.' '.$venueAddress)),
         ]);
+    }
+
+    /**
+     * Privacy-safe group label for the public occupancy board: first name plus
+     * last initial, defensively truncated for long names.
+     */
+    private function groupLabel(?string $customerName): string
+    {
+        $name = trim((string) $customerName);
+
+        if ($name === '') {
+            return 'Reserved group';
+        }
+
+        $parts = preg_split('/\s+/', $name) ?: [];
+        $first = mb_substr($parts[0], 0, 20);
+        $lastInitial = isset($parts[1]) && $parts[1] !== ''
+            ? ' '.mb_strtoupper(mb_substr($parts[1], 0, 1)).'.'
+            : '';
+
+        return 'Group '.$first.$lastInitial;
     }
 
     private function courtPreferenceEnum(): ?CourtType

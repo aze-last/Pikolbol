@@ -32,7 +32,7 @@
         @if ($stockSummary->isNotEmpty())
             <div class="flex flex-wrap gap-2">
                 @foreach ($stockSummary as $entry)
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] px-3 py-1 text-xs font-medium text-[var(--ink)] tabular-nums">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--mist)] px-3 py-1 text-xs font-medium text-[var(--ink)] tabular-nums">
                         <span>{{ $entry['item']->name }}</span>
                         <span class="font-bold {{ $entry['available'] > 0 ? 'text-[var(--court)]' : 'text-[var(--clay-ink)]' }}">
                             {{ $entry['available'] }} left
@@ -65,7 +65,7 @@
             <button
                 type="button"
                 wire:click="$toggle('showHistory')"
-                class="min-h-11 rounded-xl border border-[var(--line)] px-3 text-sm font-medium text-[var(--ink)] sm:ml-auto sm:hover:bg-[var(--paper)]"
+                class="min-h-11 rounded-full border border-[var(--line)] bg-[var(--mist)] px-4 text-sm font-semibold text-[var(--ink)] sm:ml-auto sm:hover:border-[var(--court)]"
             >
                 {{ $showHistory ? 'Hide History' : 'Show History ('.$historyRentals->count().')' }}
             </button>

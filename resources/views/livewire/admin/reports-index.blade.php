@@ -14,7 +14,7 @@
                 To
                 <input type="date" wire:model.live="toDate" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
             </label>
-            <button type="button" wire:click="exportCsv" class="min-h-11 inline-flex items-center justify-center rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+            <button type="button" wire:click="exportCsv" class="min-h-11 inline-flex items-center justify-center rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
                 Export CSV
             </button>
         </div>
@@ -48,7 +48,7 @@
             <h2 class="text-base font-bold text-[var(--ink)]">Revenue by Court</h2>
             <div class="space-y-2">
                 @foreach ($summary['revenue_by_court'] as $row)
-                    <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-sm">
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--mist)] px-3 py-2 text-sm">
                         <span class="truncate font-medium text-[var(--ink)]">{{ $row['court_name'] }}</span>
                         <span class="shrink-0 font-semibold text-[var(--court)] tabular-nums">
                             {{ $row['bookings_count'] }} bookings &middot; ₱{{ number_format($row['amount_centavos'] / 100, 2) }}
@@ -62,7 +62,7 @@
             <h2 class="text-base font-bold text-[var(--ink)]">Revenue by Payment Method</h2>
             <div class="space-y-2">
                 @foreach ($summary['revenue_by_method'] as $row)
-                    <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-sm">
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--mist)] px-3 py-2 text-sm">
                         <span class="font-medium text-[var(--ink)]">{{ $row['label'] }}</span>
                         <span class="font-semibold text-[var(--court)] tabular-nums">
                             {{ $row['count'] }} &middot; ₱{{ number_format($row['amount_centavos'] / 100, 2) }}
@@ -78,7 +78,7 @@
             <h2 class="text-base font-bold text-[var(--ink)]">Revenue by Day</h2>
             <div class="space-y-2">
                 @foreach ($summary['revenue_by_day'] as $row)
-                    <div class="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-sm tabular-nums">
+                    <div class="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--mist)] px-3 py-2 text-sm tabular-nums">
                         <span class="text-[var(--ink)]">{{ $row['date'] }}</span>
                         <span class="font-semibold text-[var(--court)]">₱{{ number_format($row['amount_centavos'] / 100, 2) }}</span>
                     </div>
@@ -90,10 +90,18 @@
             <h2 class="text-base font-bold text-[var(--ink)]">Occupancy by Hour</h2>
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 @foreach ($summary['occupancy_by_hour'] as $row)
-                    <div class="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-2.5 text-xs tabular-nums">
-                        <p class="font-semibold text-[var(--ink)]">{{ $row['label'] }}</p>
-                        <p class="mt-0.5 font-bold text-[var(--court)]">{{ number_format($row['percent'], 1) }}%</p>
-                        <p class="text-[var(--ink-soft)]">{{ $row['occupied_slots'] }}/{{ $row['capacity_slots'] }} slots</p>
+                    @php
+                        $pct = (float) $row['percent'];
+                        $heatClass = $pct >= 80
+                            ? 'bg-[var(--ball)] text-[var(--ink)] border-[var(--court)]'
+                            : ($pct >= 50
+                                ? 'bg-[var(--sky-tint)] text-[var(--sky-ink)] border-[var(--sky)]/35'
+                                : 'bg-[var(--mist)] text-[var(--ink)] border-[var(--line)]');
+                    @endphp
+                    <div class="rounded-xl border p-2.5 text-xs tabular-nums {{ $heatClass }}">
+                        <p class="font-semibold">{{ $row['label'] }}</p>
+                        <p class="mt-0.5 font-bold">{{ number_format($pct, 1) }}%</p>
+                        <p class="opacity-80">{{ $row['occupied_slots'] }}/{{ $row['capacity_slots'] }} slots</p>
                     </div>
                 @endforeach
             </div>

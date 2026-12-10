@@ -4,6 +4,7 @@ namespace Tests\Feature\Customer;
 
 use App\Enums\BookingStatus;
 use App\Enums\CourtType;
+use App\Livewire\Auth\Login;
 use App\Livewire\Customer\Book;
 use App\Models\Booking;
 use App\Models\Court;
@@ -11,6 +12,7 @@ use App\Models\OperatingHour;
 use App\Models\RentalItem;
 use App\Models\Setting;
 use App\Models\SiteSetting;
+use App\Models\User;
 use App\Services\BookingService;
 use App\Services\SiteSettingService;
 use Carbon\CarbonImmutable;
@@ -76,35 +78,58 @@ class BookHomeTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-01-12 00:00:00', 'UTC'));
     }
 
-    public function test_home_renders_book_component_without_leaking_court_names(): void
+    public function test_home_renders_booking_focused_page_with_occupancy(): void
     {
         $response = $this->get(route('customer.book'));
 
         $response->assertOk()
             ->assertSeeLivewire(Book::class)
-            ->assertSee('id="facilities-carousel-track"', false)
-            ->assertSee('The Social Hub')
-            ->assertSee('The Prep Zone')
             ->assertSee('Laro tayo!')
             ->assertSee('First available')
             ->assertSee('Morning')
             ->assertSee('Afternoon')
             ->assertSee('Evening')
-            ->assertSee('How it works')
-            ->assertSee('Before you ask')
-            ->assertSee('Illustrated pickleball court diagram')
+            ->assertSee('Right now')
+            ->assertSee('Court Alpha')
+            ->assertSee('Court Bravo')
+            ->assertSee('Open now')
             ->assertSee('min-h-12', false)
             ->assertSee('text-base', false)
-            ->assertDontSee('Court Alpha')
-            ->assertDontSee('Court Bravo');
+            // Marketing sections live on the landing page, not the booking tool
+            ->assertDontSee('How it works')
+            ->assertDontSee('The Social Hub')
+            ->assertDontSee('Before you ask')
+            ->assertDontSee('Join the Vibe');
+    }
+
+    public function test_occupancy_shows_occupied_court_with_time_remaining(): void
+    {
+        // A group is on Court Alpha right now (00:00 UTC = 08:00 Manila), ending at 01:00 UTC
+        Booking::factory()->create([
+            'court_id' => $this->courtIndoor->id,
+            'start_at' => CarbonImmutable::parse('2026-01-12 00:00:00', 'UTC'),
+            'end_at' => CarbonImmutable::parse('2026-01-12 01:00:00', 'UTC'),
+            'status' => BookingStatus::CheckedIn,
+            'customer_name' => 'Mia Santos',
+        ]);
+
+        $response = $this->get(route('customer.book'));
+
+        $response->assertOk()
+            ->assertSee('In play')
+            ->assertSee('Group Mia S.')
+            ->assertSee('free in')
+            ->assertSee('60 min');
     }
 
     public function test_customer_can_select_time_attach_rental_and_hold_court_in_two_fields(): void
     {
+        $player = User::factory()->create();
+
         // Tomorrow 09:00 AM Manila = 2026-01-13 01:00:00 UTC
         $startIso = CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC')->toIso8601String();
 
-        Livewire::test(Book::class)
+        Livewire::actingAs($player)->test(Book::class)
             ->set('selectedDate', '2026-01-13')
             ->set('preference', 'indoor')
             ->call('increaseDuration') // 60 -> 90
@@ -138,7 +163,7 @@ class BookHomeTest extends TestCase
         $this->assertNotSame('', $component->get('selectedStartAt'));
 
         // Open confirm sheet first, then simulate both courts getting booked concurrently
-        $conflict = Livewire::test(Book::class)
+        $conflict = Livewire::actingAs(User::factory()->create())->test(Book::class)
             ->set('selectedDate', '2026-01-13')
             ->call('selectTime', $startIso)
             ->call('openConfirmSheet');
@@ -166,5 +191,112 @@ class BookHomeTest extends TestCase
             ->assertSee('just taken');
 
         $this->assertNotEmpty($conflict->get('nearestAlternatives'));
+    }
+
+    public function test_guest_confirm_requires_login_and_stashes_reservation(): void
+    {
+        $startIso = CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC')->toIso8601String();
+
+        Livewire::test(Book::class)
+            ->set('selectedDate', '2026-01-13')
+            ->call('selectTime', $startIso)
+            ->call('incrementRental', $this->paddle->code)
+            ->call('openConfirmSheet')
+            ->set('customerName', 'Guest Walker')
+            ->set('customerPhone', '09171112222')
+            ->call('holdCourt')
+            ->assertRedirect(route('login', absolute: false));
+
+        // Nothing booked, but the selection is waiting for them after login
+        $this->assertGuest();
+        $this->assertSame(0, Booking::query()->count());
+
+        $resume = session('resume_booking');
+        $this->assertIsArray($resume);
+        $this->assertSame('2026-01-13', $resume['selectedDate']);
+        $this->assertSame($startIso, $resume['selectedStartAt']);
+        $this->assertSame([$this->paddle->code => 1], $resume['rentalQuantities']);
+    }
+
+    public function test_login_resumes_pending_reservation_with_confirm_sheet_open(): void
+    {
+        $startIso = CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC')->toIso8601String();
+
+        $player = User::factory()->create(['name' => 'Ana Reyes', 'phone' => '+639171234567']);
+
+        $this->withSession([
+            'resume_booking' => [
+                'selectedDate' => '2026-01-13',
+                'selectedStartAt' => $startIso,
+                'durationMinutes' => 90,
+                'preference' => 'indoor',
+                'rentalQuantities' => [$this->paddle->code => 2, 'gone-item' => 3],
+            ],
+        ]);
+
+        $component = Livewire::actingAs($player)->test(Book::class);
+
+        $this->assertTrue($component->get('showConfirmSheet'));
+        $this->assertSame('2026-01-13', $component->get('selectedDate'));
+        $this->assertSame($startIso, $component->get('selectedStartAt'));
+        $this->assertSame(90, $component->get('durationMinutes'));
+        $this->assertSame('indoor', $component->get('preference'));
+        $this->assertSame('Ana Reyes', $component->get('customerName'));
+        $this->assertSame('+639171234567', $component->get('customerPhone'));
+        // Stale item codes are dropped, live ones survive
+        $this->assertSame([$this->paddle->code => 2], $component->get('rentalQuantities'));
+        $this->assertNull(session('resume_booking'));
+    }
+
+    public function test_guest_sees_login_hint_in_confirm_sheet_but_player_does_not(): void
+    {
+        $startIso = CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC')->toIso8601String();
+
+        Livewire::test(Book::class)
+            ->set('selectedDate', '2026-01-13')
+            ->call('selectTime', $startIso)
+            ->call('openConfirmSheet')
+            ->assertSee('to confirm this reservation')
+            ->assertSee('Log in');
+
+        Livewire::actingAs(User::factory()->create())
+            ->test(Book::class)
+            ->set('selectedDate', '2026-01-13')
+            ->call('selectTime', $startIso)
+            ->call('openConfirmSheet')
+            ->assertDontSee('to confirm this reservation');
+    }
+
+    public function test_stash_and_go_to_login_preserves_selection(): void
+    {
+        $startIso = CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC')->toIso8601String();
+
+        Livewire::test(Book::class)
+            ->set('selectedDate', '2026-01-13')
+            ->call('selectTime', $startIso)
+            ->call('incrementRental', $this->paddle->code)
+            ->call('stashAndGoToLogin')
+            ->assertRedirect(route('login', absolute: false));
+
+        $resume = session('resume_booking');
+        $this->assertIsArray($resume);
+        $this->assertSame($startIso, $resume['selectedStartAt']);
+        $this->assertSame([$this->paddle->code => 1], $resume['rentalQuantities']);
+    }
+
+    public function test_player_login_with_pending_reservation_lands_on_book(): void
+    {
+        $player = User::factory()->create();
+
+        $this->withSession(['resume_booking' => ['selectedStartAt' => '2026-01-13T01:00:00+00:00']]);
+
+        Livewire::test(Login::class)
+            ->set('identifier', $player->phone)
+            ->set('password', 'password')
+            ->call('authenticate')
+            ->assertRedirect(route('customer.book', absolute: false));
+
+        // The stash survives the login redirect; Book::mount consumes it
+        $this->assertTrue(session()->has('resume_booking'));
     }
 }

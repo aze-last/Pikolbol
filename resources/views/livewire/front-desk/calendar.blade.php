@@ -20,15 +20,15 @@
     @php
         $selectedDayObj = \Carbon\CarbonImmutable::parse($date, 'Asia/Manila');
         $statusStyles = [
-            'pending_payment' => 'bg-[var(--amber)]/20 text-[var(--amber-ink)] border-[var(--amber)]/45',
-            'pending_verification' => 'bg-[var(--amber)]/25 text-[var(--amber-ink)] border-[var(--amber)]/55',
-            'pending' => 'bg-[var(--amber)]/20 text-[var(--amber-ink)] border-[var(--amber)]/40',
-            'confirmed' => 'bg-[var(--court)]/12 text-[var(--court-dark)] border-[var(--court)]/35',
-            'checked_in' => 'bg-[var(--sky)]/15 text-[var(--sky-ink)] border-[var(--sky)]/35',
-            'completed' => 'bg-[var(--ball)]/35 text-[var(--court-dark)] border-[var(--court)]/25',
-            'cancelled' => 'bg-[var(--clay)]/12 text-[var(--clay-ink)] border-[var(--clay)]/30',
-            'no_show' => 'bg-[var(--clay)]/10 text-[var(--clay-ink)] border-[var(--clay)]/25',
-            'expired' => 'bg-[var(--paper)] text-[var(--ink-soft)] border-[var(--line)]',
+            'pending_payment' => 'bg-[var(--amber-tint)] text-[var(--amber-ink)] border-[var(--amber)]/45',
+            'pending_verification' => 'bg-[var(--amber-tint)] text-[var(--amber-ink)] border-[var(--amber)]/55',
+            'pending' => 'bg-[var(--amber-tint)] text-[var(--amber-ink)] border-[var(--amber)]/40',
+            'confirmed' => 'bg-[var(--ball)] text-[var(--ink)] border-[var(--court)]',
+            'checked_in' => 'bg-[var(--sky-tint)] text-[var(--sky-ink)] border-[var(--sky)]/35',
+            'completed' => 'bg-[var(--ball-tint)] text-[var(--ink)] border-[var(--line-strong)]',
+            'cancelled' => 'bg-[var(--clay-tint)] text-[var(--clay-ink)] border-[var(--clay)]/30',
+            'no_show' => 'bg-[var(--clay-tint)] text-[var(--clay-ink)] border-[var(--clay)]/25',
+            'expired' => 'bg-[var(--mist)] text-[var(--ink-soft)] border-[var(--line)]',
         ];
     @endphp
 

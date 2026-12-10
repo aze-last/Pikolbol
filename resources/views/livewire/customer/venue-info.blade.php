@@ -1,5 +1,5 @@
 <div class="max-w-3xl mx-auto space-y-5 min-w-0">
-    <section class="rounded-2xl border border-[var(--line)] bg-[var(--court-dark)] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <section class="rounded-2xl border border-[var(--line)] bg-[var(--court)] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="space-y-1 min-w-0">
             <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold tracking-tight">
                 {{ $venueName }}

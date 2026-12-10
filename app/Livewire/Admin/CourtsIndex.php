@@ -66,6 +66,8 @@ class CourtsIndex extends Component
 
     public function save(AuditLogger $auditLogger): void
     {
+        $this->authorizeAdmin();
+
         $isUpdate = $this->editingId !== null;
 
         $this->validate([

@@ -69,7 +69,10 @@ class Register extends Component
         Auth::login($user);
         session()->regenerate();
 
-        $this->redirectRoute('home', navigate: false);
+        $this->redirectRoute(
+            session()->has('resume_booking') ? 'customer.book' : 'home',
+            navigate: false,
+        );
     }
 
     public function render(): View

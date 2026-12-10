@@ -81,7 +81,7 @@
                         <article class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
                             <div class="space-y-1 min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="rounded-full bg-[var(--paper)] border border-[var(--line)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink)]">
+                                    <span class="rounded-full bg-[var(--mist)] border border-[var(--line)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink)]">
                                         {{ $booking->status->label() }}
                                     </span>
                                     <span class="text-xs font-mono text-[var(--ink-soft)]">
@@ -104,8 +104,8 @@
                                     Open pass
                                 </a>
                                 <a
-                                    href="{{ route('home', ['duration' => $duration, 'preference' => $booking->court?->type?->value ?? 'any']) }}"
-                                    class="min-h-12 inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-bold text-[var(--ink)]"
+                                    href="{{ route('customer.book', ['duration' => $duration, 'preference' => $booking->court?->type?->value ?? 'any']) }}"
+                                    class="min-h-12 inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--mist)] px-4 text-sm font-bold text-[var(--ink)] sm:hover:border-[var(--court)]"
                                 >
                                     Rebook
                                 </a>

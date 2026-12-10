@@ -1,16 +1,49 @@
 <div class="max-w-xl mx-auto space-y-6 min-w-0">
-    <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between gap-3">
-            <div>
-                <h1 class="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">My profile</h1>
-                <p class="text-sm text-[var(--ink-soft)]">Keep your name and mobile ready for 2-tap holds.</p>
+    @php
+        $initials = collect(explode(' ', trim((string) ($name ?? 'P'))))
+            ->filter()
+            ->take(2)
+            ->map(fn (string $part): string => strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+        if ($initials === '') {
+            $initials = 'P';
+        }
+    @endphp
+
+    <section aria-label="Player summary" class="rounded-2xl bg-[var(--court)] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+            <div class="h-14 w-14 rounded-full bg-[var(--ball)] text-[var(--ink)] flex items-center justify-center font-[family-name:var(--font-display)] text-xl font-extrabold shrink-0">
+                {{ $initials }}
             </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="min-h-12 rounded-full border border-[var(--line)] px-4 text-sm font-bold text-[var(--ink)]">
-                    Log out
-                </button>
-            </form>
+            <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-tight truncate">
+                        {{ $name !== '' ? $name : 'Player Profile' }}
+                    </h1>
+                    @if ($skill_level !== null && $skill_level !== '')
+                        <span class="inline-flex items-center rounded-full bg-[var(--court-dark)] border border-[var(--line-strong)]/30 px-2.5 py-0.5 text-xs font-bold text-[var(--ball)] tabular-nums">
+                            {{ $skill_level }} DUPR
+                        </span>
+                    @endif
+                </div>
+                <p class="text-xs sm:text-sm text-white/80 tabular-nums truncate">
+                    {{ $phone !== '' ? $phone : 'Add your mobile number for 2-tap holds' }}
+                </p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+            @csrf
+            <button type="submit" class="min-h-12 w-full sm:w-auto rounded-full border border-white/25 bg-[var(--court-dark)] px-5 text-sm font-bold text-white sm:hover:bg-white/15 transition-colors duration-150">
+                Log out
+            </button>
+        </form>
+    </section>
+
+    <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
+        <div>
+            <h2 class="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">Saved details</h2>
+            <p class="text-sm text-[var(--ink-soft)]">Keep your name and mobile ready for 2-tap holds.</p>
         </div>
 
         @if (session('profile_saved'))

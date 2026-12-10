@@ -40,7 +40,7 @@
             @foreach ($logs as $log)
                 <article class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-2 min-w-0">
                     <div class="flex items-start justify-between gap-2">
-                        <span class="rounded-full bg-[var(--paper)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]">
+                        <span class="rounded-full bg-[var(--mist)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]">
                             {{ $log->action }}
                         </span>
                         <span class="shrink-0 text-xs text-[var(--ink-soft)] tabular-nums">
@@ -51,7 +51,7 @@
                         {{ $log->user?->name ?? 'System' }} &middot; {{ class_basename($log->subject_type) }} #{{ $log->subject_id }}
                     </p>
                     @if ($log->after_json)
-                        <p class="break-all rounded-lg bg-[var(--paper)] p-2 font-mono text-xs text-[var(--ink-soft)]">
+                        <p class="break-all rounded-lg bg-[var(--mist)] p-2 font-mono text-xs text-[var(--ink-soft)]">
                             {{ json_encode($log->after_json) }}
                         </p>
                     @endif
@@ -79,7 +79,7 @@
                             </td>
                             <td class="px-4 py-3 font-medium text-[var(--ink)]">{{ $log->user?->name ?? 'System' }}</td>
                             <td class="px-4 py-3">
-                                <span class="rounded-full bg-[var(--paper)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]">
+                                <span class="rounded-full bg-[var(--mist)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]">
                                     {{ $log->action }}
                                 </span>
                             </td>

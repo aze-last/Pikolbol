@@ -89,6 +89,8 @@ class RentalsIndex extends Component
 
     public function save(AuditLogger $auditLogger): void
     {
+        $this->authorizeAdmin();
+
         $this->validate([
             'name' => 'required|string|max:100',
             'stock_total' => 'required|integer|min:0',

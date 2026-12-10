@@ -37,13 +37,13 @@
                             <h2 class="truncate text-base font-bold text-[var(--ink)]">{{ $customer->name }}</h2>
                             <p class="truncate text-sm text-[var(--ink-soft)] tabular-nums">{{ $customer->phone }}</p>
                         </div>
-                        <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $customer->is_active ? 'bg-[var(--court)]/15 text-[var(--court)]' : 'bg-[var(--clay)]/15 text-[var(--clay-ink)]' }}">
+                        <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $customer->is_active ? 'bg-[var(--ball)] text-[var(--ink)]' : 'bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
                             {{ $customer->is_active ? 'Active' : 'Blocked' }}
                         </span>
                     </div>
                     <div class="flex items-center justify-between text-xs text-[var(--ink-soft)] tabular-nums">
                         <span>{{ $customer->bookings_count }} bookings &middot; {{ $customer->no_shows_count }} no-shows</span>
-                        <button type="button" wire:click="selectCustomer({{ $customer->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 font-semibold text-[var(--ink)]">
+                        <button type="button" wire:click="selectCustomer({{ $customer->id }})" class="min-h-11 rounded-full border border-[var(--line)] bg-[var(--mist)] px-4 font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
                             View Profile
                         </button>
                     </div>
@@ -54,7 +54,7 @@
         {{-- Desktop Table --}}
         <div class="hidden md:block overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]">
             <table class="w-full border-collapse text-left text-sm">
-                <thead class="border-b border-[var(--line)] bg-[var(--paper)] text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">
+                <thead class="border-b border-[var(--line)] bg-[var(--mist)] text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">
                     <tr>
                         <th class="px-4 py-3">Customer</th>
                         <th class="px-4 py-3">Phone</th>

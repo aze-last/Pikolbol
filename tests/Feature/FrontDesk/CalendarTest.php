@@ -114,6 +114,20 @@ class CalendarTest extends TestCase
         $this->assertTrue(Gate::forUser($staff)->allows('move', $ownBooking));
         $this->assertTrue(Gate::forUser($staff)->allows('cancel', $ownBooking));
         $this->assertTrue(Gate::forUser($staff)->allows('markNoShow', $ownBooking));
+
+        // Staff-only abilities must deny players
+        $this->assertFalse(Gate::forUser($player)->allows('createWalkIn', Booking::class));
+        $this->assertFalse(Gate::forUser($player)->allows('checkIn', $ownBooking));
+        $this->assertFalse(Gate::forUser($player)->allows('extend', $ownBooking));
+        $this->assertFalse(Gate::forUser($player)->allows('move', $ownBooking));
+        $this->assertFalse(Gate::forUser($player)->allows('markNoShow', $ownBooking));
+        $this->assertFalse(Gate::forUser($player)->allows('cancel', $otherBooking));
+        $this->assertTrue(Gate::forUser($player)->allows('cancel', $ownBooking));
+
+        // Inactive staff must be denied everything
+        $this->assertFalse(Gate::forUser($inactiveStaff)->allows('createWalkIn', Booking::class));
+        $this->assertFalse(Gate::forUser($inactiveStaff)->allows('checkIn', $ownBooking));
+        $this->assertFalse(Gate::forUser($inactiveStaff)->allows('cancel', $ownBooking));
     }
 
     public function test_day_navigation_status_filter_and_search(): void

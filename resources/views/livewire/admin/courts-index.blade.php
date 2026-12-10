@@ -10,7 +10,7 @@
             <h1 class="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[var(--ink)]">Courts</h1>
             <p class="text-sm text-[var(--ink-soft)]">Manage court types, surfaces, display order, and active availability.</p>
         </div>
-        <button type="button" wire:click="startCreate" class="min-h-11 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 active:scale-[0.97] sm:hover:bg-[var(--court-dark)]">
+        <button type="button" wire:click="startCreate" class="min-h-11 rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 active:scale-[0.97] sm:hover:bg-[var(--court-dark)]">
             New Court
         </button>
     </div>
@@ -74,10 +74,10 @@
             </div>
 
             <div class="sm:col-span-2 flex flex-col sm:flex-row gap-2">
-                <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white transition-[transform,background-color] duration-150 active:scale-[0.98] sm:hover:bg-[var(--court-dark)]">
+                <button type="submit" class="min-h-11 flex-1 rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white transition-[transform,background-color] duration-150 active:scale-[0.98] sm:hover:bg-[var(--court-dark)]">
                     {{ $editingId ? 'Update' : 'Create' }}
                 </button>
-                <button type="button" wire:click="startCreate" class="min-h-11 flex-1 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--line)]/40">
+                <button type="button" wire:click="startCreate" class="min-h-11 flex-1 rounded-full border border-[var(--line)] bg-[var(--mist)] px-5 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
                     Cancel
                 </button>
             </div>

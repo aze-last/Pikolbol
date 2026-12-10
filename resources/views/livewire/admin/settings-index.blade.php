@@ -184,7 +184,7 @@
         </div>
 
         <div class="flex justify-end">
-            <button type="submit" class="min-h-11 w-full sm:w-auto rounded-xl bg-[var(--court)] px-6 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+            <button type="submit" class="min-h-11 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
                 Save Settings
             </button>
         </div>

@@ -59,7 +59,7 @@
         </section>
     @else
         {{-- Countdown Ring & Hold Banner --}}
-        <section class="rounded-2xl border border-[var(--line)] bg-[var(--court-dark)] text-white p-5 flex items-center justify-between gap-4">
+        <section class="rounded-2xl border border-[var(--line)] bg-[var(--court)] text-white p-5 flex items-center justify-between gap-4">
             <div class="space-y-1 min-w-0">
                 <p class="text-xs font-bold uppercase tracking-wide text-[var(--ball)]">
                     {{ $booking->status === \App\Enums\BookingStatus::PendingVerification ? 'Proof submitted' : 'Court held for you' }}
@@ -122,7 +122,7 @@
 
         {{-- Amount + Venue Payment Instructions + QR --}}
         <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 space-y-4">
-            <div class="flex items-center justify-between gap-3 rounded-2xl bg-[var(--paper)] border border-[var(--line)] p-4">
+            <div class="flex items-center justify-between gap-3 rounded-2xl bg-[var(--mist)] border border-[var(--line)] p-4">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">Amount to send</p>
                     <p class="text-2xl font-extrabold text-[var(--ink)] tabular-nums">
@@ -141,7 +141,10 @@
             <span class="sr-only" aria-live="polite" x-text="copied ? 'Amount copied to clipboard' : ''"></span>
 
             <div class="space-y-2">
-                <h2 class="text-sm font-bold uppercase tracking-wide text-[var(--ink-soft)]">Where to send payment</h2>
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold uppercase tracking-wide text-[var(--ink-soft)]">Where to send payment</h2>
+                    <span class="inline-flex items-center rounded-full bg-[var(--sky-tint)] px-3 py-1 text-xs font-bold text-[var(--sky-ink)]">GCash / Maya</span>
+                </div>
                 <p class="text-sm text-[var(--ink)] whitespace-pre-line">{{ $paymentInstructions }}</p>
 
                 @if ($venueQrUrl !== null)

@@ -14,28 +14,30 @@
 
 Evidence (vendor/UX sources, see reply for links): customers find court-by-court grids confusing and ask for time-block lists with price and one Book action; booking flows should show availability before collecting personal details and avoid opening on a month grid; forced account creation and hidden costs are leading causes of checkout abandonment; field count matters more than step count; Playtomic reviewers complain of "too much going on" when they only want to book.
 
-## 2. Vibe: "Retro-modern club" (sporty, warm, a little cheeky)
+## 2. Vibe: "Modern Social Club" (crisp navy, cool mist, volt pop)
 
-Not generic sports-blue and not a corporate dashboard. Think friendly neighborhood club: deep court green, ball-yellow pop, warm paper background, chunky playful headings, crisp clean body text. Tone of voice: short, friendly, light Taglish allowed ("Laro tayo!", "Court held — 29:41 left"). No jargon, no walls of text.
+Not a generic sports template and not a drab corporate dashboard. Think crisp editorial pickleball club: deep club navy (`#0B192C` / `#13294B`), pure white & cool mist surfaces (`#FFFFFF` / `#F4F7F9`), slate secondary ink (`#5B6B7C`), and volt ball-yellow pop (`#D6F23A`), with chunky expressive headings and crisp clean body text. Tone of voice: short, friendly, light Taglish allowed ("Laro tayo!", "Court held — 29:41 left"). No jargon, no walls of text.
 
 ### 2.1 Design tokens (CSS variables / Tailwind theme)
 
 | Token | Value | Use |
 |---|---|---|
-| `--paper` | `#FAF7F0` | Page background (warm off-white, never pure white) |
-| `--card` | `#FFFFFF` | Cards/sheets |
-| `--ink` | `#12211B` | Text |
-| `--ink-soft` | `#55645D` | Secondary text |
-| `--court` | `#0E5A44` | Primary brand / main buttons |
-| `--court-dark` | `#093D2E` | Hover/pressed, hero backgrounds |
-| `--ball` | `#D6F23A` | Accent pop: selected time chip, highlights, confetti |
+| `--paper` | `#FFFFFF` | Page background (`--pf-surface` crisp white) |
+| `--mist` | `#F4F7F9` | Secondary light card/pill fill (`--pf-mist` cool mist) |
+| `--card` | `#FFFFFF` | Cards/sheets/menus |
+| `--ink` | `#0B192C` | Primary text & headings (`--pf-navy`) |
+| `--ink-soft` | `#5B6B7C` | Secondary text (`--pf-ink-soft`) |
+| `--court` | `#0B192C` | Primary brand / main buttons & dark feature containers (`--pf-navy`) |
+| `--court-dark` | `#13294B` | Primary hover/pressed (`--pf-navy-hover`; paired with `rgba(2, 6, 23, 0.45)` / `#020618` photo scrims) |
+| `--ball` | `#D6F23A` | Accent pop: hero status dot, selected time chip, highlights, confetti |
 | `--sky` | `#3BA3E6` | Secondary accent fills / borders (outdoor tag, checked-in tint) |
 | `--sky-ink` | `#0C5F96` | Accessible AA ink companion for `--sky` text on light surfaces |
 | `--clay` | `#E8573C` | Error / destructive borders & light tint fills |
 | `--clay-ink` | `#B4321B` | Accessible AA ink & solid destructive button surface (with `#FFFFFF`) |
-| `--amber` | `#F2B233` | Held / pending borders & tint fills |
+| `--amber` | `#F2B233` | Rating stars, held / pending borders & tint fills |
 | `--amber-ink` | `#8A5A00` | Accessible AA ink companion for `--amber` text on light surfaces |
-| `--line` | `#E6E1D6` | Borders/dividers |
+| `--line` | `#E6EAF0` | Borders/dividers (`--pf-line`) |
+| `--frost` | `rgba(255, 255, 255, 0.15)` | Translucent glass pill fill on photos (`--pf-frost-strong` `0.20`, border `0.25`–`0.30`) |
 | `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Micro-interaction easing curve (150ms compositor transforms) |
 
 Status colors (calendar and chips): free = `--ball` tint, held/pending = `--amber` / `--amber-ink`, confirmed = `--court`, checked-in = `--sky` / `--sky-ink`, no-show/late = `--clay` / `--clay-ink`, closed = hatched gray. Never rely on color alone: add icon or label. Always pair light backgrounds with `--ink`, `--court-dark`, or `-ink` tokens to maintain WCAG 2.2 AA contrast (≥ 4.5:1 normal text).
@@ -135,7 +137,7 @@ Rule: any change that raises these numbers needs written justification.
 Guiding shape: **one home screen does the whole booking**, a bottom sheet collects details, then payment, then a "pass".
 
 ### 7.1 Book (home)
-1. **Framed Editorial Hero, live and alive.** Full-width `max-w-7xl` rounded `--court-dark` photo stage (`public/images/hero-court.webp` fallback or admin-uploaded `$heroImageUrl` behind dark emerald scrim for >= 8:1 contrast), centered display headline (`Bricolage Grotesque` `text-4xl`–`6xl`), live status pill ("2 of 4 courts in play"), dual high-contrast pill CTAs (`First available slot` in `--ball` + `Drop-in Open Play` in `--paper`), bottom-left glass reassurance pill, and bottom-right floating Open Play / Quickest Opening card.
+1. **Framed Editorial Hero, live and alive.** Full-width `max-w-7xl` rounded `--court` photo stage (`public/images/hero-court.webp` fallback or admin-uploaded `$heroImageUrl` behind dark navy/slate scrim for >= 8:1 contrast), centered display headline (`Bricolage Grotesque` `text-4xl`–`6xl`), live status pill ("2 of 4 courts in play"), dual high-contrast pill CTAs (`First available slot` in `--ball` + `Drop-in Open Play` in `--paper`), bottom-left glass reassurance pill, and bottom-right floating Open Play / Quickest Opening card.
 2. **Date strip.** Next 7 days as chips with availability dots; default = today (or next day with openings). Not a month grid.
 3. **Duration stepper.** 60 min preselected; +/− in slot steps within limits.
 4. **Time chips** grouped Morning / Afternoon / Evening, each chip shows the price; taken times hidden or disabled (never a grid of courts). "First available" SVG shortcut button.
@@ -212,7 +214,7 @@ Rules: mobile-responsive, tablet-first admin layout (must work cleanly from 360p
 ```
 Build the CUSTOMER-facing pages for the pickleball web app using the existing backend contract (design-brief §9). Read spec.md and design-brief.md first. Stack: Laravel Blade + Livewire + Alpine + Tailwind. Mobile-first (360px), no heavy libraries.
 
-Visual direction: "Retro-modern club" — warm paper background, deep court green, ball-yellow accents, Bricolage Grotesque headings + DM Sans body, 16px radius cards, pill buttons, tokens from design-brief §2.1. Playful microcopy, light Taglish allowed.
+Visual direction: "Modern Social Club" — crisp white & cool mist surfaces (#FFFFFF / #F4F7F9), deep club navy (#0B192C / #13294B), slate secondary ink (#5B6B7C), volt ball-yellow accents (#D6F23A), Bricolage Grotesque headings + DM Sans body, 16px radius cards, pill buttons, tokens from design-brief §2.1. Playful microcopy, light Taglish allowed.
 
 Build ONE home screen that does the whole booking: live court-status hero (illustrated, subtly animated), 7-day date strip with availability dots, duration stepper (60 min default), time chips grouped Morning/Afternoon/Evening showing price, a "First available" button, optional Any/Indoor/Outdoor chips, inline rental toggle with live stock, sticky bottom CTA. Details (name + phone) are collected only in a bottom sheet after a time is chosen; button text "Hold my court". No forced account, no court numbers, no month grid, no popups. Then: Pay screen (countdown ring, copy amount, QR, proof upload, "I've paid"), Booking pass (ticket style with QR, add-to-calendar, directions, share, cancel/move with policy), Find my booking, Venue info. Add a short celebration animation on confirmation (<1.2 s, skippable, respects prefers-reduced-motion).
 

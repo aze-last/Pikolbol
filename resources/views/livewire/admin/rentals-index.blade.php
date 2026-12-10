@@ -16,7 +16,7 @@
         <form wire:submit="save" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
                 <label class="block text-sm font-medium text-[var(--ink)] mb-1" for="name">Name</label>
-                <input type="text" wire:model.defer="name" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none" id="name" placeholder="Carbon Paddle">
+                <input type="text" wire:model.defer="name" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--mist)] px-3 text-base text-[var(--ink)] focus:bg-[var(--paper)] focus:border-[var(--court)] focus:outline-none" id="name" placeholder="Carbon Paddle">
                 @error('name') <p class="text-xs text-[var(--clay-ink)] mt-1">{{ $message }}</p> @enderror
             </div>
 

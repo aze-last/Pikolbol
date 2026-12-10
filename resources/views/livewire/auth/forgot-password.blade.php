@@ -2,10 +2,10 @@
     <div class="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--line)] p-6 sm:p-8 shadow-sm space-y-5">
         <div class="flex items-center justify-between gap-3">
             <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-[var(--ink)]">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--court-dark)] text-[var(--ball)] text-xs font-extrabold">P</span>
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-xs font-extrabold">P</span>
                 <span>Pikolbol</span>
             </a>
-            <a href="{{ route('login') }}" class="min-h-12 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--paper)] px-3.5 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)]">
+            <a href="{{ route('login') }}" class="min-h-12 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--mist)] px-3.5 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)]">
                 Log in
             </a>
         </div>
@@ -18,7 +18,7 @@
         </div>
 
         @if($statusMessage)
-            <div class="rounded-xl border border-[var(--court)]/30 bg-[var(--court)]/15 px-4 py-2.5 text-[var(--court-dark)] text-sm font-medium" role="status">
+            <div class="rounded-xl border border-[var(--line)] bg-[var(--ball-tint)] px-4 py-2.5 text-[var(--ink)] text-sm font-medium" role="status">
                 {{ $statusMessage }}
             </div>
         @endif

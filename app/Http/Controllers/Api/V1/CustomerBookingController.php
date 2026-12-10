@@ -17,6 +17,13 @@ use Illuminate\Http\Request;
 
 class CustomerBookingController extends Controller
 {
+    /**
+     * Public token flows are capability-based (the signed token itself), not
+     * policy-based: guests without accounts must be able to view, pay for, and
+     * cancel their bookings. Authenticated non-staff users must own the booking.
+     * Do not replace this with Gate::authorize() — BookingPolicy denies
+     * unauthenticated users, which would break guest token access.
+     */
     private function findAuthorizedByToken(Request $request, string $token): Booking
     {
         $booking = Booking::query()

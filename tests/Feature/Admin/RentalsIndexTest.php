@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\UserRole;
 use App\Livewire\Admin\RentalsIndex;
 use App\Models\AuditLog;
 use App\Models\RentalItem;
@@ -115,5 +116,23 @@ class RentalsIndexTest extends TestCase
         Livewire::actingAs($staff)
             ->test(RentalsIndex::class)
             ->assertForbidden();
+    }
+
+    public function test_save_rejects_admin_demoted_to_staff_mid_session(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $component = Livewire::actingAs($admin)->test(RentalsIndex::class);
+
+        // Simulate the admin losing access while the page is open
+        $admin->update(['role' => UserRole::Staff]);
+
+        $component->set('name', 'Unauthorized Item')
+            ->set('stock_total', 5)
+            ->set('block_minutes', 60)
+            ->call('save')
+            ->assertForbidden();
+
+        $this->assertFalse(RentalItem::where('name', 'Unauthorized Item')->exists());
     }
 }

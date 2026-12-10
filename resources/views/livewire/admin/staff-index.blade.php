@@ -57,7 +57,7 @@
             </div>
 
             <div class="flex items-end">
-                <button type="submit" class="min-h-11 w-full rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+                <button type="submit" class="min-h-11 w-full rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
                     Create Account
                 </button>
             </div>

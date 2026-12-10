@@ -5,21 +5,34 @@
 @source '../../public/landing.html';
 
 /* ------------------------------------------------------------------
-   Layer 1 — Primitive tokens
+   Layer 1 — Primitive tokens (Pikolbol — Modern Social Club / Stitch)
    ------------------------------------------------------------------ */
 :root {
-    --pf-navy: #0B192C;
-    --pf-navy-hover: #13294B;
-    --pf-surface: #FFFFFF;
-    --pf-mist: #F4F7F9;
-    --pf-ink-soft: #5B6B7C;
-    --pf-line: #E6EAF0;
-    --pf-frost: rgba(255, 255, 255, 0.15);
-    --pf-frost-strong: rgba(255, 255, 255, 0.20);
-    --pf-frost-hover: rgba(255, 255, 255, 0.30);
-    --pf-frost-border: rgba(255, 255, 255, 0.25);
-    --pf-frost-border-strong: rgba(255, 255, 255, 0.30);
-    --pf-scrim: rgba(2, 6, 23, 0.45);
+    --paper: #FFFFFF;
+    --mist: #F4F7F9;
+    --card: #FFFFFF;
+    --ink: #0B192C;
+    --ink-soft: #5B6B7C;
+    --court: #0B192C;
+    --on-court: #FFFFFF;
+    --court-dark: #13294B;
+    --on-court-dark: #FFFFFF;
+    --ball: #D6F23A;
+    --on-ball: #0B192C;
+    --ball-tint: #FBFFE0;
+    --sky: #3BA3E6;
+    --sky-ink: #004B71;
+    --sky-tint: #E7F2FF;
+    --amber: #F2B233;
+    --amber-ink: #5F4100;
+    --amber-tint: #FFEED9;
+    --clay: #E8573C;
+    --clay-ink: #8D1502;
+    --clay-tint: #FFEDE9;
+    --clay-solid: #B4321B;
+    --on-clay-solid: #FFFFFF;
+    --line: #E6EAF0;
+    --line-strong: #BAC7E1;
 
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -30,19 +43,103 @@
    ------------------------------------------------------------------ */
 @theme {
     --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
 
-    --color-navy: var(--pf-navy);
-    --color-navy-hover: var(--pf-navy-hover);
-    --color-surface: var(--pf-surface);
-    --color-mist: var(--pf-mist);
-    --color-ink-soft: var(--pf-ink-soft);
-    --color-line: var(--pf-line);
-    --color-frost: var(--pf-frost);
-    --color-frost-strong: var(--pf-frost-strong);
-    --color-frost-hover: var(--pf-frost-hover);
-    --color-frost-border: var(--pf-frost-border);
-    --color-frost-border-strong: var(--pf-frost-border-strong);
+    --color-paper: var(--paper);
+    --color-mist: var(--mist);
+    --color-card: var(--card);
+    --color-ink: var(--ink);
+    --color-ink-soft: var(--ink-soft);
+    --color-court: var(--court);
+    --color-on-court: var(--on-court);
+    --color-court-dark: var(--court-dark);
+    --color-on-court-dark: var(--on-court-dark);
+    --color-ball: var(--ball);
+    --color-on-ball: var(--on-ball);
+    --color-ball-tint: var(--ball-tint);
+    --color-sky: var(--sky);
+    --color-sky-ink: var(--sky-ink);
+    --color-sky-tint: var(--sky-tint);
+    --color-amber: var(--amber);
+    --color-amber-ink: var(--amber-ink);
+    --color-amber-tint: var(--amber-tint);
+    --color-clay: var(--clay);
+    --color-clay-ink: var(--clay-ink);
+    --color-clay-tint: var(--clay-tint);
+    --color-clay-solid: var(--clay-solid);
+    --color-on-clay-solid: var(--on-clay-solid);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+
+    --spacing-gutter-xs: 4px;
+    --spacing-gutter-sm: 8px;
+    --spacing-gutter-md: 12px;
+    --spacing-gutter-lg: 16px;
+    --spacing-gutter-xl: 24px;
+    --spacing-section: 32px;
+    --spacing-page-margin: 16px;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+
+    --text-display-lg: 48px;
+    --text-display-lg--line-height: 52px;
+    --text-display-lg--letter-spacing: -0.75px;
+    --text-display-lg--font-weight: 700;
+
+    --text-display-lg-mobile: 32px;
+    --text-display-lg-mobile--line-height: 36px;
+    --text-display-lg-mobile--letter-spacing: -0.5px;
+    --text-display-lg-mobile--font-weight: 700;
+
+    --text-headline-lg: 32px;
+    --text-headline-lg--line-height: 38px;
+    --text-headline-lg--letter-spacing: -0.4px;
+    --text-headline-lg--font-weight: 700;
+
+    --text-headline-md: 24px;
+    --text-headline-md--line-height: 30px;
+    --text-headline-md--letter-spacing: -0.25px;
+    --text-headline-md--font-weight: 700;
+
+    --text-headline-sm: 20px;
+    --text-headline-sm--line-height: 26px;
+    --text-headline-sm--letter-spacing: -0.15px;
+    --text-headline-sm--font-weight: 600;
+
+    --text-body-lg: 16px;
+    --text-body-lg--line-height: 24px;
+    --text-body-lg--letter-spacing: 0px;
+    --text-body-lg--font-weight: 400;
+
+    --text-body-md: 14px;
+    --text-body-md--line-height: 20px;
+    --text-body-md--letter-spacing: 0px;
+    --text-body-md--font-weight: 400;
+
+    --text-label-lg: 15px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--letter-spacing: 0px;
+    --text-label-lg--font-weight: 600;
+
+    --text-label-md: 13px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--letter-spacing: 0.1px;
+    --text-label-md--font-weight: 600;
+
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-label-sm--letter-spacing: 0.2px;
+    --text-label-sm--font-weight: 600;
+
+    --ease-state-change: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-surface-enter: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-surface-exit: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* ------------------------------------------------------------------
@@ -60,36 +157,18 @@ body {
 }
 
 ::selection {
-    background: var(--pf-navy);
+    background: var(--court);
     color: #fff;
 }
 
-:where(a, button, [role='button'], summary):focus-visible {
-    outline: 2px solid var(--pf-navy);
+:where(a, button, [role='button'], summary, input):focus-visible {
+    outline: 2px solid var(--court);
     outline-offset: 3px;
     border-radius: 4px;
 }
 
-/* Frosted surfaces sit on photography — use a light ring there. */
 .on-photo :where(a, button):focus-visible {
     outline-color: #fff;
-}
-
-/* ------------------------------------------------------------------
-   Viewport lock — svh with vh fallback for older iOS Safari
-   ------------------------------------------------------------------ */
-.hero-shell {
-    min-height: 100vh;
-    min-height: 100svh;
-}
-
-/* Readable scrim behind the centered focal stack:
-   keeps H1/subheadline >= 4.5:1 on any hero photo. */
-.hero-scrim {
-    background:
-        radial-gradient(ellipse 70% 55% at 50% 46%, rgba(2, 6, 23, 0.42) 0%, rgba(2, 6, 23, 0.18) 55%, transparent 100%),
-        linear-gradient(to top, rgba(2, 6, 23, 0.62) 0%, rgba(2, 6, 23, 0.12) 38%, transparent 62%),
-        var(--pf-scrim);
 }
 
 /* ------------------------------------------------------------------
@@ -132,7 +211,6 @@ html.js [data-reveal-group].is-revealed > *:nth-child(4) { transition-delay: 270
 html.js [data-reveal-group].is-revealed > *:nth-child(5) { transition-delay: 360ms; }
 html.js [data-reveal-group].is-revealed > *:nth-child(6) { transition-delay: 450ms; }
 
-/* Hover states only where a real pointer exists (no sticky tap hovers) */
 @media (hover: none) {
     .hover-lift:hover {
         transform: none;

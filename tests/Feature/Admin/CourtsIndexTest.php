@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\CourtType;
+use App\Enums\UserRole;
 use App\Livewire\Admin\CourtsIndex;
 use App\Models\AuditLog;
 use App\Models\Court;
@@ -123,5 +124,22 @@ class CourtsIndexTest extends TestCase
         $staff = User::factory()->staff()->create();
 
         Livewire::actingAs($staff)->test(CourtsIndex::class)->assertForbidden();
+    }
+
+    public function test_save_rejects_admin_demoted_to_staff_mid_session(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $component = Livewire::actingAs($admin)->test(CourtsIndex::class);
+
+        // Simulate the admin losing access while the page is open
+        $admin->update(['role' => UserRole::Staff]);
+
+        $component->set('name', 'Unauthorized Court')
+            ->set('type', 'indoor')
+            ->call('save')
+            ->assertForbidden();
+
+        $this->assertFalse(Court::where('name', 'Unauthorized Court')->exists());
     }
 }

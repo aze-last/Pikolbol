@@ -69,7 +69,10 @@ class Login extends Component
         } elseif ($user->isStaffOrAdmin()) {
             $this->redirect(route('front-desk', absolute: false), navigate: false);
         } else {
-            $this->redirect(route('home', absolute: false), navigate: false);
+            $this->redirect(
+                session()->has('resume_booking') ? route('customer.book', absolute: false) : route('home', absolute: false),
+                navigate: false,
+            );
         }
     }
 

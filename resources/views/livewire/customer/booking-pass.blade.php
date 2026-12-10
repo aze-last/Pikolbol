@@ -66,7 +66,7 @@
         };
     @endphp
     <article class="rounded-2xl border border-[var(--line)] bg-[var(--card)] overflow-hidden shadow-xs">
-        <div class="bg-[var(--court-dark)] text-white p-5 sm:p-6 space-y-2">
+        <div class="bg-[var(--court)] text-white p-5 sm:p-6 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-white/80">{{ $venueName }}</span>
                 <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold {{ $badgeClasses }}">
@@ -78,17 +78,27 @@
                 {{ $startManila->format('D, M j') }} &bull; {{ $startManila->format('g:i A') }} &ndash; {{ $endManila->format('g:i A') }}
             </h1>
 
-            <p class="text-sm text-white/90 break-words">
-                <strong class="text-[var(--ball)] font-bold">{{ $booking->court?->name ?? 'Court assigned' }}</strong>
-                @if ($booking->court?->type)
-                    ({{ ucfirst($booking->court->type->value) }})
-                @endif
-                &bull; {{ $booking->customer_name }}
-            </p>
+            <div class="inline-flex items-center gap-2 rounded-xl bg-[var(--court-dark)] border border-[var(--line-strong)]/30 px-3.5 py-2 text-sm text-white/90 break-words">
+                <span class="inline-block h-2 w-2 rounded-full bg-[var(--ball)] shrink-0" aria-hidden="true"></span>
+                <span>
+                    <strong class="text-[var(--ball)] font-bold">{{ $booking->court?->name ?? 'Court assigned' }}</strong>
+                    @if ($booking->court?->type)
+                        ({{ ucfirst($booking->court->type->value) }})
+                    @endif
+                    &bull; {{ $booking->customer_name }}
+                </span>
+            </div>
+        </div>
+
+        {{-- Perforated Ticket Divider --}}
+        <div class="relative flex items-center justify-between bg-[var(--card)]" aria-hidden="true">
+            <span class="w-3.5 h-7 rounded-r-full bg-[var(--mist)] border-y border-r border-[var(--line)] -ml-px"></span>
+            <div class="flex-1 border-t-2 border-dashed border-[var(--line)] mx-2"></div>
+            <span class="w-3.5 h-7 rounded-l-full bg-[var(--mist)] border-y border-l border-[var(--line)] -mr-px"></span>
         </div>
 
         {{-- QR & Reference --}}
-        <div class="p-5 sm:p-6 flex flex-col items-center text-center gap-3 border-b border-dashed border-[var(--line)]">
+        <div class="p-5 sm:p-6 flex flex-col items-center text-center gap-3 border-b border-[var(--line)]">
             <div class="rounded-2xl border border-[var(--line)] bg-white p-3">
                 {!! $qrSvg !!}
             </div>

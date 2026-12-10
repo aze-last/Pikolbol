@@ -19,10 +19,10 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+                    <button type="submit" class="min-h-11 flex-1 rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
                         Save Rate
                     </button>
-                    <button type="button" wire:click="startCreateRule" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-semibold text-[var(--ink)]">
+                    <button type="button" wire:click="startCreateRule" class="min-h-11 rounded-full border border-[var(--line)] bg-[var(--mist)] px-5 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
                         Reset
                     </button>
                 </div>
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <div class="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5">
+            <div class="rounded-xl border border-[var(--line)] bg-[var(--mist)] p-3.5">
                 <p class="text-base font-bold text-[var(--ink)] tabular-nums">Preview Total: &#8369;{{ $previewTotalFormatted }}</p>
                 <p class="text-xs text-[var(--ink-soft)] mt-0.5">Matched rule: {{ $previewMatchedRule }}</p>
             </div>

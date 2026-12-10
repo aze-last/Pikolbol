@@ -19,6 +19,7 @@ use App\Services\BookingService;
 use App\Services\RentalService;
 use App\Services\SettingService;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -145,6 +146,7 @@ class Calendar extends Component
     public function createWalkIn(BookingService $bookings): void
     {
         $this->authorizeStaff();
+        Gate::authorize('createWalkIn', Booking::class);
 
         $this->validate([
             'walkInCourtId' => 'required|integer|exists:courts,id',
@@ -204,6 +206,7 @@ class Calendar extends Component
         $this->authorizeStaff();
 
         $booking = $this->findSelectedBooking();
+        Gate::authorize('checkIn', $booking);
 
         try {
             $bookings->checkIn($booking, auth()->user());
@@ -222,6 +225,7 @@ class Calendar extends Component
         $this->authorizeStaff();
 
         $booking = $this->findSelectedBooking();
+        Gate::authorize('extend', $booking);
 
         try {
             $bookings->extend($booking, $minutes, auth()->user());
@@ -240,6 +244,8 @@ class Calendar extends Component
         $this->authorizeStaff();
 
         $booking = $this->findSelectedBooking();
+        Gate::authorize('move', $booking);
+
         $court = Court::findOrFail((int) $this->moveCourtId);
         $startUtc = CarbonImmutable::parse($this->date.' '.$this->moveStartTime, 'Asia/Manila')->utc();
 
@@ -260,6 +266,7 @@ class Calendar extends Component
         $this->authorizeStaff();
 
         $booking = $this->findSelectedBooking();
+        Gate::authorize('markNoShow', $booking);
 
         try {
             $bookings->markNoShow($booking, auth()->user());
@@ -282,6 +289,7 @@ class Calendar extends Component
         ]);
 
         $booking = $this->findSelectedBooking();
+        Gate::authorize('cancel', $booking);
 
         try {
             $bookings->cancel($booking, auth()->user(), $this->cancelReason);

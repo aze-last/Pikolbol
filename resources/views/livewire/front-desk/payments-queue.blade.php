@@ -63,10 +63,10 @@
                 @php
                     $booking = $payment->booking;
                     $statusStyles = [
-                        'pending' => 'bg-[var(--amber)]/20 text-[var(--amber-ink)] border-[var(--amber)]/40',
-                        'verified' => 'bg-[var(--court)]/15 text-[var(--court-dark)] border-[var(--court)]/30',
-                        'rejected' => 'bg-[var(--clay)]/15 text-[var(--clay-ink)] border-[var(--clay)]/30',
-                        'refunded' => 'bg-[var(--sky)]/15 text-[var(--sky-ink)] border-[var(--sky)]/30',
+                        'pending' => 'bg-[var(--amber-tint)] text-[var(--amber-ink)] border-[var(--amber)]/40',
+                        'verified' => 'bg-[var(--ball)] text-[var(--ink)] border-[var(--court)]',
+                        'rejected' => 'bg-[var(--clay-tint)] text-[var(--clay-ink)] border-[var(--clay)]/30',
+                        'refunded' => 'bg-[var(--sky-tint)] text-[var(--sky-ink)] border-[var(--sky)]/30',
                     ];
                     $badgeClass = $statusStyles[$payment->status->value] ?? 'bg-[var(--paper)] text-[var(--ink)] border-[var(--line)]';
                 @endphp
@@ -86,7 +86,7 @@
                             </span>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-3 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-sm">
+                        <div class="grid grid-cols-2 gap-3 rounded-xl border border-[var(--line)] bg-[var(--mist)] p-3 text-sm">
                             <div class="min-w-0">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">Amount</p>
                                 <p class="mt-0.5 font-bold text-[var(--court)] tabular-nums">

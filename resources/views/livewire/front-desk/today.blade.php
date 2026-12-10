@@ -7,7 +7,7 @@
             </p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('front-desk.calendar') }}" class="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+            <a href="{{ route('front-desk.calendar') }}" class="min-h-11 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] transition-colors duration-150">
                 Open Calendar
             </a>
         </div>
@@ -16,19 +16,31 @@
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Courts in use</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--ink)]">{{ $courtsInUseCount }}</p>
+            <div class="mt-2 flex items-baseline justify-between gap-2">
+                <p class="text-2xl font-bold tabular-nums text-[var(--ink)]">{{ $courtsInUseCount }}</p>
+                <span class="rounded-full bg-[var(--ball)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ink)]">Live</span>
+            </div>
         </div>
         <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Today&rsquo;s bookings</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--ink)]">{{ $todayBookingsCount }}</p>
+            <div class="mt-2 flex items-baseline justify-between gap-2">
+                <p class="text-2xl font-bold tabular-nums text-[var(--ink)]">{{ $todayBookingsCount }}</p>
+                <span class="rounded-full bg-[var(--sky-tint)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--sky-ink)]">Today</span>
+            </div>
         </div>
         <a href="{{ route('front-desk.payments') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors sm:hover:border-[var(--court)]">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Pending payments</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--amber-ink)]">{{ $pendingPaymentsCount }}</p>
+            <div class="mt-2 flex items-baseline justify-between gap-2">
+                <p class="text-2xl font-bold tabular-nums text-[var(--amber-ink)]">{{ $pendingPaymentsCount }}</p>
+                <span class="rounded-full bg-[var(--amber-tint)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--amber-ink)]">Verify</span>
+            </div>
         </a>
         <a href="{{ route('front-desk.rentals') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors sm:hover:border-[var(--court)]">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Overdue rentals</p>
-            <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--clay-ink)]">{{ $overdueRentalsCount }}</p>
+            <div class="mt-2 flex items-baseline justify-between gap-2">
+                <p class="text-2xl font-bold tabular-nums text-[var(--clay-ink)]">{{ $overdueRentalsCount }}</p>
+                <span class="rounded-full bg-[var(--clay-tint)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--clay-ink)]">Collect</span>
+            </div>
         </a>
     </div>
 
@@ -40,15 +52,30 @@
             </div>
 
             @forelse ($upcomingBookings as $booking)
-                <a href="{{ route('front-desk.calendar', ['booking' => $booking->id]) }}" class="flex min-h-11 flex-col gap-2 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between sm:hover:border-[var(--court)]">
-                    <div class="min-w-0">
-                        <p class="text-sm font-semibold tabular-nums text-[var(--ink)]">
-                            {{ $booking->start_at->timezone('Asia/Manila')->format('g:i A') }}&ndash;{{ $booking->end_at->timezone('Asia/Manila')->format('g:i A') }}
-                        </p>
-                        <p class="truncate text-sm font-medium text-[var(--ink)]">{{ $booking->customer_name }}</p>
-                        <p class="truncate text-xs text-[var(--ink-soft)]">{{ $booking->court?->name ?? 'Unassigned court' }}</p>
+                @php
+                    $rowBadge = match ($booking->status) {
+                        \App\Enums\BookingStatus::Confirmed => 'bg-[var(--ball)] text-[var(--ink)]',
+                        \App\Enums\BookingStatus::CheckedIn => 'bg-[var(--sky-tint)] text-[var(--sky-ink)]',
+                        \App\Enums\BookingStatus::PendingPayment, \App\Enums\BookingStatus::PendingVerification => 'bg-[var(--amber-tint)] text-[var(--amber-ink)]',
+                        default => 'bg-[var(--mist)] text-[var(--ink-soft)]',
+                    };
+                @endphp
+                <a href="{{ route('front-desk.calendar', ['booking' => $booking->id]) }}" class="flex min-h-11 flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between sm:hover:border-[var(--court)] transition-colors duration-150">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="rounded-xl bg-[var(--mist)] px-3 py-2 text-center shrink-0">
+                            <p class="text-xs font-bold tabular-nums text-[var(--ink)]">
+                                {{ $booking->start_at->timezone('Asia/Manila')->format('g:i A') }}
+                            </p>
+                            <p class="text-[11px] text-[var(--ink-soft)] tabular-nums">
+                                {{ $booking->end_at->timezone('Asia/Manila')->format('g:i A') }}
+                            </p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-bold text-[var(--ink)]">{{ $booking->customer_name }}</p>
+                            <p class="truncate text-xs text-[var(--ink-soft)]">{{ $booking->court?->name ?? 'Unassigned court' }}</p>
+                        </div>
                     </div>
-                    <span class="shrink-0 inline-flex w-fit items-center rounded-full bg-[var(--paper)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">
+                    <span class="shrink-0 inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-bold {{ $rowBadge }}">
                         {{ $booking->status->label() }}
                     </span>
                 </a>

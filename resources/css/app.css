@@ -6,20 +6,27 @@
 @source '../../storage/framework/views/*.php';
 
 :root {
-    --paper: #FAF7F0;
+    --paper: #FFFFFF;
+    --mist: #F4F7F9;
     --card: #FFFFFF;
-    --ink: #12211B;
-    --ink-soft: #55645D;
-    --court: #0E5A44;
-    --court-dark: #093D2E;
+    --ink: #0B192C;
+    --ink-soft: #5B6B7C;
+    --court: #0B192C;
+    --court-dark: #13294B;
     --ball: #D6F23A;
+    --ball-tint: #FBFFE0;
     --sky: #3BA3E6;
-    --sky-ink: #0C5F96;
+    --sky-ink: #004B71;
+    --sky-tint: #E7F2FF;
     --clay: #E8573C;
-    --clay-ink: #B4321B;
+    --clay-ink: #8D1502;
+    --clay-tint: #FFEDE9;
+    --clay-solid: #B4321B;
     --amber: #F2B233;
-    --amber-ink: #8A5A00;
-    --line: #E6E1D6;
+    --amber-ink: #5F4100;
+    --amber-tint: #FFEED9;
+    --line: #E6EAF0;
+    --line-strong: #BAC7E1;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -28,19 +35,26 @@
     --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
     --color-paper: var(--paper);
+    --color-mist: var(--mist);
     --color-card: var(--card);
     --color-ink: var(--ink);
     --color-ink-soft: var(--ink-soft);
     --color-court: var(--court);
     --color-court-dark: var(--court-dark);
     --color-ball: var(--ball);
+    --color-ball-tint: var(--ball-tint);
     --color-sky: var(--sky);
     --color-sky-ink: var(--sky-ink);
+    --color-sky-tint: var(--sky-tint);
     --color-clay: var(--clay);
     --color-clay-ink: var(--clay-ink);
+    --color-clay-tint: var(--clay-tint);
+    --color-clay-solid: var(--clay-solid);
     --color-amber: var(--amber);
     --color-amber-ink: var(--amber-ink);
+    --color-amber-tint: var(--amber-tint);
     --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
 }
 
 html {

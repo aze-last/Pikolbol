@@ -36,7 +36,7 @@
         @livewireStyles
     </head>
     <body
-        class="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)] antialiased overflow-x-clip font-sans"
+        class="min-h-[100dvh] bg-[var(--mist)] text-[var(--ink)] antialiased overflow-x-clip font-sans"
         x-data="{
             drawerOpen: false,
             railCollapsed: false,
@@ -114,7 +114,7 @@
             >
                 <div class="flex items-center justify-between border-b border-[var(--line)] px-4 min-h-16">
                     <a href="{{ route('front-desk') }}" class="min-h-11 flex items-center gap-2.5 min-w-0" :class="railCollapsed ? 'md:justify-center md:w-full' : ''">
-                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--court-dark)] text-[var(--ball)] font-[family-name:var(--font-display)] text-sm font-extrabold">P</span>
+                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] font-[family-name:var(--font-display)] text-sm font-extrabold">P</span>
                         <span class="font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[var(--ink)] truncate" :class="railCollapsed ? 'md:hidden' : ''">Pikolbol</span>
                     </a>
                     <button
@@ -160,11 +160,11 @@
 
                 <!-- Workspace Toggle -->
                 <div class="p-3 border-b border-[var(--line)]">
-                    <div class="flex gap-1.5 rounded-2xl bg-[var(--paper)] p-1 border border-[var(--line)]" :class="railCollapsed ? 'md:flex-col' : ''">
+                    <div class="flex gap-1.5 rounded-full bg-[var(--mist)] p-1 border border-[var(--line)]" :class="railCollapsed ? 'md:flex-col md:rounded-2xl' : ''">
                         <a
                             href="{{ route('front-desk') }}"
                             title="Front Desk workspace"
-                            class="flex-1 min-h-11 inline-flex items-center justify-center rounded-xl px-2.5 text-xs font-bold transition-colors duration-150 {{ $isFrontDeskArea ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink-soft)] sm:hover:text-[var(--ink)]' }}"
+                            class="flex-1 min-h-11 inline-flex items-center justify-center rounded-full px-2.5 text-xs font-bold transition-colors duration-150 {{ $isFrontDeskArea ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink-soft)] sm:hover:text-[var(--ink)]' }}"
                         >
                             <span :class="railCollapsed ? 'md:hidden' : ''">Front Desk</span>
                             <span class="hidden" :class="railCollapsed ? 'md:inline' : ''">FD</span>
@@ -173,7 +173,7 @@
                             <a
                                 href="{{ route('admin.dashboard') }}"
                                 title="Admin workspace"
-                                class="flex-1 min-h-11 inline-flex items-center justify-center rounded-xl px-2.5 text-xs font-bold transition-colors duration-150 {{ $isAdminArea ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink-soft)] sm:hover:text-[var(--ink)]' }}"
+                                class="flex-1 min-h-11 inline-flex items-center justify-center rounded-full px-2.5 text-xs font-bold transition-colors duration-150 {{ $isAdminArea ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink-soft)] sm:hover:text-[var(--ink)]' }}"
                             >
                                 <span :class="railCollapsed ? 'md:hidden' : ''">Admin</span>
                                 <span class="hidden" :class="railCollapsed ? 'md:inline' : ''">AD</span>
@@ -194,7 +194,7 @@
                                 @click="drawerOpen = false"
                                 title="{{ $item['label'] }}"
                                 :class="railCollapsed ? 'md:justify-center md:px-0' : 'gap-2.5 px-3'"
-                                class="min-h-11 flex items-center rounded-xl text-sm font-semibold transition-colors duration-150 {{ $active ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}"
+                                class="min-h-11 flex items-center rounded-xl text-sm font-semibold transition-colors duration-150 {{ $active ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink)] sm:hover:bg-[var(--mist)]' }}"
                             >
                                 @include('layouts.partials.admin-icon', ['icon' => $item['icon']])
                                 <span class="truncate" :class="railCollapsed ? 'md:hidden' : ''">{{ $item['label'] }}</span>
@@ -214,7 +214,7 @@
                                     @click="drawerOpen = false"
                                     title="{{ $item['label'] }}"
                                     :class="railCollapsed ? 'md:justify-center md:px-0' : 'gap-2.5 px-3'"
-                                    class="min-h-11 flex items-center rounded-xl text-sm font-semibold transition-colors duration-150 {{ $active ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink)] sm:hover:bg-[var(--paper)]' }}"
+                                    class="min-h-11 flex items-center rounded-xl text-sm font-semibold transition-colors duration-150 {{ $active ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink)] sm:hover:bg-[var(--mist)]' }}"
                                 >
                                     @include('layouts.partials.admin-icon', ['icon' => $item['icon']])
                                     <span class="truncate" :class="railCollapsed ? 'md:hidden' : ''">{{ $item['label'] }}</span>
