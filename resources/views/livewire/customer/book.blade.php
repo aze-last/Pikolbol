@@ -1,7 +1,12 @@
-﻿<div
-    class="space-y-5 sm:space-y-6 min-w-0"
+<div
+    class="min-w-0"
     wire:poll.30s
-    x-data="{
+>
+    {{-- Alpine scope lives on an INNER element: x-data on the same element as wire:id
+         breaks Livewire v4 hydration ("Snapshot missing" during Alpine's initTree walk). --}}
+    <div
+        class="contents space-y-5 sm:space-y-6 min-w-0"
+        x-data="{
         syncSavedDetails() {
             try {
                 const raw = localStorage.getItem('pikolbol_customer_details');
@@ -209,7 +214,12 @@
                 <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3.5 flex items-center justify-between gap-3">
                     <div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink-soft)]">Duration</p>
-                        <p class="text-base font-extrabold text-[var(--ink)] tabular-nums">{{ $durationMinutes }} min</p>
+                        @php
+                            $durLabel = $durationMinutes % 60 === 0
+                                ? (($durationMinutes / 60) == 1 ? '1 hr' : ($durationMinutes / 60).' hrs')
+                                : $durationMinutes.' min';
+                        @endphp
+                        <p class="text-base font-extrabold text-[var(--ink)] tabular-nums">{{ $durLabel }} &bull; {{ $durationMinutes }} min</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button
@@ -292,9 +302,9 @@
                                                 class="min-h-14 rounded-2xl px-3.5 py-2.5 border text-left flex items-center justify-between gap-2 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] {{ $isSlotSelected ? 'border-[var(--court)] bg-[var(--ball)] text-[var(--ink)] ring-2 ring-[var(--court)] shadow-xs' : 'border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] sm:hover:border-[var(--court)]' }}"
                                             >
                                                 <div class="min-w-0">
-                                                    <p class="text-sm font-extrabold tabular-nums whitespace-nowrap">{{ $slot['label'] }}</p>
+                                                    <p class="text-sm font-extrabold tabular-nums whitespace-nowrap">{{ $slot['label'] }} &rarr; {{ $slotEndLabel }}</p>
                                                     <p class="text-[11px] font-medium tabular-nums truncate {{ $isSlotSelected ? 'text-[var(--ink)]/80' : 'text-[var(--ink-soft)]' }}">
-                                                        to {{ $slotEndLabel }}@if ($openCourts === 1) &bull; Last court @endif
+                                                        {{ $durLabel }}@if ($openCourts === 1) &bull; Last court @endif
                                                     </p>
                                                 </div>
                                                 <span class="shrink-0 text-sm font-extrabold tabular-nums text-[var(--court-dark)] whitespace-nowrap">
@@ -490,24 +500,39 @@
                             @enderror
                         </div>
 
-                        @if ($selectedSlot !== null)
-                            <div class="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-3.5 space-y-1.5 text-sm">
-                                <div class="flex justify-between">
-                                    <span class="text-[var(--ink-soft)]">Court ({{ $durationMinutes }} min, {{ ucfirst($preference) }})</span>
-                                    <span class="font-semibold tabular-nums">&#8369;{{ number_format((int) round($selectedSlot['price_centavos'] / 100)) }}</span>
-                                </div>
-                                @if ($rentalsTotalCentavos > 0)
-                                    <div class="flex justify-between">
-                                        <span class="text-[var(--ink-soft)]">Gear rentals</span>
-                                        <span class="font-semibold tabular-nums">&#8369;{{ number_format((int) round($rentalsTotalCentavos / 100)) }}</span>
-                                    </div>
-                                @endif
-                                <div class="flex justify-between border-t border-[var(--line)] pt-2 text-base font-extrabold text-[var(--ink)]">
-                                    <span>Total due</span>
-                                    <span class="tabular-nums">&#8369;{{ number_format((int) round($grandTotalCentavos / 100)) }}</span>
-                                </div>
+                        @php
+                            $playLabel = $durationMinutes % 60 === 0
+                                ? (($durationMinutes / 60) == 1 ? '1 hr' : ($durationMinutes / 60).' hrs')
+                                : $durationMinutes.' min';
+                        @endphp
+                        <div class="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-3.5 space-y-2 text-sm">
+                            <div class="flex justify-between gap-3">
+                                <span class="text-[var(--ink-soft)] min-w-0">
+                                    Court &bull; {{ $sheetStartManila->format('g:i A') }} &rarr; {{ $sheetEndManila->format('g:i A') }}
+                                    ({{ $playLabel }})
+                                </span>
+                                <span class="font-semibold tabular-nums shrink-0">
+                                    @if ($selectedSlot !== null) &#8369;{{ number_format((int) round($selectedSlot['price_centavos'] / 100)) }} @else &mdash; @endif
+                                </span>
                             </div>
-                        @endif
+                            @foreach ($rentalLines as $line)
+                                <div class="space-y-0.5 min-w-0">
+                                    <div class="flex justify-between gap-3">
+                                        <span class="text-[var(--ink-soft)] min-w-0 truncate">{{ $line['name'] }} &times;{{ $line['qty'] }}</span>
+                                        <span class="font-semibold tabular-nums shrink-0">&#8369;{{ number_format((int) round($line['total_centavos'] / 100)) }}</span>
+                                    </div>
+                                    <p class="text-[11px] leading-snug text-[var(--ink-soft)] pl-3 tabular-nums">
+                                        {{ $line['blocks'] }} block{{ $line['blocks'] > 1 ? 's' : '' }} &times;
+                                        &#8369;{{ number_format((int) round($line['price_per_block_centavos'] / 100)) }}
+                                        ({{ $durationMinutes }} min &divide; {{ $line['block_minutes'] }}-min block)
+                                    </p>
+                                </div>
+                            @endforeach
+                            <div class="flex justify-between border-t border-[var(--line)] pt-2 text-base font-extrabold text-[var(--ink)]">
+                                <span>Total due</span>
+                                <span class="tabular-nums">&#8369;{{ number_format((int) round($grandTotalCentavos / 100)) }}</span>
+                            </div>
+                        </div>
 
                         <p class="text-xs text-[var(--ink-soft)]">{{ $cancelPolicyText }}</p>
 
@@ -594,4 +619,5 @@
             </section>
         @endif
     @endif
+    </div>
 </div>

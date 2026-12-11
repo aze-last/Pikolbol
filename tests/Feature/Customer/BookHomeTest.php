@@ -137,6 +137,8 @@ class BookHomeTest extends TestCase
             ->call('selectTime', $startIso)
             ->call('incrementRental', $this->paddle->code)
             ->call('openConfirmSheet')
+            ->assertSee('1 block')
+            ->assertSee('&rarr;', false)
             ->set('customerName', 'Ana Reyes')
             ->set('customerPhone', '09171234567')
             ->call('holdCourt')

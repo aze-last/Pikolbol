@@ -428,6 +428,7 @@ class Book extends Component
                 'selectedSlot' => null,
                 'rentalsTotalCentavos' => 0,
                 'grandTotalCentavos' => 0,
+                'rentalLines' => [],
                 'cancelPolicyText' => 'Free cancellation up to 2 hours before start.',
                 'holdMinutes' => 30,
                 'upcomingOpenPlay' => collect(),
@@ -523,11 +524,22 @@ class Book extends Component
         }
 
         $rentalsTotalCentavos = 0;
+        $rentalLines = [];
         foreach ($dayData['rental_items'] as $item) {
             $qty = (int) ($this->rentalQuantities[$item['code']] ?? 0);
             if ($qty > 0) {
-                $blocks = max(1, (int) ceil($this->durationMinutes / max(1, (int) $item['block_minutes'])));
-                $rentalsTotalCentavos += ((int) $item['price_per_block_centavos']) * $blocks * $qty;
+                $blockMinutes = max(1, (int) $item['block_minutes']);
+                $blocks = max(1, (int) ceil($this->durationMinutes / $blockMinutes));
+                $lineTotal = ((int) $item['price_per_block_centavos']) * $blocks * $qty;
+                $rentalsTotalCentavos += $lineTotal;
+                $rentalLines[] = [
+                    'name' => $item['name'],
+                    'qty' => $qty,
+                    'blocks' => $blocks,
+                    'block_minutes' => $blockMinutes,
+                    'price_per_block_centavos' => (int) $item['price_per_block_centavos'],
+                    'total_centavos' => $lineTotal,
+                ];
             }
         }
 
@@ -575,6 +587,7 @@ class Book extends Component
             'rentalItems' => $dayData['rental_items'],
             'selectedSlot' => $selectedSlot,
             'rentalsTotalCentavos' => $rentalsTotalCentavos,
+            'rentalLines' => $rentalLines,
             'grandTotalCentavos' => $grandTotalCentavos,
             'cancelPolicyText' => (string) $settings->get('cancellation_policy_text', 'Free cancellation up to 2 hours before start.'),
             'holdMinutes' => $settings->getInt('payment_hold_minutes', 30),
