@@ -1,0 +1,754 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pikolbol â€” Modern Social Pickleball Club</title>
+    <meta name="description"
+        content="Laro tayo! Makati's modern social pickleball club. Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers.">
+    <meta property="og:title" content="Pikolbol â€” Modern Social Pickleball Club">
+    <meta property="og:description"
+        content="Book covered or open-air pickleball courts in 2 taps, join Open Play mixers, and check in with your instant QR pass.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0B4F3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="css/landing.css">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body id="top" class="bg-paper text-ink font-body antialiased overflow-x-clip">
+    <a href="#main-content"
+        class="sr-only rounded-full bg-court px-5 py-3 text-label-md text-on-court focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
+        Skip to content
+    </a>
+
+    <div class="min-h-[100dvh] flex flex-col">
+
+        <!-- Announcement Bar -->
+        <div class="bg-court text-on-court text-center py-2 px-page-margin">
+            <p class="font-label text-label-sm">
+                Open Play tonight 6&ndash;8 PM &bull; &#8369;250 drop-in &bull; Covered &amp; outdoor courts open daily
+            </p>
+        </div>
+
+        <!-- Sticky Site Navigation -->
+        <header class="sticky top-0 z-30 site-chrome border-b border-line/70">
+            <div
+                class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+                <a href="#top" class="inline-flex items-center gap-gutter-sm min-h-12 shrink-0 active:scale-[0.98] transition-transform duration-150 ease-state-change">
+                    <span
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-court text-ball font-headline text-label-lg shrink-0">P</span>
+                    <span class="font-headline text-headline-sm text-ink">Pikolbol</span>
+                </a>
+
+                <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+                    <a href="#amenities"
+                        class="min-h-12 inline-flex items-center font-label text-label-md text-ink transition-colors duration-state-change ease-state-change hover:text-sky-ink">Facilities</a>
+                    <a href="#pricing"
+                        class="min-h-12 inline-flex items-center font-label text-label-md text-ink transition-colors duration-state-change ease-state-change hover:text-sky-ink">Membership</a>
+                    <a href="#faq"
+                        class="min-h-12 inline-flex items-center font-label text-label-md text-ink transition-colors duration-state-change ease-state-change hover:text-sky-ink">FAQ</a>
+                    <a href="index.html#page-pass"
+                        class="min-h-12 inline-flex items-center font-label text-label-md text-ink transition-colors duration-state-change ease-state-change hover:text-sky-ink">Find
+                        Booking</a>
+                </nav>
+
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                    <a href="index.html#page-book"
+                        class="inline-flex items-center justify-center min-h-12 px-5 rounded-full bg-court text-on-court hover:bg-court-dark font-label text-label-md transition-[transform,background-color] duration-150 ease-state-change active:scale-[0.97]">
+                        Book a Court
+                    </a>
+                    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu"
+                        aria-label="Open menu"
+                        class="inline-flex md:hidden items-center justify-center w-12 h-12 rounded-full border border-line bg-paper text-ink transition-[transform,border-color] duration-150 ease-state-change hover:border-court active:scale-95">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            aria-hidden="true" data-icon-open>
+                            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                        <svg class="hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" aria-hidden="true" data-icon-close>
+                            <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Disclosure Navigation -->
+            <nav id="mobile-menu" class="md:hidden mobile-menu-panel border-t border-line/70"
+                data-open="false" inert aria-label="Mobile navigation">
+                <div class="px-gutter-lg py-gutter-md">
+                    <ul class="space-y-1">
+                        <li><a href="#amenities"
+                                class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">Facilities</a>
+                        </li>
+                        <li><a href="#pricing"
+                                class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">Membership</a>
+                        </li>
+                        <li><a href="#faq"
+                                class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">FAQ</a>
+                        </li>
+                        <li><a href="index.html#page-open-play"
+                                class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">Open
+                                Play</a></li>
+                        <li><a href="index.html#page-pass"
+                                class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">Find
+                                Booking</a></li>
+                        <li><a href="index.html#page-venue"
+                                class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">Venue
+                                Info</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </header>
+
+        <main id="main-content" class="flex-1 flex flex-col gap-16 pb-16">
+
+            <!-- Framed Editorial Hero -->
+            <section class="on-photo px-gutter-lg lg:px-gutter-xl pt-gutter-lg max-w-7xl mx-auto w-full"
+                aria-labelledby="hero-title">
+                <div class="relative rounded-xl overflow-hidden bg-court text-on-court">
+                    <img src="images/landing/hero-stitch.jpg"
+                        alt="Pikolbol Makati indoor and outdoor pickleball courts"
+                        class="absolute inset-0 w-full h-full object-cover opacity-70" width="1280" height="720"
+                        fetchpriority="high" decoding="async">
+                    <div
+                        class="relative z-10 px-gutter-xl py-16 md:py-24 flex flex-col items-center text-center gap-gutter-lg bg-gradient-to-t from-court/90 via-court/55 to-court/30">
+                        <span data-reveal
+                            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-court-dark text-on-court border border-line-strong/30">
+                            <span class="w-2.5 h-2.5 rounded-full bg-ball" aria-hidden="true"></span>
+                            <span class="font-label text-label-sm">4 indoor &amp; outdoor courts &bull; Makati</span>
+                        </span>
+
+                        <h1 id="hero-title" data-reveal style="--reveal-delay: 70ms"
+                            class="font-headline text-display-lg-mobile md:text-display-lg text-on-court max-w-3xl text-balance">
+                            Laro tayo! Makati&#39;s modern social pickleball club.
+                        </h1>
+
+                        <p data-reveal style="--reveal-delay: 140ms"
+                            class="font-body text-body-lg text-on-court/90 max-w-xl text-pretty">
+                            Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with
+                            players at your level.
+                        </p>
+
+                        <div data-reveal style="--reveal-delay: 210ms"
+                            class="flex flex-wrap items-center justify-center gap-gutter-md pt-2">
+                            <a href="index.html#page-book"
+                                class="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-full bg-ball text-on-ball font-label text-label-lg hover:opacity-90 transition-[transform,opacity] duration-150 ease-state-change active:scale-[0.97]">
+                                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor"
+                                    aria-hidden="true">
+                                    <path d="M13 2 4.5 13.5h6.25L9.5 22 19.5 10.5h-6.25L13 2Z" />
+                                </svg>
+                                <span>Book a Court</span>
+                            </a>
+                            <a href="index.html#page-open-play"
+                                class="inline-flex items-center justify-center min-h-12 px-6 py-3 rounded-full bg-paper text-ink font-label text-label-lg hover:bg-mist transition-[transform,background-color] duration-150 ease-state-change active:scale-[0.97]">
+                                <span>Drop-in Open Play</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Facilities Carousel -->
+            <section id="amenities"
+                class="px-gutter-lg lg:px-gutter-xl max-w-7xl mx-auto w-full flex flex-col gap-gutter-lg scroll-mt-20"
+                aria-labelledby="amenities-title">
+                <div class="flex flex-wrap items-end justify-between gap-gutter-md" data-reveal>
+                    <div>
+                        <h2 id="amenities-title" class="font-headline text-headline-lg text-ink">Built for every rally
+                        </h2>
+                        <p class="font-body text-body-lg text-ink-soft">Covered all-weather courts, social lounge, and
+                            pro-grade gear.</p>
+                    </div>
+                    <div class="flex items-center gap-gutter-sm">
+                        <span id="carousel-counter"
+                            class="font-label text-label-md text-ink-soft tabular-nums mr-2">01 / 04</span>
+                        <button id="prev-slide" type="button" aria-label="Previous facility"
+                            aria-controls="amenities-track"
+                            class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-mist text-ink border border-line hover:border-court transition-[transform,border-color] duration-150 ease-state-change active:scale-95">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m15 6-6 6 6 6" />
+                            </svg>
+                        </button>
+                        <button id="next-slide" type="button" aria-label="Next facility"
+                            aria-controls="amenities-track"
+                            class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-court text-on-court hover:bg-court-dark transition-[transform,background-color] duration-150 ease-state-change active:scale-95">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="amenities-carousel" role="region" aria-roledescription="carousel"
+                    aria-label="Club facilities" tabindex="0" class="amenities-carousel overflow-hidden focus:outline-none select-none">
+                    <div id="amenities-track"
+                        class="amenities-track flex transition-transform duration-300 ease-state-change motion-reduce:transition-none"
+                        data-reveal-group>
+                        <div class="w-full md:w-1/2 lg:w-1/3 shrink-0 md:pr-4">
+                            <article role="group" aria-roledescription="slide" aria-label="1 of 4"
+                                data-facility-card="0"
+                                class="h-full bg-mist rounded-lg border border-court ring-1 ring-court p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
+                                <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M3 10.5 12 4l9 6.5M5.5 10.5V20h13v-9.5M9.5 20v-5h5v5" />
+                                </svg>
+                                <h3 class="font-headline text-headline-sm text-ink">2 Covered Indoor Courts</h3>
+                                <p class="font-body text-body-md text-ink-soft">Cushioned tournament acrylic with
+                                    glare-free LED lighting &mdash; play rain or shine.</p>
+                            </article>
+                        </div>
+
+                        <div class="w-full md:w-1/2 lg:w-1/3 shrink-0 md:px-2">
+                            <article role="group" aria-roledescription="slide" aria-label="2 of 4"
+                                data-facility-card="1"
+                                class="h-full bg-mist rounded-lg border border-line p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
+                                <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="4" />
+                                    <path stroke-linecap="round"
+                                        d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+                                </svg>
+                                <h3 class="font-headline text-headline-sm text-ink">2 Open-Air Courts</h3>
+                                <p class="font-body text-body-md text-ink-soft">Breezy golden-hour courts with perimeter
+                                    seating and courtside hydration.</p>
+                            </article>
+                        </div>
+
+                        <div class="w-full md:w-1/2 lg:w-1/3 shrink-0 md:px-2">
+                            <article role="group" aria-roledescription="slide" aria-label="3 of 4"
+                                data-facility-card="2"
+                                class="h-full bg-mist rounded-lg border border-line p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
+                                <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M14.5 3.5c3.2.6 5.4 3.7 4.8 6.9-.6 3.3-3.8 5.5-7 4.9l-1.2-.2-3.8 4.4a1.6 1.6 0 0 1-2.3.1l-.3-.3a1.6 1.6 0 0 1 .1-2.3l4.4-3.8-.2-1.2c-.6-3.2 1.6-6.4 4.9-7l.6-.1Z" />
+                                </svg>
+                                <h3 class="font-headline text-headline-sm text-ink">Carbon Paddle Bar</h3>
+                                <p class="font-body text-body-md text-ink-soft">Demo T700 carbon paddles and fresh
+                                    tournament balls right at the counter.</p>
+                            </article>
+                        </div>
+
+                        <div class="w-full md:w-1/2 lg:w-1/3 shrink-0 md:pl-4">
+                            <article role="group" aria-roledescription="slide" aria-label="4 of 4"
+                                data-facility-card="3"
+                                class="h-full bg-mist rounded-lg border border-line p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
+                                <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M6 10V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M4 11a2 2 0 0 1 2 2v1h12v-1a2 2 0 1 1 4 0v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2Z" />
+                                </svg>
+                                <h3 class="font-headline text-headline-sm text-ink">Social Lounge &amp; Showers</h3>
+                                <p class="font-body text-body-md text-ink-soft">Cool down with cold drinks, fast
+                                    Wi-Fi, private showers, and locker amenities.</p>
+                            </article>
+                        </div>
+                    </div>
+                    <p id="carousel-status" class="sr-only" aria-live="polite">2 Covered Indoor Courts, 1 of 4</p>
+                </div>
+            </section>
+
+            <!-- Dark Club Feature Band -->
+            <section class="bg-court-dark text-on-court py-16 px-gutter-lg lg:px-gutter-xl">
+                <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+                    <div class="flex flex-col gap-2 max-w-2xl" data-reveal>
+                        <h2 class="font-headline text-headline-lg text-on-court">Why players choose Pikolbol</h2>
+                        <p class="font-body text-body-lg text-on-court/80">Designed to get you on court faster with
+                            transparent peso pricing.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg" data-reveal-group>
+                        <div class="rounded-lg bg-court p-gutter-lg border border-line-strong/20 flex flex-col gap-2">
+                            <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M13 2 4.5 13.5h6.25L9.5 22 19.5 10.5h-6.25L13 2Z" />
+                            </svg>
+                            <h3 class="font-headline text-headline-sm text-on-court">2-Tap Court Hold</h3>
+                            <p class="font-body text-body-md text-on-court/80">Pick a time, enter name and phone, and
+                                hold your court for 30 minutes.</p>
+                        </div>
+                        <div class="rounded-lg bg-court p-gutter-lg border border-line-strong/20 flex flex-col gap-2">
+                            <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 2h2v4h-2v-4Zm4-2h2v2h-2v-2Zm0 4h2v2h-2v-2Z" />
+                            </svg>
+                            <h3 class="font-headline text-headline-sm text-on-court">Instant QR Pass</h3>
+                            <p class="font-body text-body-md text-on-court/80">Flash your digital pass at Front Desk
+                                &mdash; no paper receipts needed.</p>
+                        </div>
+                        <div class="rounded-lg bg-court p-gutter-lg border border-line-strong/20 flex flex-col gap-2">
+                            <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" aria-hidden="true">
+                                <circle cx="9" cy="8.5" r="3" />
+                                <path stroke-linecap="round" d="M3.5 19c0-3 2.5-5.4 5.5-5.4s5.5 2.4 5.5 5.4" />
+                                <circle cx="17" cy="8" r="2.3" />
+                                <path stroke-linecap="round" d="M16 13.2c2.5-.1 4.5 1.7 4.5 4.4" />
+                            </svg>
+                            <h3 class="font-headline text-headline-sm text-on-court">Skill-Matched Open Play</h3>
+                            <p class="font-body text-body-md text-on-court/80">Join Beginner, Intermediate, or Open
+                                mixers solo or with friends.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimonials -->
+            <section class="px-gutter-lg lg:px-gutter-xl max-w-7xl mx-auto w-full flex flex-col gap-gutter-lg">
+                <h2 class="font-headline text-headline-lg text-ink" data-reveal>Player stories</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg" data-reveal-group>
+                    <article
+                        class="bg-paper rounded-lg border border-line p-gutter-xl flex flex-col justify-between gap-gutter-md">
+                        <p class="font-body text-body-lg text-ink text-pretty">&ldquo;Booked a 7 PM indoor court in 20
+                            seconds on my phone. No app download, just GCash and play.&rdquo;</p>
+                        <div>
+                            <p class="font-label text-label-md text-ink">Alan Rivera</p>
+                            <p class="font-label text-label-sm text-ink-soft">3.5 DUPR &bull; Makati</p>
+                        </div>
+                    </article>
+                    <article
+                        class="bg-paper rounded-lg border border-line p-gutter-xl flex flex-col justify-between gap-gutter-md">
+                        <p class="font-body text-body-lg text-ink text-pretty">&ldquo;The Evening Social Mixer is the
+                            friendliest Open Play in the metro. Great court lighting too.&rdquo;</p>
+                        <div>
+                            <p class="font-label text-label-md text-ink">Bea Soriano</p>
+                            <p class="font-label text-label-sm text-ink-soft">Beginner &bull; BGC</p>
+                        </div>
+                    </article>
+                    <article
+                        class="bg-paper rounded-lg border border-line p-gutter-xl flex flex-col justify-between gap-gutter-md">
+                        <p class="font-body text-body-lg text-ink text-pretty">&ldquo;Zero surprise fees and free 2-hour
+                            parking makes after-work games effortless.&rdquo;</p>
+                        <div>
+                            <p class="font-label text-label-md text-ink">Nico Tan</p>
+                            <p class="font-label text-label-sm text-ink-soft">4.0 DUPR &bull; Salcedo</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 3-Tier Membership Pricing -->
+            <section id="pricing"
+                class="px-gutter-lg lg:px-gutter-xl max-w-7xl mx-auto w-full flex flex-col gap-gutter-lg scroll-mt-20">
+                <div class="text-center max-w-xl mx-auto" data-reveal>
+                    <h2 class="font-headline text-headline-lg text-ink">Simple club pricing</h2>
+                    <p class="font-body text-body-lg text-ink-soft">Play pay-as-you-go or unlock member perks.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg" data-reveal-group>
+                    <article
+                        class="bg-paper rounded-xl border border-line p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+                        <div class="flex flex-col gap-2">
+                            <span class="font-label text-label-md text-ink-soft">Pay-as-you-play</span>
+                            <p class="font-headline text-headline-lg text-ink tabular-nums">&#8369;0 <span
+                                    class="font-body text-body-md text-ink-soft">/ mo</span></p>
+                            <p class="font-body text-body-md text-ink-soft">Book courts from &#8369;350/hr with zero
+                                membership commitment.</p>
+                        </div>
+                        <a href="index.html#page-book"
+                            class="inline-flex items-center justify-center min-h-12 px-5 rounded-full bg-mist text-ink border border-line hover:border-court font-label text-label-md transition-[transform,border-color] duration-150 ease-state-change active:scale-[0.97]">Book
+                            now</a>
+                    </article>
+
+                    <article
+                        class="bg-court text-on-court rounded-xl border border-court p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+                        <div class="flex flex-col gap-2">
+                            <span
+                                class="inline-flex self-start px-3 py-1 rounded-full bg-ball text-on-ball font-label text-label-sm">Most
+                                Popular</span>
+                            <span class="font-label text-label-md text-on-court/80">Social Club</span>
+                            <p class="font-headline text-headline-lg text-on-court tabular-nums">&#8369;1,490 <span
+                                    class="font-body text-body-md text-on-court/70">/ mo</span></p>
+                            <p class="font-body text-body-md text-on-court/90">4 Open Play passes/month, 10% off court
+                                bookings, free paddle rentals.</p>
+                        </div>
+                        <a href="index.html#page-book"
+                            class="inline-flex items-center justify-center min-h-12 px-5 rounded-full bg-ball text-on-ball font-label text-label-md hover:opacity-90 transition-[transform,opacity] duration-150 ease-state-change active:scale-[0.97]">Get
+                            Exclusive Access</a>
+                    </article>
+
+                    <article
+                        class="bg-paper rounded-xl border border-line p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+                        <div class="flex flex-col gap-2">
+                            <span class="font-label text-label-md text-ink-soft">All-Access Pro</span>
+                            <p class="font-headline text-headline-lg text-ink tabular-nums">&#8369;2,990 <span
+                                    class="font-body text-body-md text-ink-soft">/ mo</span></p>
+                            <p class="font-body text-body-md text-ink-soft">Unlimited Open Play, 20% off private courts,
+                                priority 14-day booking.</p>
+                        </div>
+                        <a href="index.html#page-book"
+                            class="inline-flex items-center justify-center min-h-12 px-5 rounded-full bg-mist text-ink border border-line hover:border-court font-label text-label-md transition-[transform,border-color] duration-150 ease-state-change active:scale-[0.97]">Join
+                            All-Access</a>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 2-Column FAQ Accordion -->
+            <section id="faq"
+                class="px-gutter-lg lg:px-gutter-xl max-w-7xl mx-auto w-full flex flex-col gap-gutter-lg scroll-mt-20">
+                <h2 class="font-headline text-headline-lg text-ink" data-reveal>Frequently asked questions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md" data-reveal-group>
+                    <details class="faq-item bg-mist rounded-lg border border-line p-gutter-lg">
+                        <summary class="min-h-12 flex items-center justify-between gap-3 font-label text-label-lg text-ink cursor-pointer">
+                            <span>Do I need an account to book?</span>
+                            <svg class="faq-chevron w-5 h-5 shrink-0 text-ink-soft transition-transform duration-200 ease-state-change" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg>
+                        </summary>
+                        <p class="font-body text-body-md text-ink-soft pt-2">No! Just pick a time block, enter your name
+                            and mobile number, and hold your court.</p>
+                    </details>
+                    <details class="faq-item bg-mist rounded-lg border border-line p-gutter-lg">
+                        <summary class="min-h-12 flex items-center justify-between gap-3 font-label text-label-lg text-ink cursor-pointer">
+                            <span>How do I pay for my court?</span>
+                            <svg class="faq-chevron w-5 h-5 shrink-0 text-ink-soft transition-transform duration-200 ease-state-change" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg>
+                        </summary>
+                        <p class="font-body text-body-md text-ink-soft pt-2">Transfer via GCash or Maya within 30
+                            minutes and upload your receipt screenshot.</p>
+                    </details>
+                    <details class="faq-item bg-mist rounded-lg border border-line p-gutter-lg">
+                        <summary class="min-h-12 flex items-center justify-between gap-3 font-label text-label-lg text-ink cursor-pointer">
+                            <span>Can I rent paddles at the club?</span>
+                            <svg class="faq-chevron w-5 h-5 shrink-0 text-ink-soft transition-transform duration-200 ease-state-change" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg>
+                        </summary>
+                        <p class="font-body text-body-md text-ink-soft pt-2">Yes &mdash; carbon paddles are &#8369;100
+                            per booking and can be added inline during checkout.</p>
+                    </details>
+                    <details class="faq-item bg-mist rounded-lg border border-line p-gutter-lg">
+                        <summary class="min-h-12 flex items-center justify-between gap-3 font-label text-label-lg text-ink cursor-pointer">
+                            <span>What is the cancellation policy?</span>
+                            <svg class="faq-chevron w-5 h-5 shrink-0 text-ink-soft transition-transform duration-200 ease-state-change" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg>
+                        </summary>
+                        <p class="font-body text-body-md text-ink-soft pt-2">Free cancel or reschedule up to 12 hours
+                            before your slot start time.</p>
+                    </details>
+                </div>
+            </section>
+
+            <!-- Pre-Footer CTA -->
+            <section class="px-gutter-lg lg:px-gutter-xl max-w-7xl mx-auto w-full" data-reveal>
+                <div
+                    class="bg-mist rounded-xl border border-line p-gutter-xl md:p-12 flex flex-col md:flex-row items-center justify-between gap-gutter-lg">
+                    <div>
+                        <h2 class="font-headline text-headline-lg text-ink">Ready to hit the court?</h2>
+                        <p class="font-body text-body-lg text-ink-soft">Grab today&#39;s open slots before evening
+                            prime time fills up.</p>
+                    </div>
+                    <a href="index.html#page-book"
+                        class="inline-flex items-center justify-center min-h-12 px-8 py-3 rounded-full bg-court text-on-court hover:bg-court-dark font-label text-label-lg shrink-0 transition-[transform,background-color] duration-150 ease-state-change active:scale-[0.97]">
+                        Book your session
+                    </a>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Dark Footer with Newsletter -->
+        <footer class="bg-court text-on-court py-12 px-gutter-lg lg:px-gutter-xl">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-gutter-xl items-start">
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center gap-gutter-sm">
+                        <span
+                            class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-ball text-on-ball font-headline text-label-lg shrink-0">P</span>
+                        <span class="font-headline text-headline-sm text-on-court">Pikolbol</span>
+                    </div>
+                    <p class="font-body text-body-md text-on-court/80">2245 Chino Roces Ave, Legazpi Village, Makati
+                        City</p>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <p class="font-label text-label-md text-on-court">Quick Links</p>
+                    <div class="flex flex-wrap gap-gutter-md">
+                        <a href="index.html#page-book"
+                            class="min-h-12 inline-flex items-center font-body text-body-md text-on-court/80 hover:text-on-court">Book
+                            a Court</a>
+                        <a href="index.html#page-open-play"
+                            class="min-h-12 inline-flex items-center font-body text-body-md text-on-court/80 hover:text-on-court">Open
+                            Play</a>
+                        <a href="index.html#page-venue"
+                            class="min-h-12 inline-flex items-center font-body text-body-md text-on-court/80 hover:text-on-court">Venue
+                            Info</a>
+                        <a href="index.html#page-pass"
+                            class="min-h-12 inline-flex items-center font-body text-body-md text-on-court/80 hover:text-on-court">Find
+                            Booking</a>
+                    </div>
+                </div>
+
+                <form id="newsletter-form" class="flex flex-col gap-2" onsubmit="return false;">
+                    <label for="newsletter-email" class="font-label text-label-md text-on-court">Club drops &amp;
+                        tournament alerts</label>
+                    <div class="flex gap-gutter-sm">
+                        <input id="newsletter-email" type="email" required placeholder="you@email.com"
+                            class="flex-1 min-h-12 px-4 rounded-full bg-court-dark text-on-court text-base border border-line-strong/30 placeholder:text-on-court/60 focus:ring-2 focus:ring-ball focus:outline-none">
+                        <button type="submit"
+                            class="min-h-12 px-5 rounded-full bg-ball text-on-ball font-label text-label-md shrink-0 hover:opacity-90 transition-[transform,opacity] duration-150 ease-state-change active:scale-[0.97]">Join</button>
+                    </div>
+                    <p id="newsletter-msg" class="hidden font-label text-label-sm text-ball" aria-live="polite">
+                        Club alerts launching soon &mdash; check <a href="index.html#page-open-play" class="underline">Open Play</a> for tonight&#39;s drops.
+                    </p>
+                </form>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            /* ---------- Mobile menu disclosure ---------- */
+            var menuToggle = document.getElementById('menu-toggle');
+            var mobileMenu = document.getElementById('mobile-menu');
+
+            function isMenuOpen() {
+                return mobileMenu && mobileMenu.getAttribute('data-open') === 'true';
+            }
+
+            function setMenu(open) {
+                if (!menuToggle || !mobileMenu) { return; }
+                mobileMenu.setAttribute('data-open', String(open));
+                mobileMenu.inert = !open;
+                menuToggle.setAttribute('aria-expanded', String(open));
+                menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+                menuToggle.querySelector('[data-icon-open]').classList.toggle('hidden', open);
+                menuToggle.querySelector('[data-icon-close]').classList.toggle('hidden', !open);
+            }
+
+            if (menuToggle && mobileMenu) {
+                menuToggle.addEventListener('click', function () {
+                    setMenu(!isMenuOpen());
+                });
+
+                mobileMenu.querySelectorAll('a').forEach(function (link) {
+                    link.addEventListener('click', function () { setMenu(false); });
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && isMenuOpen()) {
+                        setMenu(false);
+                        menuToggle.focus();
+                    }
+                });
+            }
+
+            /* ---------- Facilities carousel (1:1 pointer drag + momentum projection + rubber-banding) ---------- */
+            var carousel = document.getElementById('amenities-carousel');
+            var track = document.getElementById('amenities-track');
+            var counter = document.getElementById('carousel-counter');
+            var status = document.getElementById('carousel-status');
+            var prevBtn = document.getElementById('prev-slide');
+            var nextBtn = document.getElementById('next-slide');
+            var cards = track ? Array.prototype.slice.call(track.querySelectorAll('[data-facility-card]')) : [];
+            var activeIndex = 0;
+            var currentTranslatePx = 0;
+
+            function visibleSlidesCount() {
+                if (window.innerWidth >= 1024) { return 3; }
+                if (window.innerWidth >= 768) { return 2; }
+                return 1;
+            }
+
+            function slideStepPx() {
+                if (!carousel) { return 1; }
+                return carousel.clientWidth / visibleSlidesCount();
+            }
+
+            function maxShiftIndex() {
+                return Math.max(0, cards.length - visibleSlidesCount());
+            }
+
+            function targetPxForIndex(index) {
+                var shiftIndex = Math.min(Math.max(0, index), maxShiftIndex());
+                return -(shiftIndex * slideStepPx());
+            }
+
+            function rubberband(overshoot, dimension, constant) {
+                var c = constant || 0.55;
+                return (overshoot * dimension * c) / (dimension + c * Math.abs(overshoot));
+            }
+
+            function projectMomentum(velocityPxPerSec, decelerationRate) {
+                var d = decelerationRate || 0.996;
+                return (velocityPxPerSec / 1000) * d / (1 - d);
+            }
+
+            function updateActiveVisuals() {
+                cards.forEach(function (card, index) {
+                    var isActive = index === activeIndex;
+                    card.classList.toggle('border-court', isActive);
+                    card.classList.toggle('ring-1', isActive);
+                    card.classList.toggle('ring-court', isActive);
+                    card.classList.toggle('border-line', !isActive);
+                });
+
+                if (counter) {
+                    counter.textContent = '0' + (activeIndex + 1) + ' / 0' + cards.length;
+                }
+
+                if (status) {
+                    var heading = cards[activeIndex].querySelector('h3');
+                    status.textContent = (heading ? heading.textContent : 'Facility') + ', ' + (activeIndex + 1) + ' of ' + cards.length;
+                }
+            }
+
+            function renderCarousel(nextIndex, animate) {
+                if (!cards.length) { return; }
+                activeIndex = ((nextIndex % cards.length) + cards.length) % cards.length;
+                currentTranslatePx = targetPxForIndex(activeIndex);
+
+                if (track) {
+                    track.style.transition = animate === false || reduceMotion
+                        ? 'none'
+                        : 'transform 340ms var(--ease-out)';
+                    track.style.transform = 'translate3d(' + currentTranslatePx + 'px, 0, 0)';
+                }
+
+                updateActiveVisuals();
+            }
+
+            if (prevBtn && nextBtn) {
+                prevBtn.addEventListener('click', function () { renderCarousel(activeIndex - 1); });
+                nextBtn.addEventListener('click', function () { renderCarousel(activeIndex + 1); });
+            }
+
+            if (carousel && track) {
+                carousel.addEventListener('keydown', function (event) {
+                    if (event.key === 'ArrowLeft') {
+                        event.preventDefault();
+                        renderCarousel(activeIndex - 1);
+                    } else if (event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        renderCarousel(activeIndex + 1);
+                    }
+                });
+
+                var dragState = null;
+
+                carousel.addEventListener('pointerdown', function (event) {
+                    if (event.button !== 0 && event.pointerType === 'mouse') { return; }
+                    if (event.target.closest('button, a')) { return; }
+
+                    // Read live presentation transform so mid-flight grabs are 100% interruptible
+                    var matrix = new DOMMatrix(getComputedStyle(track).transform);
+                    var liveX = Number.isFinite(matrix.m41) ? matrix.m41 : currentTranslatePx;
+                    track.style.transition = 'none';
+                    track.style.transform = 'translate3d(' + liveX + 'px, 0, 0)';
+
+                    carousel.setPointerCapture(event.pointerId);
+                    carousel.classList.add('is-dragging');
+
+                    dragState = {
+                        pointerId: event.pointerId,
+                        startX: event.clientX,
+                        startY: event.clientY,
+                        baseX: liveX,
+                        locked: false,
+                        samples: [{ x: event.clientX, t: performance.now() }]
+                    };
+                });
+
+                carousel.addEventListener('pointermove', function (event) {
+                    if (!dragState || event.pointerId !== dragState.pointerId) { return; }
+                    var dx = event.clientX - dragState.startX;
+                    var dy = event.clientY - dragState.startY;
+
+                    if (!dragState.locked) {
+                        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { return; }
+                        if (Math.abs(dy) > Math.abs(dx)) {
+                            dragState = null;
+                            carousel.classList.remove('is-dragging');
+                            return;
+                        }
+                        dragState.locked = true;
+                    }
+
+                    var now = performance.now();
+                    dragState.samples.push({ x: event.clientX, t: now });
+                    if (dragState.samples.length > 5) { dragState.samples.shift(); }
+
+                    var minX = targetPxForIndex(maxShiftIndex());
+                    var maxX = 0;
+                    var rawX = dragState.baseX + dx;
+                    var clampedX = rawX;
+
+                    if (rawX > maxX) {
+                        clampedX = maxX + rubberband(rawX - maxX, carousel.clientWidth);
+                    } else if (rawX < minX) {
+                        clampedX = minX - rubberband(minX - rawX, carousel.clientWidth);
+                    }
+
+                    currentTranslatePx = clampedX;
+                    track.style.transform = 'translate3d(' + clampedX + 'px, 0, 0)';
+                });
+
+                function endDrag(event) {
+                    if (!dragState || event.pointerId !== dragState.pointerId) { return; }
+                    var state = dragState;
+                    dragState = null;
+                    carousel.classList.remove('is-dragging');
+
+                    if (!state.locked) { return; }
+
+                    var samples = state.samples;
+                    var velocityPxPerSec = 0;
+                    if (samples.length >= 2) {
+                        var first = samples[0];
+                        var last = samples[samples.length - 1];
+                        var dt = last.t - first.t;
+                        if (dt > 0) {
+                            velocityPxPerSec = ((last.x - first.x) / dt) * 1000;
+                        }
+                    }
+
+                    var projectedX = currentTranslatePx + projectMomentum(velocityPxPerSec);
+                    var step = slideStepPx();
+                    var projectedIndex = Math.round(-projectedX / step);
+                    var boundedIndex = Math.max(0, Math.min(maxShiftIndex(), projectedIndex));
+                    renderCarousel(boundedIndex, true);
+                }
+
+                carousel.addEventListener('pointerup', endDrag);
+                carousel.addEventListener('pointercancel', endDrag);
+
+                window.addEventListener('resize', function () { renderCarousel(activeIndex, false); });
+                renderCarousel(0, false);
+            }
+
+            /* ---------- Newsletter confirmation ---------- */
+            var newsletterForm = document.getElementById('newsletter-form');
+            var newsletterEmail = document.getElementById('newsletter-email');
+            var newsletterMsg = document.getElementById('newsletter-msg');
+
+            if (newsletterForm && newsletterMsg) {
+                newsletterForm.addEventListener('submit', function () {
+                    if (newsletterEmail && !newsletterEmail.value.trim()) { return; }
+                    newsletterMsg.classList.remove('hidden');
+                    if (newsletterEmail) { newsletterEmail.value = ''; }
+                });
+            }
+
+            /* ---------- Scroll reveal (compositor-only, preserved) ---------- */
+            var revealTargets = document.querySelectorAll('[data-reveal], [data-reveal-group]');
+
+            if (reduceMotion || !('IntersectionObserver' in window)) {
+                revealTargets.forEach(function (el) { el.classList.add('is-revealed'); });
+            } else {
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (!entry.isIntersecting) { return; }
+                        entry.target.classList.add('is-revealed');
+                        observer.unobserve(entry.target);
+                    });
+                }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+
+                revealTargets.forEach(function (el) { observer.observe(el); });
+            }
+        })();
+    </script>
+</body>
+
+</html>
+

@@ -1,16 +1,19 @@
 <div
-    class="space-y-4 min-w-0"
+    class="min-w-0"
     wire:poll.15s
-    x-data
-    @pikolbol:calendar-action.window="
-        if ($event.detail.action === 'prev-day') $wire.previousDay();
-        else if ($event.detail.action === 'next-day') $wire.nextDay();
-        else if ($event.detail.action === 'today') $wire.goToToday();
-        else if ($event.detail.action === 'new-booking') $wire.openWalkIn();
-    "
-    x-effect="document.body.style.overflow = @json($showWalkInModal || $selectedBooking !== null) ? 'hidden' : ''"
-    @keydown.escape.window="if (@json($showWalkInModal)) $wire.closeWalkIn(); else if (@json($selectedBooking !== null)) $wire.closeDrawer();"
 >
+    <div
+        class="contents space-y-4 min-w-0"
+        x-data
+        @pikolbol:calendar-action.window="
+            if ($event.detail.action === 'prev-day') $wire.previousDay();
+            else if ($event.detail.action === 'next-day') $wire.nextDay();
+            else if ($event.detail.action === 'today') $wire.goToToday();
+            else if ($event.detail.action === 'new-booking') $wire.openWalkIn();
+        "
+        x-effect="document.body.style.overflow = @json($showWalkInModal || $selectedBooking !== null) ? 'hidden' : ''"
+        @keydown.escape.window="if (@json($showWalkInModal)) $wire.closeWalkIn(); else if (@json($selectedBooking !== null)) $wire.closeDrawer();"
+    >
     @if (session('status'))
         <div role="status" aria-live="polite" class="rounded-xl border border-[var(--court)]/30 bg-[var(--court)]/10 px-4 py-3 text-sm font-medium text-[var(--court-dark)]">
             {{ session('status') }}
@@ -50,13 +53,13 @@
 
         <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
-                <button type="button" wire:click="previousDay" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
+                <button type="button" wire:click="previousDay" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)] active:scale-95 transition-[transform,border-color] duration-150">
                     Prev
                 </button>
-                <button type="button" wire:click="goToToday" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
+                <button type="button" wire:click="goToToday" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)] active:scale-95 transition-[transform,border-color] duration-150">
                     Today
                 </button>
-                <button type="button" wire:click="nextDay" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)]">
+                <button type="button" wire:click="nextDay" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:border-[var(--court)] active:scale-95 transition-[transform,border-color] duration-150">
                     Next
                 </button>
                 <input
@@ -295,12 +298,58 @@
 
     {{-- Walk-In Slide-Over Modal --}}
     @if ($showWalkInModal)
-        <div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="New walk-in booking">
-            <div class="absolute inset-0 bg-black/50" wire:click="closeWalkIn" aria-hidden="true"></div>
-            <div class="relative flex h-[100dvh] w-full max-w-md flex-col overflow-y-auto bg-[var(--card)] pb-[env(safe-area-inset-bottom)] shadow-xl">
+        <div
+            class="fixed inset-0 z-50 flex justify-end motion-safe-fade"
+            role="dialog"
+            aria-modal="true"
+            aria-label="New walk-in booking"
+            x-data="{
+                dragX: 0, dragging: false, startX: 0, startY: 0, locked: false, samples: [],
+                rubberband(o, d = 120, c = 0.55) { return (o * d * c) / (d + c * Math.abs(o)); },
+                onDown(e) {
+                    if (e.target.closest('button, a, input, textarea, select')) return;
+                    this.dragging = true; this.locked = false; this.startX = e.clientX; this.startY = e.clientY;
+                    this.samples = [{ x: e.clientX, t: performance.now() }];
+                },
+                onMove(e) {
+                    if (!this.dragging) return;
+                    const dx = e.clientX - this.startX; const dy = e.clientY - this.startY;
+                    if (!this.locked) {
+                        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                        if (Math.abs(dy) > Math.abs(dx)) { this.dragging = false; return; }
+                        this.locked = true; e.currentTarget.setPointerCapture(e.pointerId);
+                    }
+                    this.dragX = dx >= 0 ? dx : -this.rubberband(-dx);
+                    this.samples.push({ x: e.clientX, t: performance.now() });
+                    if (this.samples.length > 5) this.samples.shift();
+                },
+                onUp() {
+                    if (!this.dragging) return; this.dragging = false;
+                    if (!this.locked) return;
+                    let velX = 0;
+                    if (this.samples.length >= 2) {
+                        const a = this.samples[0], b = this.samples[this.samples.length - 1];
+                        const dt = b.t - a.t; if (dt > 0) velX = ((b.x - a.x) / dt) * 1000;
+                    }
+                    if (this.dragX > 110 || velX > 550) $wire.closeWalkIn(); else this.dragX = 0;
+                }
+            }"
+            x-init="$nextTick(() => $refs.walkInPanel?.focus())"
+        >
+            <div class="absolute inset-0 bg-black/50 backdrop-blur-[2px]" wire:click="closeWalkIn" aria-hidden="true"></div>
+            <div
+                x-ref="walkInPanel"
+                tabindex="-1"
+                @pointerdown="onDown($event)"
+                @pointermove="onMove($event)"
+                @pointerup="onUp()"
+                @pointercancel="onUp()"
+                :style="dragging && locked ? `transform: translate3d(${dragX}px, 0, 0); transition: none;` : `transform: translate3d(${dragX}px, 0, 0); transition: transform 280ms var(--ease-drawer);`"
+                class="relative flex h-[100dvh] w-full max-w-md flex-col overflow-y-auto overscroll-contain bg-[var(--card)] pb-[env(safe-area-inset-bottom)] shadow-xl focus:outline-none motion-safe-fade"
+            >
                 <div class="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
                     <h2 class="text-lg font-bold text-[var(--ink)]">New Walk-In</h2>
-                    <button type="button" wire:click="closeWalkIn" class="min-h-11 min-w-11 rounded-lg text-[var(--ink)]" aria-label="Close">
+                    <button type="button" wire:click="closeWalkIn" class="min-h-11 min-w-11 rounded-xl text-lg text-[var(--ink)] active:scale-95 transition-transform duration-150 sm:hover:bg-[var(--paper)]" aria-label="Close">
                         &times;
                     </button>
                 </div>
@@ -357,11 +406,12 @@
                     </label>
 
                     <div class="mt-auto flex gap-2 pt-2">
-                        <button type="button" wire:click="closeWalkIn" class="min-h-11 flex-1 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">
+                        <button type="button" wire:click="closeWalkIn" class="min-h-11 flex-1 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)] active:scale-[0.97] transition-[transform,background-color] duration-150">
                             Cancel
                         </button>
-                        <button type="submit" class="min-h-11 flex-1 rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
-                            Create Booking
+                        <button type="submit" wire:loading.attr="disabled" wire:target="createWalkIn" class="min-h-11 flex-1 rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] disabled:opacity-60 transition-[transform,background-color,opacity] duration-150">
+                            <span wire:loading.remove wire:target="createWalkIn">Create Booking</span>
+                            <span wire:loading wire:target="createWalkIn">Saving…</span>
                         </button>
                     </div>
                 </form>
@@ -371,12 +421,58 @@
 
     {{-- Booking Detail Drawer --}}
     @if ($selectedBooking)
-        <div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Booking details">
-            <div class="absolute inset-0 bg-black/50" wire:click="closeDrawer" aria-hidden="true"></div>
-            <div class="relative flex h-[100dvh] w-full max-w-md flex-col overflow-y-auto bg-[var(--card)] pb-[env(safe-area-inset-bottom)] shadow-xl">
+        <div
+            class="fixed inset-0 z-50 flex justify-end motion-safe-fade"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Booking details"
+            x-data="{
+                dragX: 0, dragging: false, startX: 0, startY: 0, locked: false, samples: [],
+                rubberband(o, d = 120, c = 0.55) { return (o * d * c) / (d + c * Math.abs(o)); },
+                onDown(e) {
+                    if (e.target.closest('button, a, input, textarea, select')) return;
+                    this.dragging = true; this.locked = false; this.startX = e.clientX; this.startY = e.clientY;
+                    this.samples = [{ x: e.clientX, t: performance.now() }];
+                },
+                onMove(e) {
+                    if (!this.dragging) return;
+                    const dx = e.clientX - this.startX; const dy = e.clientY - this.startY;
+                    if (!this.locked) {
+                        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                        if (Math.abs(dy) > Math.abs(dx)) { this.dragging = false; return; }
+                        this.locked = true; e.currentTarget.setPointerCapture(e.pointerId);
+                    }
+                    this.dragX = dx >= 0 ? dx : -this.rubberband(-dx);
+                    this.samples.push({ x: e.clientX, t: performance.now() });
+                    if (this.samples.length > 5) this.samples.shift();
+                },
+                onUp() {
+                    if (!this.dragging) return; this.dragging = false;
+                    if (!this.locked) return;
+                    let velX = 0;
+                    if (this.samples.length >= 2) {
+                        const a = this.samples[0], b = this.samples[this.samples.length - 1];
+                        const dt = b.t - a.t; if (dt > 0) velX = ((b.x - a.x) / dt) * 1000;
+                    }
+                    if (this.dragX > 110 || velX > 550) $wire.closeDrawer(); else this.dragX = 0;
+                }
+            }"
+            x-init="$nextTick(() => $refs.detailPanel?.focus())"
+        >
+            <div class="absolute inset-0 bg-black/50 backdrop-blur-[2px]" wire:click="closeDrawer" aria-hidden="true"></div>
+            <div
+                x-ref="detailPanel"
+                tabindex="-1"
+                @pointerdown="onDown($event)"
+                @pointermove="onMove($event)"
+                @pointerup="onUp()"
+                @pointercancel="onUp()"
+                :style="dragging && locked ? `transform: translate3d(${dragX}px, 0, 0); transition: none;` : `transform: translate3d(${dragX}px, 0, 0); transition: transform 280ms var(--ease-drawer);`"
+                class="relative flex h-[100dvh] w-full max-w-md flex-col overflow-y-auto overscroll-contain bg-[var(--card)] pb-[env(safe-area-inset-bottom)] shadow-xl focus:outline-none motion-safe-fade"
+            >
                 <div class="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
                     <h2 class="text-lg font-bold text-[var(--ink)]">Booking Details</h2>
-                    <button type="button" wire:click="closeDrawer" class="min-h-11 min-w-11 rounded-lg text-[var(--ink)]" aria-label="Close">
+                    <button type="button" wire:click="closeDrawer" class="min-h-11 min-w-11 rounded-xl text-lg text-[var(--ink)] active:scale-95 transition-transform duration-150 sm:hover:bg-[var(--paper)]" aria-label="Close">
                         &times;
                     </button>
                 </div>
@@ -415,8 +511,9 @@
                     </div>
 
                     <div class="grid grid-cols-1 gap-2">
-                        <button type="button" wire:click="checkInSelected" class="min-h-11 rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
-                            Check In
+                        <button type="button" wire:click="checkInSelected" wire:loading.attr="disabled" wire:target="checkInSelected" class="min-h-11 rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] disabled:opacity-60 transition-[transform,background-color,opacity] duration-150">
+                            <span wire:loading.remove wire:target="checkInSelected">Check In</span>
+                            <span wire:loading wire:target="checkInSelected">Checking in…</span>
                         </button>
                         <button type="button" wire:click="extendSelected(30)" class="min-h-11 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]">
                             Extend +30m
@@ -566,4 +663,5 @@
             </div>
         </div>
     @endif
+    </div>
 </div>

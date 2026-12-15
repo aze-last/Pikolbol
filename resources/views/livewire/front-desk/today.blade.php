@@ -7,7 +7,7 @@
             </p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('front-desk.calendar') }}" class="min-h-11 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] transition-colors duration-150">
+            <a href="{{ route('front-desk.calendar') }}" class="min-h-11 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--court)] px-5 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150">
                 Open Calendar
             </a>
         </div>
@@ -28,14 +28,14 @@
                 <span class="rounded-full bg-[var(--sky-tint)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--sky-ink)]">Today</span>
             </div>
         </div>
-        <a href="{{ route('front-desk.payments') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors sm:hover:border-[var(--court)]">
+        <a href="{{ route('front-desk.payments') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-[transform,border-color] duration-150 sm:hover:border-[var(--court)] active:scale-[0.98]">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Pending payments</p>
             <div class="mt-2 flex items-baseline justify-between gap-2">
                 <p class="text-2xl font-bold tabular-nums text-[var(--amber-ink)]">{{ $pendingPaymentsCount }}</p>
                 <span class="rounded-full bg-[var(--amber-tint)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--amber-ink)]">Verify</span>
             </div>
         </a>
-        <a href="{{ route('front-desk.rentals') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-colors sm:hover:border-[var(--court)]">
+        <a href="{{ route('front-desk.rentals') }}" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 transition-[transform,border-color] duration-150 sm:hover:border-[var(--court)] active:scale-[0.98]">
             <p class="text-xs font-medium uppercase tracking-wide text-[var(--ink-soft)]">Overdue rentals</p>
             <div class="mt-2 flex items-baseline justify-between gap-2">
                 <p class="text-2xl font-bold tabular-nums text-[var(--clay-ink)]">{{ $overdueRentalsCount }}</p>
@@ -60,7 +60,7 @@
                         default => 'bg-[var(--mist)] text-[var(--ink-soft)]',
                     };
                 @endphp
-                <a href="{{ route('front-desk.calendar', ['booking' => $booking->id]) }}" class="flex min-h-11 flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between sm:hover:border-[var(--court)] transition-colors duration-150">
+                <a href="{{ route('front-desk.calendar', ['booking' => $booking->id]) }}" class="flex min-h-11 flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between sm:hover:border-[var(--court)] active:scale-[0.99] transition-[transform,border-color] duration-150">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="rounded-xl bg-[var(--mist)] px-3 py-2 text-center shrink-0">
                             <p class="text-xs font-bold tabular-nums text-[var(--ink)]">

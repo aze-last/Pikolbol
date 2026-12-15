@@ -134,7 +134,7 @@
                             <button
                                 type="button"
                                 wire:click="openProofModal({{ $payment->id }})"
-                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--card)]"
+                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--card)] active:scale-[0.97] transition-[transform,background-color] duration-150"
                             >
                                 View Proof
                             </button>
@@ -143,7 +143,7 @@
                         @if ($booking)
                             <a
                                 href="{{ route('front-desk.calendar', ['booking' => $booking->id]) }}"
-                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] px-3 text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)]"
+                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] px-3 text-sm font-medium text-[var(--ink)] sm:hover:bg-[var(--paper)] active:scale-[0.97] transition-[transform,background-color] duration-150"
                             >
                                 Open Booking
                             </a>
@@ -153,14 +153,17 @@
                             <button
                                 type="button"
                                 wire:click="verifyPayment({{ $payment->id }})"
-                                class="min-h-11 inline-flex flex-1 items-center justify-center rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]"
+                                wire:loading.attr="disabled"
+                                wire:target="verifyPayment({{ $payment->id }})"
+                                class="min-h-11 inline-flex flex-1 items-center justify-center rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] disabled:opacity-60 transition-[transform,background-color,opacity] duration-150"
                             >
-                                Verify
+                                <span wire:loading.remove wire:target="verifyPayment({{ $payment->id }})">Verify</span>
+                                <span wire:loading wire:target="verifyPayment({{ $payment->id }})">Verifying…</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="startReject({{ $payment->id }})"
-                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--clay)] px-4 text-sm font-semibold text-[var(--clay-ink)] sm:hover:bg-[var(--clay)]/10"
+                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--clay)] px-4 text-sm font-semibold text-[var(--clay-ink)] sm:hover:bg-[var(--clay)]/10 active:scale-[0.97] transition-[transform,background-color] duration-150"
                             >
                                 Reject
                             </button>
@@ -168,7 +171,7 @@
                             <button
                                 type="button"
                                 wire:click="startRefund({{ $payment->id }})"
-                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--sky)] px-4 text-sm font-semibold text-[var(--sky-ink)] sm:hover:bg-[var(--sky)]/10"
+                                class="min-h-11 inline-flex items-center justify-center rounded-xl border border-[var(--sky)] px-4 text-sm font-semibold text-[var(--sky-ink)] sm:hover:bg-[var(--sky)]/10 active:scale-[0.97] transition-[transform,background-color] duration-150"
                             >
                                 Mark Refunded
                             </button>
@@ -180,9 +183,17 @@
     @endif
 
     @if ($previewPayment)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="Payment proof preview">
-            <div class="absolute inset-0 bg-black/60" wire:click="closeProofModal" aria-hidden="true"></div>
-            <div class="relative flex h-[100dvh] w-full max-w-2xl flex-col overflow-hidden bg-[var(--card)] pb-[env(safe-area-inset-bottom)] shadow-xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl">
+        <div
+            class="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 motion-safe-fade"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Payment proof preview"
+            x-data
+            x-init="$nextTick(() => $refs.proofPanel?.focus())"
+            @keydown.escape.window="$wire.closeProofModal()"
+        >
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-[2px]" wire:click="closeProofModal" aria-hidden="true"></div>
+            <div x-ref="proofPanel" tabindex="-1" class="relative flex h-[100dvh] w-full max-w-2xl flex-col overflow-hidden bg-[var(--card)] pb-[env(safe-area-inset-bottom)] shadow-xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl focus:outline-none">
                 <div class="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
                     <div class="min-w-0">
                         <h2 class="truncate text-lg font-bold text-[var(--ink)]">Payment Proof</h2>
@@ -190,7 +201,7 @@
                             {{ $previewPayment->booking?->customer_name }} · Ref: {{ $previewPayment->reference_no ?? '—' }}
                         </p>
                     </div>
-                    <button type="button" wire:click="closeProofModal" class="min-h-11 min-w-11 rounded-lg text-lg text-[var(--ink)]" aria-label="Close proof preview">
+                    <button type="button" wire:click="closeProofModal" class="min-h-11 min-w-11 rounded-xl text-lg text-[var(--ink)] active:scale-95 transition-transform duration-150 sm:hover:bg-[var(--paper)]" aria-label="Close proof preview">
                         &times;
                     </button>
                 </div>

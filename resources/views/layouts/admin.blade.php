@@ -30,7 +30,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="#FFFFFF">
+        <meta name="theme-color" content="#0B4F3E">
         <title>{{ $title ?? 'Pikolbol — Admin & Front Desk' }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
@@ -43,11 +43,16 @@
             toastOpen: false,
             toastMessage: '',
             toastHasUndo: false,
+            toastTimer: null,
             globalSearch: '',
             showToast(msg, hasUndo = false) {
                 this.toastMessage = msg;
                 this.toastHasUndo = hasUndo;
                 this.toastOpen = true;
+                clearTimeout(this.toastTimer);
+                if (!hasUndo) {
+                    this.toastTimer = setTimeout(() => { this.toastOpen = false; }, 3500);
+                }
             },
             focusSearch() {
                 this.$refs.searchInput?.focus();
@@ -235,7 +240,7 @@
             <!-- Main Column -->
             <div class="flex flex-1 flex-col min-w-0">
                 <header
-                    class="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--card)]/95 backdrop-blur px-3 py-2 sm:px-5"
+                    class="sticky top-0 z-30 border-b border-[var(--line)] chrome-translucent px-3 py-2 sm:px-5"
                     style="padding-top: max(0.5rem, env(safe-area-inset-top));"
                 >
                     <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between min-w-0">
@@ -299,17 +304,17 @@
                                     <span class="hidden sm:inline">New booking</span>
                                     <span class="sm:hidden">New</span>
                                 </button>
-                                <button
-                                    type="button"
-                                    @click="showToast('All caught up — no new alerts')"
-                                    class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)] sm:hover:bg-[var(--paper)]"
-                                    aria-label="Notifications"
+                                <a
+                                    href="{{ route('front-desk.payments') }}"
+                                    class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)] sm:hover:bg-[var(--paper)] active:scale-95 transition-[transform,background-color] duration-150"
+                                    aria-label="Payments queue"
+                                    title="Payments queue"
                                 >
                                     <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
                                         <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                                     </svg>
-                                </button>
+                                </a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button

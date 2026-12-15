@@ -1,5 +1,5 @@
 <div
-    class="min-w-0"
+    class="min-w-0 {{ $selectedSlot !== null ? 'pb-24' : '' }}"
     wire:poll.30s
 >
     {{-- Alpine scope lives on an INNER element: x-data on the same element as wire:id
@@ -35,11 +35,11 @@
     <section class="relative overflow-hidden rounded-3xl bg-[var(--court)] text-white min-h-[250px] sm:min-h-[360px] p-5 sm:p-8 flex flex-col justify-between gap-5 shadow-md">
         <img
             src="{{ $heroImageUrl ?? asset('images/hero-court.webp') }}"
-            alt="Pickleball paddles and volt yellow pickleballs on emerald acrylic court"
-            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+            alt="Pickleball paddles and pickleballs on indoor court"
+            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-75"
         >
         <div
-            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--court)]/85 via-[var(--court)]/55 to-[var(--court)]/92"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--court)]/80 via-[var(--court)]/45 to-[var(--court)]/90"
             aria-hidden="true"
         ></div>
 
@@ -185,14 +185,14 @@
                     <span class="text-xs font-medium text-[var(--ink-soft)]">All times Asia/Manila</span>
                 </div>
 
-                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar date-strip-mask snap-x snap-mandatory pb-1 -mx-1 px-1 pr-6">
                     @foreach ($dateChips as $chip)
                         @php $isSelected = $selectedDate === $chip['date']; @endphp
                         <button
                             type="button"
                             wire:click="selectDate('{{ $chip['date'] }}')"
                             aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
-                            class="min-h-14 min-w-[5.1rem] shrink-0 rounded-2xl px-3.5 py-2 flex flex-col items-center justify-center border text-center transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] active:scale-95 {{ $isSelected ? 'border-[var(--court)] bg-[var(--court)] text-white shadow-xs' : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink)] sm:hover:border-[var(--court)]' }}"
+                            class="snap-start min-h-14 min-w-[5.1rem] shrink-0 rounded-2xl px-3.5 py-2 flex flex-col items-center justify-center border text-center transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] active:scale-95 {{ $isSelected ? 'border-[var(--court)] bg-[var(--court)] text-white shadow-xs' : 'border-[var(--line)] bg-[var(--card)] text-[var(--ink)] sm:hover:border-[var(--court)]' }}"
                         >
                             <span class="text-[11px] font-semibold {{ $isSelected ? 'text-white/85' : 'text-[var(--ink-soft)]' }}">
                                 {{ $chip['dayLabel'] }}
@@ -385,7 +385,7 @@
         {{-- Sticky Bottom CTA Bar --}}
         @if ($selectedSlot !== null)
             <div
-                class="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--card)]/95 backdrop-blur-md px-4 py-3 shadow-lg"
+                class="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] chrome-translucent px-4 py-3 shadow-lg motion-safe-fade"
                 style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));"
             >
                 <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
@@ -419,34 +419,88 @@
                     : $sheetStartManila->addMinutes($durationMinutes);
             @endphp
             <div
-                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4 motion-safe-fade"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="confirm-sheet-title"
+                x-data="{
+                    dragY: 0,
+                    dragging: false,
+                    startY: 0,
+                    samples: [],
+                    rubberband(overshoot, dim = 120, c = 0.55) {
+                        return (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+                    },
+                    onPointerDown(e) {
+                        if (e.target.closest('button, a, input, textarea, select')) return;
+                        this.dragging = true;
+                        this.startY = e.clientY - this.dragY;
+                        this.samples = [{ y: e.clientY, t: performance.now() }];
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                    },
+                    onPointerMove(e) {
+                        if (!this.dragging) return;
+                        const raw = e.clientY - this.startY;
+                        this.dragY = raw >= 0 ? raw : -this.rubberband(-raw);
+                        this.samples.push({ y: e.clientY, t: performance.now() });
+                        if (this.samples.length > 5) this.samples.shift();
+                    },
+                    onPointerUp(e) {
+                        if (!this.dragging) return;
+                        this.dragging = false;
+                        let velY = 0;
+                        if (this.samples.length >= 2) {
+                            const first = this.samples[0];
+                            const last = this.samples[this.samples.length - 1];
+                            const dt = last.t - first.t;
+                            if (dt > 0) velY = ((last.y - first.y) / dt) * 1000;
+                        }
+                        if (this.dragY > 110 || velY > 550) {
+                            $wire.closeConfirmSheet();
+                        } else {
+                            this.dragY = 0;
+                        }
+                    }
+                }"
+                x-init="$nextTick(() => $refs.sheetPanel?.focus())"
+                @click.self="$wire.closeConfirmSheet()"
             >
                 <div
-                    class="w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6 space-y-4 shadow-xl"
+                    x-ref="sheetPanel"
+                    tabindex="-1"
+                    :style="dragging
+                        ? `transform: translate3d(0, ${dragY}px, 0); transition: none;`
+                        : `transform: translate3d(0, ${dragY}px, 0); transition: transform 320ms var(--ease-drawer);`"
+                    class="w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6 space-y-4 shadow-xl focus:outline-none motion-safe-fade"
                     style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom));"
                 >
-                    <div class="mx-auto h-1.5 w-10 rounded-full bg-[var(--line)] sm:hidden" aria-hidden="true"></div>
+                    <div
+                        class="touch-none select-none -mt-2 pt-2 pb-1 cursor-grab active:cursor-grabbing"
+                        @pointerdown="onPointerDown($event)"
+                        @pointermove="onPointerMove($event)"
+                        @pointerup="onPointerUp($event)"
+                        @pointercancel="onPointerUp($event)"
+                    >
+                        <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--line-strong)] sm:hidden" aria-hidden="true"></div>
 
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <h2 id="confirm-sheet-title" class="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
-                                Hold your court
-                            </h2>
-                            <p class="text-sm text-[var(--ink-soft)] tabular-nums">
-                                {{ $sheetStartManila->format('D, M j \a\t g:i A') }} &ndash; {{ $sheetEndManila->format('g:i A') }}
-                            </p>
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h2 id="confirm-sheet-title" class="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                                    Hold your court
+                                </h2>
+                                <p class="text-sm text-[var(--ink-soft)] tabular-nums">
+                                    {{ $sheetStartManila->format('D, M j \a\t g:i A') }} &ndash; {{ $sheetEndManila->format('g:i A') }}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                wire:click="closeConfirmSheet"
+                                aria-label="Close confirm sheet"
+                                class="min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] text-base font-bold text-[var(--ink)] flex items-center justify-center shrink-0 active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)] sm:hover:border-[var(--court)]"
+                            >
+                                &times;
+                            </button>
                         </div>
-                        <button
-                            type="button"
-                            wire:click="closeConfirmSheet"
-                            aria-label="Close confirm sheet"
-                            class="min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] text-base font-bold text-[var(--ink)] flex items-center justify-center shrink-0"
-                        >
-                            &times;
-                        </button>
                     </div>
 
                     @if ($conflictError !== '')
@@ -492,9 +546,11 @@
                                 inputmode="tel"
                                 wire:model="customerPhone"
                                 autocomplete="tel"
+                                aria-describedby="customerPhoneHint"
                                 placeholder="09171234567"
                                 class="mt-1 min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
                             >
+                            <p id="customerPhoneHint" class="mt-1 text-[11px] text-[var(--ink-soft)]">PH mobile format: 09XX XXX XXXX or +639XX XXX XXXX</p>
                             @error('customerPhone')
                                 <p class="mt-1 text-xs font-medium text-[var(--clay-ink)]">{{ $message }}</p>
                             @enderror

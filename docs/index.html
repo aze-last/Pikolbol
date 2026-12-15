@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pikolbol — Interactive User Manual &amp; Project Showcase</title>
+    <meta name="description"
+        content="Interactive showcase and user manual for Pikolbol: Player booking, GCash/Maya proof upload, Front Desk calendar, Payments queue, Rentals board, and Club Admin.">
+    <meta name="theme-color" content="#0B4F3E">
+    <link rel="stylesheet" href="css/landing.css">
+    <style>
+        .chrome-bar {
+            background-color: color-mix(in oklab, var(--paper) 82%, transparent);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+        }
+        @media (prefers-reduced-transparency: reduce) {
+            .chrome-bar {
+                background-color: var(--paper);
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+        }
+        .device-frame {
+            transition: max-width 280ms var(--ease-out);
+        }
+        .device-frame[data-mode="mobile"] {
+            max-width: 390px;
+            margin-inline: auto;
+            border-width: 2px;
+            border-color: var(--ink);
+            border-radius: 28px;
+            box-shadow: 0 20px 45px -15px rgba(11, 79, 62, 0.22);
+        }
+        .tab-btn[aria-selected="true"] {
+            background-color: var(--court);
+            color: var(--on-court);
+            border-color: var(--court);
+        }
+        .role-pill[aria-pressed="true"] {
+            background-color: var(--ball);
+            color: var(--on-ball);
+            border-color: var(--court);
+        }
+    </style>
+</head>
+
+<body class="bg-paper text-ink font-body antialiased overflow-x-clip">
+    <div class="min-h-[100dvh] flex flex-col">
+
+        <!-- Sticky Translucent Header -->
+        <header class="sticky top-0 z-30 chrome-bar border-b border-line/70">
+            <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl h-16 flex items-center justify-between gap-3">
+                <a href="#top" class="inline-flex items-center gap-2.5 min-h-12 shrink-0 active:scale-[0.98] transition-transform duration-150">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-court text-ball font-headline text-label-lg shrink-0">P</span>
+                    <div class="min-w-0">
+                        <span class="font-headline text-headline-sm text-ink block leading-tight">Pikolbol</span>
+                        <span class="text-[11px] font-semibold text-ink-soft block leading-none">Interactive Manual &amp; Showcase</span>
+                    </div>
+                </a>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="hidden sm:inline-flex items-center rounded-full border border-line bg-mist p-1" role="group" aria-label="Preview viewport">
+                        <button type="button" data-viewport="desktop" aria-pressed="true"
+                            class="viewport-btn min-h-9 px-3.5 rounded-full text-xs font-bold transition-colors duration-150 bg-court text-on-court">
+                            Desktop
+                        </button>
+                        <button type="button" data-viewport="mobile" aria-pressed="false"
+                            class="viewport-btn min-h-9 px-3.5 rounded-full text-xs font-bold transition-colors duration-150 text-ink-soft hover:text-ink">
+                            Mobile 390px
+                        </button>
+                    </div>
+                    <a href="landing.html"
+                        class="inline-flex items-center justify-center min-h-11 px-4 rounded-full bg-ball text-on-ball font-label text-label-md border border-court/20 hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-150">
+                        Live Landing Page &nearr;
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Intro -->
+        <section id="top" class="px-gutter-lg lg:px-gutter-xl pt-6 pb-4 max-w-7xl mx-auto w-full">
+            <div class="rounded-xl bg-court text-on-court p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-court-dark text-ball text-xs font-bold uppercase tracking-wider">
+                        GitHub Pages Static Showcase
+                    </span>
+                    <h1 class="font-headline text-display-lg-mobile md:text-headline-lg text-on-court">
+                        Explore every screen of Pikolbol &mdash; Player, Front Desk &amp; Admin.
+                    </h1>
+                    <p class="font-body text-body-md text-on-court/85 text-pretty">
+                        Pikolbol is a Laravel 12 + Livewire 4 + Tailwind v4 pickleball club platform. Because GitHub Pages hosts static sites only, this interactive manual lets you click through simulated versions of every live page and read how each workflow operates.
+                    </p>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 shrink-0 text-center">
+                    <div class="rounded-lg bg-court-dark/90 border border-white/15 px-3.5 py-3">
+                        <p class="font-headline text-xl font-bold text-ball tabular-nums">6</p>
+                        <p class="text-[11px] font-semibold text-on-court/80">Player Views</p>
+                    </div>
+                    <div class="rounded-lg bg-court-dark/90 border border-white/15 px-3.5 py-3">
+                        <p class="font-headline text-xl font-bold text-ball tabular-nums">6</p>
+                        <p class="text-[11px] font-semibold text-on-court/80">Front Desk</p>
+                    </div>
+                    <div class="rounded-lg bg-court-dark/90 border border-white/15 px-3.5 py-3">
+                        <p class="font-headline text-xl font-bold text-ball tabular-nums">10</p>
+                        <p class="text-[11px] font-semibold text-on-court/80">Admin Tools</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Role Filter + Workspace -->
+        <main class="flex-1 px-gutter-lg lg:px-gutter-xl pb-16 max-w-7xl mx-auto w-full space-y-5">
+
+            <!-- Role Switcher -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by role">
+                    <button type="button" class="role-pill min-h-11 px-4 rounded-full border border-line bg-mist text-sm font-bold transition-colors duration-150 active:scale-95"
+                        data-role-filter="all" aria-pressed="true">All Roles (22)</button>
+                    <button type="button" class="role-pill min-h-11 px-4 rounded-full border border-line bg-mist text-sm font-bold transition-colors duration-150 active:scale-95"
+                        data-role-filter="player" aria-pressed="false">Player / Guest</button>
+                    <button type="button" class="role-pill min-h-11 px-4 rounded-full border border-line bg-mist text-sm font-bold transition-colors duration-150 active:scale-95"
+                        data-role-filter="front-desk" aria-pressed="false">Front Desk Staff</button>
+                    <button type="button" class="role-pill min-h-11 px-4 rounded-full border border-line bg-mist text-sm font-bold transition-colors duration-150 active:scale-95"
+                        data-role-filter="admin" aria-pressed="false">Club Admin</button>
+                </div>
+
+                <!-- Mobile viewport toggle -->
+                <div class="inline-flex sm:hidden items-center rounded-full border border-line bg-mist p-1">
+                    <button type="button" data-viewport="desktop" aria-pressed="true"
+                        class="viewport-btn min-h-10 px-3 rounded-full text-xs font-bold bg-court text-on-court">Full</button>
+                    <button type="button" data-viewport="mobile" aria-pressed="false"
+                        class="viewport-btn min-h-10 px-3 rounded-full text-xs font-bold text-ink-soft">390px</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left Navigation List -->
+                <aside class="lg:col-span-4 space-y-2 lg:sticky lg:top-20">
+                    <div id="page-nav" class="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
+                        <button type="button" data-page="page-landing" data-role="player" aria-selected="true"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Player &bull; /</span>
+                            <span class="block text-sm font-bold">Landing Page</span>
+                        </button>
+                        <button type="button" data-page="page-book" data-role="player" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Player &bull; /book</span>
+                            <span class="block text-sm font-bold">Book a Court (Interactive)</span>
+                        </button>
+                        <button type="button" data-page="page-pay" data-role="player" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Player &bull; /bookings/{token}/pay</span>
+                            <span class="block text-sm font-bold">GCash / Maya Payment Upload</span>
+                        </button>
+                        <button type="button" data-page="page-pass" data-role="player" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Player &bull; /bookings/{token} &amp; /find-booking</span>
+                            <span class="block text-sm font-bold">QR Booking Pass &amp; Finder</span>
+                        </button>
+                        <button type="button" data-page="page-open-play" data-role="player" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Player &bull; /open-play</span>
+                            <span class="block text-sm font-bold">Open Play Mixers</span>
+                        </button>
+                        <button type="button" data-page="page-venue" data-role="player" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Player &bull; /venue &amp; /profile</span>
+                            <span class="block text-sm font-bold">Venue Info &amp; Profile</span>
+                        </button>
+
+                        <button type="button" data-page="page-fd-today" data-role="front-desk" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Front Desk &bull; /front-desk</span>
+                            <span class="block text-sm font-bold">Today Dashboard</span>
+                        </button>
+                        <button type="button" data-page="page-fd-calendar" data-role="front-desk" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Front Desk &bull; /front-desk/calendar</span>
+                            <span class="block text-sm font-bold">Court Calendar &amp; Walk-In (Interactive)</span>
+                        </button>
+                        <button type="button" data-page="page-fd-payments" data-role="front-desk" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Front Desk &bull; /front-desk/payments</span>
+                            <span class="block text-sm font-bold">Payments Queue (Interactive)</span>
+                        </button>
+                        <button type="button" data-page="page-fd-rentals" data-role="front-desk" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Front Desk &bull; /front-desk/rentals</span>
+                            <span class="block text-sm font-bold">Rentals Board (Interactive)</span>
+                        </button>
+                        <button type="button" data-page="page-fd-customers" data-role="front-desk" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Front Desk &bull; /front-desk/customers &amp; open-play</span>
+                            <span class="block text-sm font-bold">Customers &amp; Session Roster</span>
+                        </button>
+
+                        <button type="button" data-page="page-admin-overview" data-role="admin" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Admin &bull; /admin &amp; /admin/reports</span>
+                            <span class="block text-sm font-bold">Overview &amp; Revenue Reports</span>
+                        </button>
+                        <button type="button" data-page="page-admin-config" data-role="admin" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Admin &bull; Courts, Hours, Pricing, Rentals</span>
+                            <span class="block text-sm font-bold">Club Setup &amp; Rules</span>
+                        </button>
+                        <button type="button" data-page="page-admin-system" data-role="admin" aria-selected="false"
+                            class="tab-btn shrink-0 text-left min-h-12 px-4 py-2.5 rounded-xl border border-line bg-card transition-colors duration-150 active:scale-[0.99]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider opacity-75">Admin &bull; Settings, Staff, Branding, Audit</span>
+                            <span class="block text-sm font-bold">Governance &amp; Audit Log</span>
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Right Interactive Preview + Manual Panel -->
+                <section class="lg:col-span-8 min-w-0">
+                    <div id="preview-frame" data-mode="desktop" class="device-frame rounded-xl border border-line bg-card p-5 sm:p-6 space-y-6">
+
+                        <!-- 1. LANDING -->
+                        <article id="page-landing" class="page-panel space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-court">Player / Public &bull; /</span>
+                                    <h2 class="font-headline text-2xl font-bold text-ink">Landing Page</h2>
+                                </div>
+                                <a href="landing.html" class="min-h-11 inline-flex items-center px-4 rounded-full bg-court text-on-court text-xs font-bold active:scale-[0.97]">Open Full Landing &nearr;</a>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                                <div class="rounded-lg bg-mist p-4 space-y-1.5">
+                                    <p class="font-bold text-ink">How it works</p>
+                                    <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                        <li>Translucent sticky header with quick links and mobile disclosure drawer.</li>
+                                        <li>Full-color editorial hero with direct CTAs to <strong>Book a Court</strong> and <strong>Drop-in Open Play</strong>.</li>
+                                        <li>1:1 pointer-draggable Facilities carousel with momentum projection and rubber-banding.</li>
+                                        <li>Membership pricing tiers and expandable FAQ accordion.</li>
+                                    </ul>
+                                </div>
+                                <div class="rounded-lg border border-line p-4 space-y-2">
+                                    <p class="font-bold text-ink">Live Preview Snapshot</p>
+                                    <div class="rounded-lg overflow-hidden bg-court text-on-court p-4 space-y-2">
+                                        <span class="inline-block rounded-full bg-court-dark px-2.5 py-0.5 text-[11px] font-bold text-ball">4 indoor &amp; outdoor courts &bull; Makati</span>
+                                        <p class="font-headline text-lg font-bold leading-snug">Laro tayo! Makati&#39;s modern social pickleball club.</p>
+                                        <div class="flex gap-2 pt-1">
+                                            <a href="landing.html" class="rounded-full bg-ball text-on-ball px-3 py-1.5 text-xs font-bold">View Live Page</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 2. BOOK A COURT (INTERACTIVE) -->
+                        <article id="page-book" class="page-panel hidden space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-court">Player / Public &bull; /book</span>
+                                    <h2 class="font-headline text-2xl font-bold text-ink">Book a Court (Interactive Demo)</h2>
+                                </div>
+                                <span class="rounded-full bg-ball px-3 py-1 text-xs font-bold text-on-ball">Try clicking below</span>
+                            </div>
+
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <p class="text-ink-soft">1. Pick a day from the 7-day strip &rarr; 2. Adjust duration (60&ndash;120 min) &amp; court type (Any/Indoor/Outdoor) &rarr; 3. Tap an available time block (courts are auto-assigned with gap-packing) &rarr; 4. Optionally add paddles/balls &rarr; 5. Tap <strong>Continue</strong> to open the Confirm sheet and hold your court for 30 minutes.</p>
+                            </div>
+
+                            <!-- Interactive Simulator -->
+                            <div class="rounded-xl border border-line bg-paper p-4 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex gap-1.5">
+                                        <button type="button" data-sim-dur="60" class="sim-dur min-h-11 px-3 rounded-full border border-court bg-court text-on-court text-xs font-bold">1 hr (60m)</button>
+                                        <button type="button" data-sim-dur="90" class="sim-dur min-h-11 px-3 rounded-full border border-line bg-card text-ink text-xs font-bold">1.5 hrs (90m)</button>
+                                        <button type="button" data-sim-dur="120" class="sim-dur min-h-11 px-3 rounded-full border border-line bg-card text-ink text-xs font-bold">2 hrs (120m)</button>
+                                    </div>
+                                    <div class="flex gap-1.5">
+                                        <button type="button" data-sim-pref="Any" class="sim-pref min-h-11 px-3 rounded-full border border-court bg-court text-on-court text-xs font-bold">Any</button>
+                                        <button type="button" data-sim-pref="Indoor" class="sim-pref min-h-11 px-3 rounded-full border border-line bg-card text-ink text-xs font-bold">Indoor</button>
+                                        <button type="button" data-sim-pref="Outdoor" class="sim-pref min-h-11 px-3 rounded-full border border-line bg-card text-ink text-xs font-bold">Outdoor</button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    <button type="button" data-sim-slot="3:00 PM" data-sim-base="350"
+                                        class="sim-slot min-h-14 rounded-xl border border-line bg-card p-3 text-left flex items-center justify-between active:scale-[0.97] transition-transform">
+                                        <div>
+                                            <p class="text-sm font-bold text-ink tabular-nums">3:00 PM &rarr; <span class="sim-end">4:00 PM</span></p>
+                                            <p class="text-[11px] text-ink-soft">Afternoon &bull; <span class="sim-pref-label">Any</span></p>
+                                        </div>
+                                        <span class="text-sm font-extrabold text-court tabular-nums">&#8369;<span class="sim-price">350</span></span>
+                                    </button>
+                                    <button type="button" data-sim-slot="5:30 PM" data-sim-base="450"
+                                        class="sim-slot min-h-14 rounded-xl border border-line bg-card p-3 text-left flex items-center justify-between active:scale-[0.97] transition-transform">
+                                        <div>
+                                            <p class="text-sm font-bold text-ink tabular-nums">5:30 PM &rarr; <span class="sim-end">6:30 PM</span></p>
+                                            <p class="text-[11px] text-ink-soft">Peak &bull; Last court</p>
+                                        </div>
+                                        <span class="text-sm font-extrabold text-court tabular-nums">&#8369;<span class="sim-price">450</span></span>
+                                    </button>
+                                    <button type="button" data-sim-slot="7:00 PM" data-sim-base="450"
+                                        class="sim-slot min-h-14 rounded-xl border border-line bg-card p-3 text-left flex items-center justify-between active:scale-[0.97] transition-transform">
+                                        <div>
+                                            <p class="text-sm font-bold text-ink tabular-nums">7:00 PM &rarr; <span class="sim-end">8:00 PM</span></p>
+                                            <p class="text-[11px] text-ink-soft">Evening &bull; 2 courts</p>
+                                        </div>
+                                        <span class="text-sm font-extrabold text-court tabular-nums">&#8369;<span class="sim-price">450</span></span>
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center justify-between rounded-xl border border-line bg-card p-3">
+                                    <div>
+                                        <p class="text-sm font-bold text-ink">Carbon Paddle Rental (&#8369;100 / block)</p>
+                                        <p class="text-xs text-ink-soft">6 left in stock</p>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" id="sim-paddle-dec" class="min-h-11 min-w-11 rounded-full border border-line font-bold">&minus;</button>
+                                        <span id="sim-paddle-qty" class="w-5 text-center text-sm font-bold tabular-nums">0</span>
+                                        <button type="button" id="sim-paddle-inc" class="min-h-11 min-w-11 rounded-full border border-line font-bold">+</button>
+                                    </div>
+                                </div>
+
+                                <div id="sim-cta-bar" class="hidden rounded-xl bg-court text-on-court p-3.5 flex items-center justify-between gap-3">
+                                    <div>
+                                        <p id="sim-summary" class="text-xs text-on-court/80 tabular-nums"></p>
+                                        <p class="text-lg font-extrabold tabular-nums">&#8369;<span id="sim-total">0</span></p>
+                                    </div>
+                                    <button type="button" id="sim-hold-btn" class="min-h-11 px-4 rounded-full bg-ball text-on-ball text-xs font-bold active:scale-[0.97]">Hold my court (30 min)</button>
+                                </div>
+                                <p id="sim-hold-msg" class="hidden text-xs font-bold text-court bg-mist border border-court/30 rounded-lg p-3" aria-live="polite"></p>
+                            </div>
+                        </article>
+
+                        <!-- 3. PAY -->
+                        <article id="page-pay" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Player / Public &bull; /bookings/{token}/pay</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">Pay &amp; Upload Proof</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li>Shows a live 30-minute hold countdown (&ldquo;Pay within 28:41&rdquo;) so slots auto-release if unpaid.</li>
+                                    <li>Displays the venue&#39;s GCash/Maya QR code, bank details, and exact centavo-accurate total.</li>
+                                    <li>Player enters reference number and uploads receipt image/PDF (max 5 MB, MIME-validated server-side into private storage).</li>
+                                    <li>Tapping <strong>I&#39;ve paid</strong> moves the booking to <code>pending_verification</code> for Front Desk review.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- 4. PASS & FINDER -->
+                        <article id="page-pass" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Player / Public &bull; /bookings/{token} &amp; /find-booking</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">QR Booking Pass &amp; Find My Booking</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li>Guests receive an unguessable capability link (<code>public_token</code>) &mdash; no account required to view, pay, or cancel.</li>
+                                    <li>Displays assigned court, Manila time window, live status badge, and a scannable check-in QR code.</li>
+                                    <li><strong>Cancel</strong> is enabled until <code>cancel_cutoff_hours</code> before start; disabled with an explanation afterward.</li>
+                                    <li><strong>Find Booking</strong> lets players look up upcoming/past bookings via phone + reference or token.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- 5. OPEN PLAY -->
+                        <article id="page-open-play" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Player / Public &bull; /open-play</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">Open Play Mixers</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li>Lists upcoming drop-in sessions with live spots remaining, skill level range, court type, and per-player price.</li>
+                                    <li>Sessions lock their underlying court slots in <code>booking_slots</code> so private bookings never collide.</li>
+                                    <li>Players can tap <strong>Join</strong> or <strong>Leave</strong> directly from the board.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- 6. VENUE & PROFILE -->
+                        <article id="page-venue" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Player / Public &bull; /venue &amp; /profile</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">Venue Info &amp; Optional Player Profile</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li><strong>Venue Info:</strong> Operating hours by day of week, address/directions, house rules, and rental rate card.</li>
+                                    <li><strong>Optional Profile:</strong> Players can save their name, normalized <code>+63</code> phone, and skill level, or update their password.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- 7. FRONT DESK TODAY -->
+                        <article id="page-fd-today" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Front Desk &bull; /front-desk</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">Front Desk &mdash; Today</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li>Auto-polls every 15 seconds with 4 live KPIs: <strong>Courts in use</strong>, <strong>Today&#39;s bookings</strong>, <strong>Pending payments</strong> (links to Queue), and <strong>Overdue rentals</strong> (links to Rentals).</li>
+                                    <li>Shows today&#39;s chronological schedule with one-tap jump straight into the Calendar detail drawer, plus recent audit activity.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- 8. FRONT DESK CALENDAR (INTERACTIVE) -->
+                        <article id="page-fd-calendar" class="page-panel hidden space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-court">Front Desk &bull; /front-desk/calendar</span>
+                                    <h2 class="font-headline text-2xl font-bold text-ink">Court Calendar &amp; Drawer (Interactive)</h2>
+                                </div>
+                                <span class="rounded-full bg-ball px-3 py-1 text-xs font-bold text-on-ball">Tap a booking</span>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <p class="text-ink-soft">Desktop shows a sticky Court &times; Time grid; mobile (&lt; 768px) switches to court pills + agenda + quick-book slots. Tap any booking to open its swipeable detail drawer (<strong>Check In</strong>, <strong>Extend</strong>, <strong>Move</strong>, <strong>Cancel</strong>, <strong>No-Show</strong>, <strong>Add Rental</strong>, <strong>Record Payment</strong>).</p>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div class="rounded-xl border border-line bg-paper p-3 space-y-2">
+                                    <p class="text-xs font-bold uppercase text-ink-soft">Court 1 (Indoor)</p>
+                                    <button type="button" id="sim-cal-booking" class="w-full min-h-14 rounded-xl border border-court bg-ball/60 p-3 text-left active:scale-[0.98] transition-transform">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-sm font-bold text-ink">Mia Santos</span>
+                                            <span id="sim-cal-badge" class="rounded-full bg-card px-2 py-0.5 text-[10px] font-bold uppercase">Confirmed</span>
+                                        </div>
+                                        <p class="text-xs text-ink-soft tabular-nums">4:00 PM &ndash; 5:00 PM &bull; &#8369;350</p>
+                                    </button>
+                                </div>
+                                <div id="sim-cal-drawer" class="rounded-xl border border-line bg-card p-4 space-y-2.5">
+                                    <p class="text-xs font-bold uppercase text-ink-soft">Booking Drawer Actions</p>
+                                    <p class="text-sm font-bold text-ink">Mia Santos &bull; <span id="sim-cal-status">Confirmed</span></p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" id="sim-checkin-btn" class="min-h-11 px-3.5 rounded-xl bg-court text-on-court text-xs font-bold active:scale-[0.97]">Check In</button>
+                                        <button type="button" id="sim-extend-btn" class="min-h-11 px-3.5 rounded-xl border border-line text-xs font-bold text-ink active:scale-[0.97]">Extend +30m</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 9. PAYMENTS QUEUE (INTERACTIVE) -->
+                        <article id="page-fd-payments" class="page-panel hidden space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-court">Front Desk &bull; /front-desk/payments</span>
+                                    <h2 class="font-headline text-2xl font-bold text-ink">Payments Queue (Interactive)</h2>
+                                </div>
+                                <span class="rounded-full bg-ball px-3 py-1 text-xs font-bold text-on-ball">Try Verify / Reject</span>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <p class="text-ink-soft">Staff inspect uploaded GCash/Maya/bank receipts via the private proof viewer, then tap <strong>Verify</strong> (confirms booking) or <strong>Reject</strong> (requires reason; returns booking to <code>pending_payment</code> if hold remains).</p>
+                            </div>
+                            <div class="rounded-xl border border-line bg-paper p-4 space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p class="text-base font-bold text-ink">Alan Rivera &bull; 0917 555 0192</p>
+                                        <p class="text-xs text-ink-soft tabular-nums">GCash Ref: GC-884120 &bull; &#8369;450.00 &bull; Court 2 (6:00 PM)</p>
+                                    </div>
+                                    <span id="sim-pay-badge" class="rounded-full border border-line bg-mist px-2.5 py-0.5 text-xs font-bold uppercase">Pending</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="button" id="sim-verify-btn" class="min-h-11 flex-1 rounded-xl bg-court text-on-court text-xs font-bold active:scale-[0.97]">Verify Payment</button>
+                                    <button type="button" id="sim-reject-btn" class="min-h-11 px-4 rounded-xl border border-line text-xs font-bold text-ink active:scale-[0.97]">Reject</button>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 10. RENTALS BOARD (INTERACTIVE) -->
+                        <article id="page-fd-rentals" class="page-panel hidden space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-court">Front Desk &bull; /front-desk/rentals</span>
+                                    <h2 class="font-headline text-2xl font-bold text-ink">Rentals Board (Interactive)</h2>
+                                </div>
+                                <span class="rounded-full bg-ball px-3 py-1 text-xs font-bold text-on-ball">Lifecycle demo</span>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <p class="text-ink-soft">Tracks gear stock live across overlapping windows: <strong>Reserved</strong> &rarr; <strong>Issue</strong> (<code>out</code>) &rarr; <strong>Return</strong> (<code>returned</code>). Past <code>due_at + 5 min</code> grace, late fees accrue per block; staff can waive or mark lost/damaged.</p>
+                            </div>
+                            <div class="rounded-xl border border-line bg-paper p-4 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-bold text-ink">T700 Carbon Paddle &times;2 &mdash; Bea Soriano</p>
+                                    <p class="text-xs text-ink-soft tabular-nums">Status: <strong id="sim-rental-status" class="text-court">Reserved</strong> &bull; Due 6:00 PM</p>
+                                </div>
+                                <button type="button" id="sim-rental-btn" class="min-h-11 px-4 rounded-xl bg-court text-on-court text-xs font-bold active:scale-[0.97]">Issue Gear</button>
+                            </div>
+                        </article>
+
+                        <!-- 11. CUSTOMERS & OPEN PLAY -->
+                        <article id="page-fd-customers" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Front Desk &bull; /front-desk/customers &amp; /front-desk/open-play</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">Customers &amp; Session Roster</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li><strong>Customers:</strong> Search by name or normalized phone, inspect booking history and no-show count, add staff notes, or block/anonymize (admin).</li>
+                                    <li><strong>Open Play Manager:</strong> Create sessions with player cap and skill range, manage signups, and mark players attended/no-show.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- 12. ADMIN OVERVIEW & REPORTS -->
+                        <article id="page-admin-overview" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Club Admin &bull; /admin &amp; /admin/reports</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">Overview &amp; Revenue Reports</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li>Protected by <code>admin-access</code> gate + per-action <code>authorizeAdmin()</code> checks on every Livewire mutation.</li>
+                                    <li>Date-range reports break down revenue by day, court, and payment method (GCash, Maya, Bank, Cash), occupancy %, no-show/cancellation rates, rental revenue, and CSV export.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- 13. ADMIN SETUP -->
+                        <article id="page-admin-config" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Club Admin &bull; Courts, Hours, Pricing, Rentals</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">Club Setup &amp; Business Rules</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li><strong>Courts:</strong> Manage indoor/outdoor courts, surface notes, active toggle, and auto-assignment sort order.</li>
+                                    <li><strong>Hours &amp; Closures:</strong> Weekly operating hours plus holiday/maintenance closures.</li>
+                                    <li><strong>Pricing Rules:</strong> Priority-ordered peak/off-peak rules per court/day/time (existing bookings snapshot their price at creation).</li>
+                                    <li><strong>Rental Inventory:</strong> Stock totals, block duration, per-block price, late fee, and optional deposit.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <!-- 14. ADMIN GOVERNANCE -->
+                        <article id="page-admin-system" class="page-panel hidden space-y-5">
+                            <div class="border-b border-line pb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-court">Club Admin &bull; Settings, Staff, Branding, Audit</span>
+                                <h2 class="font-headline text-2xl font-bold text-ink">Governance, Branding &amp; Audit Log</h2>
+                            </div>
+                            <div class="rounded-lg bg-mist p-4 text-sm space-y-1.5">
+                                <p class="font-bold text-ink">User Manual</p>
+                                <ul class="list-disc pl-4 space-y-1 text-ink-soft">
+                                    <li><strong>Settings:</strong> Configure slot granularity (30m), min/max duration, hold expiry (30m), cancel cutoff (2h), check-in grace (15m), and payment QR.</li>
+                                    <li><strong>Staff Accounts:</strong> Create/deactivate staff accounts and reset passwords.</li>
+                                    <li><strong>Site &amp; Branding:</strong> Edit venue name, announcement banner, hero photo, and theme colors.</li>
+                                    <li><strong>Audit Log:</strong> Filterable before/after JSON trail of every staff and admin mutation.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ---------- Page Tab Switching ---------- */
+            var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+            var panels = Array.prototype.slice.call(document.querySelectorAll('.page-panel'));
+
+            function activatePage(pageId, updateHash) {
+                tabButtons.forEach(function (btn) {
+                    var match = btn.getAttribute('data-page') === pageId;
+                    btn.setAttribute('aria-selected', String(match));
+                });
+                panels.forEach(function (panel) {
+                    panel.classList.toggle('hidden', panel.id !== pageId);
+                });
+                if (updateHash) {
+                    history.replaceState(null, '', '#' + pageId);
+                }
+            }
+
+            tabButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    activatePage(btn.getAttribute('data-page'), true);
+                });
+            });
+
+            if (window.location.hash) {
+                var target = window.location.hash.slice(1);
+                if (document.getElementById(target)) {
+                    activatePage(target, false);
+                }
+            }
+
+            /* ---------- Role Filter ---------- */
+            var rolePills = Array.prototype.slice.call(document.querySelectorAll('.role-pill'));
+            rolePills.forEach(function (pill) {
+                pill.addEventListener('click', function () {
+                    var role = pill.getAttribute('data-role-filter');
+                    rolePills.forEach(function (p) { p.setAttribute('aria-pressed', String(p === pill)); });
+                    var firstVisible = null;
+                    tabButtons.forEach(function (btn) {
+                        var show = role === 'all' || btn.getAttribute('data-role') === role;
+                        btn.classList.toggle('hidden', !show);
+                        if (show && !firstVisible) { firstVisible = btn; }
+                    });
+                    if (firstVisible) {
+                        activatePage(firstVisible.getAttribute('data-page'), true);
+                    }
+                });
+            });
+
+            /* ---------- Mobile 390px / Desktop Toggle ---------- */
+            var frame = document.getElementById('preview-frame');
+            var viewportBtns = Array.prototype.slice.call(document.querySelectorAll('.viewport-btn'));
+            viewportBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var mode = btn.getAttribute('data-viewport');
+                    if (frame) { frame.setAttribute('data-mode', mode); }
+                    viewportBtns.forEach(function (b) {
+                        var active = b.getAttribute('data-viewport') === mode;
+                        b.setAttribute('aria-pressed', String(active));
+                        b.classList.toggle('bg-court', active);
+                        b.classList.toggle('text-on-court', active);
+                        b.classList.toggle('text-ink-soft', !active);
+                    });
+                });
+            });
+
+            /* ---------- Interactive /book Demo ---------- */
+            var simState = { dur: 60, pref: 'Any', slot: null, base: 0, paddles: 0 };
+            var endMap = {
+                '3:00 PM': { 60: '4:00 PM', 90: '4:30 PM', 120: '5:00 PM' },
+                '5:30 PM': { 60: '6:30 PM', 90: '7:00 PM', 120: '7:30 PM' },
+                '7:00 PM': { 60: '8:00 PM', 90: '8:30 PM', 120: '9:00 PM' }
+            };
+
+            function renderBookSim() {
+                document.querySelectorAll('.sim-slot').forEach(function (el) {
+                    var s = el.getAttribute('data-sim-slot');
+                    var b = Number(el.getAttribute('data-sim-base'));
+                    var price = Math.round(b * (simState.dur / 60));
+                    el.querySelector('.sim-end').textContent = endMap[s][simState.dur];
+                    el.querySelector('.sim-price').textContent = String(price);
+                    var prefLabel = el.querySelector('.sim-pref-label');
+                    if (prefLabel) { prefLabel.textContent = simState.pref; }
+                    var selected = simState.slot === s;
+                    el.classList.toggle('border-court', selected);
+                    el.classList.toggle('bg-ball', selected);
+                });
+
+                document.getElementById('sim-paddle-qty').textContent = String(simState.paddles);
+                var ctaBar = document.getElementById('sim-cta-bar');
+                if (simState.slot) {
+                    var courtTotal = Math.round(simState.base * (simState.dur / 60));
+                    var paddleTotal = simState.paddles * 100 * Math.ceil(simState.dur / 60);
+                    ctaBar.classList.remove('hidden');
+                    document.getElementById('sim-summary').textContent = simState.slot + ' (' + simState.dur + 'm, ' + simState.pref + ')';
+                    document.getElementById('sim-total').textContent = String(courtTotal + paddleTotal);
+                } else {
+                    ctaBar.classList.add('hidden');
+                }
+            }
+
+            document.querySelectorAll('.sim-dur').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    simState.dur = Number(btn.getAttribute('data-sim-dur'));
+                    document.querySelectorAll('.sim-dur').forEach(function (b) {
+                        var active = b === btn;
+                        b.classList.toggle('bg-court', active);
+                        b.classList.toggle('text-on-court', active);
+                        b.classList.toggle('border-court', active);
+                        b.classList.toggle('bg-card', !active);
+                        b.classList.toggle('text-ink', !active);
+                    });
+                    renderBookSim();
+                });
+            });
+
+            document.querySelectorAll('.sim-pref').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    simState.pref = btn.getAttribute('data-sim-pref');
+                    document.querySelectorAll('.sim-pref').forEach(function (b) {
+                        var active = b === btn;
+                        b.classList.toggle('bg-court', active);
+                        b.classList.toggle('text-on-court', active);
+                        b.classList.toggle('border-court', active);
+                        b.classList.toggle('bg-card', !active);
+                        b.classList.toggle('text-ink', !active);
+                    });
+                    renderBookSim();
+                });
+            });
+
+            document.querySelectorAll('.sim-slot').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    simState.slot = btn.getAttribute('data-sim-slot');
+                    simState.base = Number(btn.getAttribute('data-sim-base'));
+                    document.getElementById('sim-hold-msg').classList.add('hidden');
+                    renderBookSim();
+                });
+            });
+
+            document.getElementById('sim-paddle-inc').addEventListener('click', function () {
+                if (simState.paddles < 6) { simState.paddles++; renderBookSim(); }
+            });
+            document.getElementById('sim-paddle-dec').addEventListener('click', function () {
+                if (simState.paddles > 0) { simState.paddles--; renderBookSim(); }
+            });
+            document.getElementById('sim-hold-btn').addEventListener('click', function () {
+                var msg = document.getElementById('sim-hold-msg');
+                msg.textContent = 'Demo hold created! Court auto-assigned for ' + simState.slot + ' (' + simState.dur + ' min). Next step on live app: GCash/Maya proof upload (/bookings/{token}/pay).';
+                msg.classList.remove('hidden');
+            });
+
+            /* ---------- Interactive Front Desk Demos ---------- */
+            var checkedIn = false;
+            document.getElementById('sim-checkin-btn').addEventListener('click', function () {
+                checkedIn = true;
+                document.getElementById('sim-cal-badge').textContent = 'Checked In';
+                document.getElementById('sim-cal-status').textContent = 'Checked In';
+            });
+            document.getElementById('sim-extend-btn').addEventListener('click', function () {
+                document.getElementById('sim-cal-status').textContent = (checkedIn ? 'Checked In' : 'Confirmed') + ' (+30m extended)';
+            });
+
+            document.getElementById('sim-verify-btn').addEventListener('click', function () {
+                var badge = document.getElementById('sim-pay-badge');
+                badge.textContent = 'Verified';
+                badge.className = 'rounded-full bg-ball text-on-ball px-2.5 py-0.5 text-xs font-bold uppercase';
+            });
+            document.getElementById('sim-reject-btn').addEventListener('click', function () {
+                var badge = document.getElementById('sim-pay-badge');
+                badge.textContent = 'Rejected';
+                badge.className = 'rounded-full bg-mist text-ink px-2.5 py-0.5 text-xs font-bold uppercase';
+            });
+
+            var rentalStep = 0;
+            var rentalBtn = document.getElementById('sim-rental-btn');
+            var rentalStatus = document.getElementById('sim-rental-status');
+            rentalBtn.addEventListener('click', function () {
+                rentalStep = (rentalStep + 1) % 3;
+                if (rentalStep === 1) {
+                    rentalStatus.textContent = 'Out';
+                    rentalBtn.textContent = 'Return Gear';
+                } else if (rentalStep === 2) {
+                    rentalStatus.textContent = 'Returned';
+                    rentalBtn.textContent = 'Reset Demo';
+                } else {
+                    rentalStatus.textContent = 'Reserved';
+                    rentalBtn.textContent = 'Issue Gear';
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

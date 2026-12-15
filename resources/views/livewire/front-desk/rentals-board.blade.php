@@ -23,7 +23,7 @@
             <button
                 type="button"
                 wire:click="openWalkInModal"
-                class="min-h-11 inline-flex items-center justify-center rounded-full bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]"
+                class="min-h-11 inline-flex items-center justify-center rounded-full bg-[var(--court)] px-4 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150"
             >
                 New Walk-In Rental
             </button>
