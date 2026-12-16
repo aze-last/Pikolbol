@@ -21,6 +21,7 @@ class CustomerAvailabilityService
 {
     public function __construct(
         private SettingService $settings,
+        private ?PricingService $pricing = null,
     ) {}
 
     /**
@@ -309,28 +310,16 @@ class CustomerAvailabilityService
         Collection $rules,
         int $defaultRate
     ): int {
-        $total = 0;
+        $pricing = $this->pricing ?? app(PricingService::class);
 
-        for ($elapsed = 0; $elapsed < $durationMinutes; $elapsed += $slotMinutes) {
-            $cursor = $startManila->addMinutes($elapsed);
-            $time = $cursor->format('H:i');
-            $step = min($slotMinutes, $durationMinutes - $elapsed);
-
-            $rate = $defaultRate;
-            foreach ($rules as $rule) {
-                if ($rule->court_id !== null && $rule->court_id !== $court->id) {
-                    continue;
-                }
-                if ($rule->start_time <= $time && $rule->end_time > $time) {
-                    $rate = (int) $rule->price_per_hour_centavos;
-                    break;
-                }
-            }
-
-            $total += intdiv($rate * $step, 60);
-        }
-
-        return $total;
+        return $pricing->quoteRangeFromRules(
+            $court,
+            $startManila,
+            $durationMinutes,
+            $slotMinutes,
+            $rules,
+            $defaultRate
+        );
     }
 
     /**

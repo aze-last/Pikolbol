@@ -80,7 +80,9 @@ class PayBooking extends Component
 
         $amountDue = max(0, $booking->total_centavos - $booking->paid_centavos);
         if ($amountDue <= 0) {
-            $amountDue = $booking->total_centavos;
+            $this->paymentError = 'This booking is already paid.';
+
+            return;
         }
 
         try {
@@ -113,10 +115,9 @@ class PayBooking extends Component
             ? max(0, (int) now('UTC')->diffInSeconds($booking->hold_expires_at, false))
             : 0;
 
-        $qrPath = (string) $settings->get('payment_qr_path', '');
-        $venueQrUrl = $qrPath !== '' && Storage::disk('public')->exists($qrPath)
-            ? Storage::disk('public')->url($qrPath)
-            : null;
+        $qrPath = trim((string) $settings->get('payment_qr_path', ''));
+        $hasQr = $qrPath !== '' && (Storage::disk('local')->exists($qrPath) || Storage::disk('public')->exists($qrPath));
+        $venueQrUrl = $hasQr ? route('customer.payment-qr') : null;
 
         return view('livewire.customer.pay-booking', [
             'booking' => $booking,

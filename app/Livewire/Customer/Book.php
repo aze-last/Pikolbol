@@ -19,8 +19,8 @@ use App\Services\RentalService;
 use App\Services\SettingService;
 use App\Services\SiteSettingService;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -331,6 +331,15 @@ class Book extends Component
             return;
         }
 
+        if (! auth()->check()) {
+            // Reservations require an account. Stash the selection so the
+            // customer resumes exactly where they left off after logging in.
+            $this->stashPendingReservation();
+            $this->redirect(route('login', absolute: false), navigate: false);
+
+            return;
+        }
+
         $validated = $this->validate([
             'selectedStartAt' => ['required', 'string'],
             'durationMinutes' => ['required', 'integer'],
@@ -341,15 +350,6 @@ class Book extends Component
             'customerName.required' => 'Please enter your name.',
             'customerPhone.required' => 'Please enter your mobile number.',
         ]);
-
-        if (! auth()->check()) {
-            // Reservations require an account. Stash the selection so the
-            // customer resumes exactly where they left off after logging in.
-            $this->stashPendingReservation();
-            $this->redirect(route('login', absolute: false), navigate: false);
-
-            return;
-        }
 
         $preferenceEnum = $this->courtPreferenceEnum();
         $startUtc = CarbonImmutable::parse($validated['selectedStartAt'])->utc();
@@ -396,11 +396,7 @@ class Book extends Component
                 return $created;
             });
 
-            if (Route::has('customer.pay')) {
-                $this->redirectRoute('customer.pay', ['token' => $booking->public_token], navigate: false);
-            } else {
-                session()->flash('held_token', $booking->public_token);
-            }
+            $this->redirectRoute('customer.pay', ['token' => $booking->public_token], navigate: false);
         } catch (SlotConflictException) {
             $this->conflictError = 'That time was just taken — pick a nearby time below.';
             $this->nearestAlternatives = $availability->nearestAlternatives($startUtc, $duration, $preferenceEnum, 4);
@@ -448,7 +444,7 @@ class Book extends Component
         $totalCourts = Court::query()->where('is_active', true)->count();
 
         $occupying = Booking::query()
-            ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::CheckedIn, BookingStatus::PendingVerification, BookingStatus::PendingPayment])
+            ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::CheckedIn])
             ->where('start_at', '<=', $nowUtc)
             ->where('end_at', '>', $nowUtc)
             ->get(['id', 'court_id', 'customer_name', 'end_at']);
@@ -483,8 +479,12 @@ class Book extends Component
             $hasOpenings = false;
 
             try {
-                $probe = $availability->dayAvailability($dateStr, $this->durationMinutes, $preferenceEnum);
-                $hasOpenings = $probe['first_available'] !== null;
+                $cacheKey = sprintf('book:chip:%s:%d:%s', $dateStr, $this->durationMinutes, $this->preference);
+                $hasOpenings = Cache::remember($cacheKey, now()->addSeconds(45), function () use ($availability, $dateStr, $preferenceEnum): bool {
+                    $probe = $availability->dayAvailability($dateStr, $this->durationMinutes, $preferenceEnum);
+
+                    return $probe['first_available'] !== null;
+                });
             } catch (BookingRuleException) {
                 $hasOpenings = false;
             }
@@ -628,9 +628,15 @@ class Book extends Component
         };
     }
 
+    private ?bool $tablesReadyCache = null;
+
     private function tablesReady(): bool
     {
-        return Schema::hasTable('courts')
+        if ($this->tablesReadyCache !== null) {
+            return $this->tablesReadyCache;
+        }
+
+        return $this->tablesReadyCache = Schema::hasTable('courts')
             && Schema::hasTable('settings')
             && Schema::hasTable('operating_hours');
     }

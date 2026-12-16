@@ -16,4 +16,9 @@ class RentalPolicy
     {
         return $user->is_active && $user->isStaffOrAdmin();
     }
+
+    public function attachToBooking(User $user): bool
+    {
+        return $user->is_active && $user->isStaffOrAdmin();
+    }
 }

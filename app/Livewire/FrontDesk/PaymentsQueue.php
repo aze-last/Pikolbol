@@ -10,10 +10,13 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.admin')]
 class PaymentsQueue extends Component
 {
+    use WithPagination;
+
     public string $statusFilter = 'pending';
 
     public string $search = '';
@@ -29,6 +32,16 @@ class PaymentsQueue extends Component
     public string $refundReason = '';
 
     public ?string $queueError = null;
+
+    public function updatedStatusFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
 
     public function authorizeStaff(): void
     {
@@ -185,7 +198,7 @@ class PaymentsQueue extends Component
         $payments = $query
             ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
             ->latest()
-            ->get();
+            ->paginate(25);
 
         $pendingCount = Payment::query()
             ->where('status', PaymentStatus::Pending)

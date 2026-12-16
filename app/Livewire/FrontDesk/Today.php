@@ -69,6 +69,7 @@ class Today extends Component
             'upcomingBookings' => (clone $todayBookings)
                 ->with('court')
                 ->orderBy('start_at')
+                ->limit(100)
                 ->get(),
             'recentActivity' => $recentActivity,
         ]);

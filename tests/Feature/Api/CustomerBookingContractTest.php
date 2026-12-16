@@ -314,4 +314,30 @@ class CustomerBookingContractTest extends TestCase
             'phone' => 'bad-phone',
         ])->assertStatus(429);
     }
+
+    public function test_public_payment_rejects_amount_exceeding_outstanding_balance(): void
+    {
+        Storage::fake('local');
+        Court::create(['name' => 'Court 1', 'type' => CourtType::Indoor, 'sort_order' => 1, 'is_active' => true]);
+
+        $booking = app(BookingService::class)->createBooking([
+            'customer_name' => 'Overpay Tester',
+            'customer_phone' => '09171234567',
+            'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
+            'duration_minutes' => 60,
+            'source' => BookingSource::Online,
+        ]);
+
+        $proof = UploadedFile::fake()->image('receipt.png', 300, 500);
+
+        $this->post("/api/v1/bookings/{$booking->public_token}/payment", [
+            'method' => 'gcash',
+            'amount_centavos' => $booking->total_centavos + 1000,
+            'proof' => $proof,
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonPath('balance_centavos', $booking->total_centavos);
+
+        $this->assertSame(0, $booking->payments()->count());
+    }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Customer\BookingIcsController;
+use App\Http\Controllers\Customer\VenuePaymentQrController;
 use App\Http\Controllers\PaymentProofController;
 use App\Livewire\Admin\AuditLogIndex;
 use App\Livewire\Admin\CourtsIndex;
@@ -48,6 +49,7 @@ Route::get('/book', Book::class)->name('customer.book');
 Route::get('/open-play', OpenPlayBoard::class)->name('customer.open-play');
 Route::get('/find-booking', FindBooking::class)->name('customer.find');
 Route::get('/venue', VenueInfo::class)->name('customer.venue');
+Route::get('/venue/payment-qr', VenuePaymentQrController::class)->name('customer.payment-qr');
 Route::get('/profile', Profile::class)->middleware('auth')->name('customer.profile');
 Route::get('/bookings/{token}/pay', PayBooking::class)->name('customer.pay');
 Route::get('/bookings/{token}/calendar.ics', BookingIcsController::class)->name('customer.ics');

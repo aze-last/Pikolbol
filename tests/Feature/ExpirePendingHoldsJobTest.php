@@ -11,6 +11,7 @@ use App\Models\Booking;
 use App\Models\BookingSlot;
 use App\Models\Court;
 use App\Models\Setting;
+use App\Services\BookingService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -112,5 +113,36 @@ class ExpirePendingHoldsJobTest extends TestCase
 
         // Check expression is '* * * * *'
         $this->assertEquals('* * * * *', $events->expression);
+    }
+
+    public function test_expire_hold_skips_booking_that_already_transitioned_to_pending_verification(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC'));
+
+        $court = Court::create([
+            'name' => 'Court 1',
+            'type' => CourtType::Indoor,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $staleBooking = Booking::factory()->create([
+            'status' => BookingStatus::PendingPayment,
+            'source' => BookingSource::Online,
+            'hold_expires_at' => '2026-01-13 00:59:00',
+            'court_id' => $court->id,
+        ]);
+
+        BookingSlot::create(['booking_id' => $staleBooking->id, 'court_id' => $court->id, 'slot_start' => '2026-01-13 02:00:00']);
+        BookingSlot::create(['booking_id' => $staleBooking->id, 'court_id' => $court->id, 'slot_start' => '2026-01-13 02:30:00']);
+
+        // Simulate concurrent payment submission updating DB while $staleBooking remains PendingPayment in memory
+        Booking::whereKey($staleBooking->id)->update(['status' => BookingStatus::PendingVerification->value]);
+
+        app(BookingService::class)->expireHold($staleBooking);
+
+        $fresh = $staleBooking->fresh();
+        $this->assertSame(BookingStatus::PendingVerification, $fresh->status);
+        $this->assertSame(2, $fresh->slots()->count());
     }
 }

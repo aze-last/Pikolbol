@@ -122,6 +122,31 @@ class BookHomeTest extends TestCase
             ->assertSee('60 min');
     }
 
+    public function test_occupancy_does_not_show_unverified_holds_as_in_play(): void
+    {
+        Booking::factory()->create([
+            'court_id' => $this->courtIndoor->id,
+            'start_at' => CarbonImmutable::parse('2026-01-12 00:00:00', 'UTC'),
+            'end_at' => CarbonImmutable::parse('2026-01-12 01:00:00', 'UTC'),
+            'status' => BookingStatus::PendingPayment,
+            'customer_name' => 'Unpaid Hold',
+        ]);
+
+        Booking::factory()->create([
+            'court_id' => $this->courtOutdoor->id,
+            'start_at' => CarbonImmutable::parse('2026-01-12 00:00:00', 'UTC'),
+            'end_at' => CarbonImmutable::parse('2026-01-12 01:00:00', 'UTC'),
+            'status' => BookingStatus::PendingVerification,
+            'customer_name' => 'Pending Verify',
+        ]);
+
+        $this->get(route('customer.book'))
+            ->assertOk()
+            ->assertDontSee('In play')
+            ->assertDontSee('Group Unpaid')
+            ->assertDontSee('Group Pending');
+    }
+
     public function test_customer_can_select_time_attach_rental_and_hold_court_in_two_fields(): void
     {
         $player = User::factory()->create();

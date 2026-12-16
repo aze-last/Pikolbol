@@ -23,7 +23,7 @@ class Booking extends Model
 
         static::creating(function ($booking) {
             if (empty($booking->public_token)) {
-                $booking->public_token = Str::random(40);
+                $booking->public_token = (string) Str::ulid().Str::random(14);
             }
         });
     }

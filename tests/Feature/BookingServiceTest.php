@@ -540,6 +540,49 @@ class BookingServiceTest extends TestCase
         $this->assertCount(0, $walkIn->slots);
     }
 
+    public function test_move_recomputes_total_centavos_when_moving_to_different_price_window(): void
+    {
+        $this->seedSettings();
+        $this->travelTo(CarbonImmutable::parse('2026-01-12 00:00:00', 'UTC'));
+
+        $court = Court::create(['name' => 'Court 1', 'type' => CourtType::Indoor, 'sort_order' => 1, 'is_active' => true]);
+
+        // Peak rule: 18:00-21:00 Manila = 500 PHP/hr (50000 centavos)
+        PriceRule::create([
+            'name' => 'Evening Peak',
+            'court_id' => $court->id,
+            'day_of_week' => null,
+            'start_time' => '18:00',
+            'end_time' => '21:00',
+            'price_per_hour_centavos' => 50000,
+            'priority' => 10,
+        ]);
+
+        $staff = User::factory()->staff()->create();
+        $service = app(BookingService::class);
+
+        // Create off-peak booking at 10:00 Manila (02:00 UTC) -> 30000 centavos
+        $booking = $service->createBooking([
+            'customer_name' => 'Move Price Test',
+            'customer_phone' => '09171234567',
+            'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
+            'duration_minutes' => 60,
+            'source' => BookingSource::Staff,
+            'court_id' => $court->id,
+        ], $staff);
+        $this->assertSame(30000, $booking->total_centavos);
+
+        // Move into peak 18:00 Manila (10:00 UTC) -> should reprice to 50000 centavos
+        $moved = $service->move(
+            $booking,
+            $court,
+            CarbonImmutable::parse('2026-01-13 10:00:00', 'UTC'),
+            $staff
+        );
+
+        $this->assertSame(50000, $moved->total_centavos);
+    }
+
     private function seedSettings(): void
     {
         $settings = [

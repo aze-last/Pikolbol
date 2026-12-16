@@ -180,6 +180,12 @@
                 </article>
             @endforeach
         </div>
+
+        @if ($payments->hasPages())
+            <div class="pt-2">
+                {{ $payments->links() }}
+            </div>
+        @endif
     @endif
 
     @if ($previewPayment)

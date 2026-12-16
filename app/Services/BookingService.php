@@ -356,7 +356,7 @@ class BookingService
 
         $lastConflict = null;
 
-        foreach ($candidateCourts->take(2) as $court) {
+        foreach ($candidateCourts->take(5) as $court) {
             $this->assertWindowOpen($court, $startUtc, $startUtc->copy()->addMinutes($durationMinutes));
 
             $totalCentavos = $this->pricing->quoteRangeCentavos(
@@ -552,6 +552,8 @@ class BookingService
             $actor,
             $durationMinutes
         ) {
+            $previousTotal = $booking->total_centavos;
+
             // Delete old slots
             $booking->slots()->delete();
             $booking->unsetRelation('slots');
@@ -560,14 +562,25 @@ class BookingService
             // which rolls back transaction
             $this->reserveSlots($booking, $targetCourt, $start, $durationMinutes);
 
-            // Update booking court_id, start_at, end_at
+            // Update booking court_id, start_at, end_at and recompute price for the new window
             $booking->court_id = $targetCourt->id;
             $booking->start_at = $start;
             $booking->end_at = $end;
+            $booking->total_centavos = $this->pricing->quoteRangeCentavos(
+                $targetCourt,
+                $start,
+                $durationMinutes
+            );
             $booking->save();
 
             // Log booking.moved via AuditLogger
-            $this->audit->log($actor, 'booking.moved', $booking);
+            $this->audit->log(
+                $actor,
+                'booking.moved',
+                $booking,
+                ['total_centavos' => $previousTotal],
+                ['total_centavos' => $booking->total_centavos]
+            );
 
             return $booking->fresh(['court', 'slots']);
         });
@@ -671,20 +684,30 @@ class BookingService
 
     public function expireHold(Booking $booking): Booking
     {
-        if ($booking->status !== BookingStatus::PendingPayment) {
-            throw new BookingRuleException('Booking must be in PendingPayment status to expire hold');
-        }
+        $expired = DB::transaction(function () use ($booking): ?Booking {
+            $locked = Booking::query()
+                ->whereKey($booking->id)
+                ->where('status', BookingStatus::PendingPayment)
+                ->lockForUpdate()
+                ->first();
 
-        $booking->status = BookingStatus::Expired;
-        $booking->save();
+            if ($locked === null) {
+                return null;
+            }
 
-        // Delete slots
-        $booking->slots()->delete();
-        $booking->unsetRelation('slots');
+            $locked->status = BookingStatus::Expired;
+            $locked->save();
 
-        // Log booking.expired with $actor = null
-        $this->audit->log(null, 'booking.expired', $booking);
+            // Delete slots
+            $locked->slots()->delete();
+            $locked->unsetRelation('slots');
 
-        return $booking;
+            // Log booking.expired with $actor = null
+            $this->audit->log(null, 'booking.expired', $locked);
+
+            return $locked;
+        });
+
+        return $expired ?? ($booking->fresh() ?? $booking);
     }
 }

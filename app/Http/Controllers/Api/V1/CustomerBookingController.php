@@ -58,6 +58,13 @@ class CustomerBookingController extends Controller
         $balanceCentavos = max(0, $booking->total_centavos - $booking->paid_centavos);
         $amountCentavos = (int) ($validated['amount_centavos'] ?? $balanceCentavos);
 
+        if ($amountCentavos > $balanceCentavos) {
+            return response()->json([
+                'message' => 'Amount exceeds the outstanding balance.',
+                'balance_centavos' => $balanceCentavos,
+            ], 422);
+        }
+
         try {
             $payment = $gateway->submitProof(
                 booking: $booking,

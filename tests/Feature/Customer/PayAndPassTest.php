@@ -174,4 +174,37 @@ class PayAndPassTest extends TestCase
         $this->assertSame(BookingStatus::Cancelled, $booking->fresh()->status);
         $this->assertCount(0, BookingSlot::where('booking_id', $booking->id)->get());
     }
+
+    public function test_pay_screen_displays_and_serves_venue_payment_qr_from_local_disk(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $qrFile = UploadedFile::fake()->image('venue-qr.png', 300, 300);
+        $qrPath = $qrFile->store('payment-qr', 'local');
+        Setting::updateOrCreate(['key' => 'payment_qr_path'], ['value' => $qrPath]);
+
+        $player = User::factory()->player()->create();
+        $booking = app(BookingService::class)->createBooking([
+            'customer_name' => $player->name,
+            'customer_phone' => '09173333333',
+            'start_at' => CarbonImmutable::parse('2026-01-13 03:00:00', 'UTC'),
+            'duration_minutes' => 60,
+            'source' => BookingSource::Online,
+        ], $player);
+
+        $this->actingAs($player)
+            ->get(route('customer.pay', ['token' => $booking->public_token]))
+            ->assertOk()
+            ->assertSee('Venue payment QR')
+            ->assertSee('Save QR')
+            ->assertSee(route('customer.payment-qr'), false);
+
+        $this->get(route('customer.payment-qr'))
+            ->assertOk();
+
+        $download = $this->get(route('customer.payment-qr', ['download' => 1]));
+        $download->assertOk();
+        $this->assertStringContainsString('attachment', (string) $download->headers->get('content-disposition'));
+    }
 }

@@ -14,6 +14,7 @@ use App\Models\Booking;
 use App\Models\BookingRental;
 use App\Models\Court;
 use App\Models\OperatingHour;
+use App\Models\Payment;
 use App\Models\RentalItem;
 use App\Services\BookingService;
 use App\Services\RentalService;
@@ -246,6 +247,11 @@ class Calendar extends Component
         $booking = $this->findSelectedBooking();
         Gate::authorize('move', $booking);
 
+        $this->validate([
+            'moveCourtId' => 'required|integer|exists:courts,id',
+            'moveStartTime' => 'required|string',
+        ]);
+
         $court = Court::findOrFail((int) $this->moveCourtId);
         $startUtc = CarbonImmutable::parse($this->date.' '.$this->moveStartTime, 'Asia/Manila')->utc();
 
@@ -307,6 +313,7 @@ class Calendar extends Component
     public function recordPayment(PaymentGateway $gateway): void
     {
         $this->authorizeStaff();
+        Gate::authorize('record', Payment::class);
 
         $this->validate([
             'paymentMethod' => 'required|in:gcash,maya,bank,cash',
@@ -345,6 +352,7 @@ class Calendar extends Component
     public function attachRental(RentalService $rentals): void
     {
         $this->authorizeStaff();
+        Gate::authorize('attachToBooking', BookingRental::class);
 
         $this->validate([
             'rentalItemId' => 'required|integer|exists:rental_items,id',
@@ -479,6 +487,7 @@ class Calendar extends Component
                 ->where('subject_type', Booking::class)
                 ->where('subject_id', $this->selectedBookingId)
                 ->latest()
+                ->limit(50)
                 ->get();
         }
 

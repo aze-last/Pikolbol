@@ -31,7 +31,7 @@ class FindBooking extends Component
 
         $validated = $this->validate([
             'phone' => ['required', 'string', 'max:30'],
-            'reference' => ['required', 'string', 'min:4', 'max:64'],
+            'reference' => ['required', 'string', 'min:6', 'max:64'],
         ], [
             'phone.required' => 'Please enter your mobile number.',
             'reference.required' => 'Please enter your booking pass reference.',
