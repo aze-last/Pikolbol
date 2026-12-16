@@ -147,6 +147,27 @@ class BookHomeTest extends TestCase
             ->assertDontSee('Group Pending');
     }
 
+    public function test_landing_page_uses_admin_announcement_banner_setting(): void
+    {
+        SiteSetting::updateOrCreate(
+            ['key' => 'announcement_banner'],
+            ['value' => 'Holiday Tournament this Saturday 8 AM!']
+        );
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Holiday Tournament this Saturday 8 AM!');
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'announcement_banner'],
+            ['value' => '']
+        );
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('id="landing-announcement"', false);
+    }
+
     public function test_customer_can_select_time_attach_rental_and_hold_court_in_two_fields(): void
     {
         $player = User::factory()->create();

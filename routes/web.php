@@ -30,19 +30,45 @@ use App\Livewire\FrontDesk\OpenPlayIndex;
 use App\Livewire\FrontDesk\PaymentsQueue;
 use App\Livewire\FrontDesk\RentalsBoard;
 use App\Livewire\FrontDesk\Today;
+use App\Services\SiteSettingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/', function (): Response {
     $landingPath = public_path('landing.html');
 
     abort_unless(is_file($landingPath), 404);
 
-    return response((string) file_get_contents($landingPath), 200, [
+    $html = (string) file_get_contents($landingPath);
+    $announcement = null;
+
+    try {
+        if (Schema::hasTable('site_settings')) {
+            $branding = app(SiteSettingService::class)->all();
+            $announcement = trim((string) ($branding['announcement_banner'] ?? ''));
+        }
+    } catch (Throwable) {
+        $announcement = null;
+    }
+
+    if ($announcement !== null) {
+        $replacement = $announcement !== ''
+            ? '<div id="landing-announcement" class="bg-court text-on-court text-center py-2 px-page-margin"><p id="landing-announcement-text" class="font-label text-label-sm">'.e($announcement).'</p></div>'
+            : '';
+        $html = (string) preg_replace(
+            '/<!-- ANNOUNCEMENT_BAR_START -->.*?<!-- ANNOUNCEMENT_BAR_END -->/s',
+            $replacement,
+            $html
+        );
+    }
+
+    return response($html, 200, [
         'Content-Type' => 'text/html; charset=UTF-8',
+        'Cache-Control' => 'no-store, no-cache, must-revalidate',
     ]);
 })->name('home');
 Route::get('/book', Book::class)->name('customer.book');

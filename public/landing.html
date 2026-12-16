@@ -26,12 +26,13 @@
 
     <div class="min-h-[100dvh] flex flex-col">
 
-        <!-- Announcement Bar -->
-        <div class="bg-court text-on-court text-center py-2 px-page-margin">
-            <p class="font-label text-label-sm">
+        <!-- ANNOUNCEMENT_BAR_START -->
+        <div id="landing-announcement" class="bg-court text-on-court text-center py-2 px-page-margin">
+            <p id="landing-announcement-text" class="font-label text-label-sm">
                 Open Play tonight 6&ndash;8 PM &bull; &#8369;250 drop-in &bull; Covered &amp; outdoor courts open daily
             </p>
         </div>
+        <!-- ANNOUNCEMENT_BAR_END -->
 
         <!-- Sticky Site Navigation -->
         <header class="sticky top-0 z-30 site-chrome border-b border-line/70">
@@ -46,8 +47,6 @@
                 <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
                     <a href="#amenities"
                         class="min-h-12 inline-flex items-center font-label text-label-md text-ink transition-colors duration-state-change ease-state-change hover:text-sky-ink">Facilities</a>
-                    <a href="#pricing"
-                        class="min-h-12 inline-flex items-center font-label text-label-md text-ink transition-colors duration-state-change ease-state-change hover:text-sky-ink">Membership</a>
                     <a href="#faq"
                         class="min-h-12 inline-flex items-center font-label text-label-md text-ink transition-colors duration-state-change ease-state-change hover:text-sky-ink">FAQ</a>
                     <a href="/find-booking"
@@ -82,9 +81,6 @@
                     <ul class="space-y-1">
                         <li><a href="#amenities"
                                 class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">Facilities</a>
-                        </li>
-                        <li><a href="#pricing"
-                                class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">Membership</a>
                         </li>
                         <li><a href="#faq"
                                 class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist active:scale-[0.99] transition-[transform,background-color] duration-150 ease-state-change">FAQ</a>
@@ -327,61 +323,6 @@
                             <p class="font-label text-label-md text-ink">Nico Tan</p>
                             <p class="font-label text-label-sm text-ink-soft">4.0 DUPR &bull; Salcedo</p>
                         </div>
-                    </article>
-                </div>
-            </section>
-
-            <!-- 3-Tier Membership Pricing -->
-            <section id="pricing"
-                class="px-gutter-lg lg:px-gutter-xl max-w-7xl mx-auto w-full flex flex-col gap-gutter-lg scroll-mt-20">
-                <div class="text-center max-w-xl mx-auto" data-reveal>
-                    <h2 class="font-headline text-headline-lg text-ink">Simple club pricing</h2>
-                    <p class="font-body text-body-lg text-ink-soft">Play pay-as-you-go or unlock member perks.</p>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg" data-reveal-group>
-                    <article
-                        class="bg-paper rounded-xl border border-line p-gutter-xl flex flex-col justify-between gap-gutter-lg">
-                        <div class="flex flex-col gap-2">
-                            <span class="font-label text-label-md text-ink-soft">Pay-as-you-play</span>
-                            <p class="font-headline text-headline-lg text-ink tabular-nums">&#8369;0 <span
-                                    class="font-body text-body-md text-ink-soft">/ mo</span></p>
-                            <p class="font-body text-body-md text-ink-soft">Book courts from &#8369;350/hr with zero
-                                membership commitment.</p>
-                        </div>
-                        <a href="/book"
-                            class="inline-flex items-center justify-center min-h-12 px-5 rounded-full bg-mist text-ink border border-line hover:border-court font-label text-label-md transition-[transform,border-color] duration-150 ease-state-change active:scale-[0.97]">Book
-                            now</a>
-                    </article>
-
-                    <article
-                        class="bg-court text-on-court rounded-xl border border-court p-gutter-xl flex flex-col justify-between gap-gutter-lg">
-                        <div class="flex flex-col gap-2">
-                            <span
-                                class="inline-flex self-start px-3 py-1 rounded-full bg-ball text-on-ball font-label text-label-sm">Most
-                                Popular</span>
-                            <span class="font-label text-label-md text-on-court/80">Social Club</span>
-                            <p class="font-headline text-headline-lg text-on-court tabular-nums">&#8369;1,490 <span
-                                    class="font-body text-body-md text-on-court/70">/ mo</span></p>
-                            <p class="font-body text-body-md text-on-court/90">4 Open Play passes/month, 10% off court
-                                bookings, free paddle rentals.</p>
-                        </div>
-                        <a href="/book"
-                            class="inline-flex items-center justify-center min-h-12 px-5 rounded-full bg-ball text-on-ball font-label text-label-md hover:opacity-90 transition-[transform,opacity] duration-150 ease-state-change active:scale-[0.97]">Get
-                            Exclusive Access</a>
-                    </article>
-
-                    <article
-                        class="bg-paper rounded-xl border border-line p-gutter-xl flex flex-col justify-between gap-gutter-lg">
-                        <div class="flex flex-col gap-2">
-                            <span class="font-label text-label-md text-ink-soft">All-Access Pro</span>
-                            <p class="font-headline text-headline-lg text-ink tabular-nums">&#8369;2,990 <span
-                                    class="font-body text-body-md text-ink-soft">/ mo</span></p>
-                            <p class="font-body text-body-md text-ink-soft">Unlimited Open Play, 20% off private courts,
-                                priority 14-day booking.</p>
-                        </div>
-                        <a href="/book"
-                            class="inline-flex items-center justify-center min-h-12 px-5 rounded-full bg-mist text-ink border border-line hover:border-court font-label text-label-md transition-[transform,border-color] duration-150 ease-state-change active:scale-[0.97]">Join
-                            All-Access</a>
                     </article>
                 </div>
             </section>
