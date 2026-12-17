@@ -42,6 +42,19 @@
                 </div>
 
                 <div>
+                    <label for="heroSubtitle" class="block text-sm font-medium text-[var(--ink)]">Hero subtitle</label>
+                    <textarea
+                        id="heroSubtitle"
+                        wire:model="heroSubtitle"
+                        rows="2"
+                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
+                    ></textarea>
+                    @error('heroSubtitle')
+                        <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
                     <label for="announcementBanner" class="block text-sm font-medium text-[var(--ink)]">Announcement banner</label>
                     <input
                         id="announcementBanner"

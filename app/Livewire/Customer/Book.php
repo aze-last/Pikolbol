@@ -25,9 +25,11 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
+#[Title('Book a Court — Pikolbol')]
 class Book extends Component
 {
     public string $selectedDate = '';

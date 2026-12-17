@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['session_id', 'user_id', 'status', 'payment_id', 'paid_centavos'])]
+#[Fillable(['session_id', 'user_id', 'guest_name', 'guest_phone', 'guest_skill_level', 'status', 'payment_id', 'paid_centavos'])]
 class OpenPlaySignup extends Model
 {
     use HasFactory;
@@ -18,6 +18,7 @@ class OpenPlaySignup extends Model
         return [
             'status' => OpenPlaySignupStatus::class,
             'paid_centavos' => 'integer',
+            'guest_skill_level' => 'decimal:1',
         ];
     }
 

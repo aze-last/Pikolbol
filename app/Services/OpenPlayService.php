@@ -10,6 +10,7 @@ use App\Models\Court;
 use App\Models\OpenPlaySession;
 use App\Models\OpenPlaySignup;
 use App\Models\User;
+use App\Support\PhoneNormalizer;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -198,6 +199,89 @@ class OpenPlayService
             ]);
 
             return $signup->fresh(['session', 'user']);
+        });
+    }
+
+    public function joinGuest(
+        OpenPlaySession $session,
+        string $name,
+        string $phone,
+        ?float $skillLevel = null
+    ): OpenPlaySignup {
+        $trimmedName = trim($name);
+        if ($trimmedName === '') {
+            throw new OpenPlayRuleException('Please enter your name.');
+        }
+
+        try {
+            $normalizedPhone = (new PhoneNormalizer)->normalize($phone);
+        } catch (\InvalidArgumentException) {
+            throw new OpenPlayRuleException('Please enter a valid PH mobile number.');
+        }
+
+        return DB::transaction(function () use ($session, $trimmedName, $normalizedPhone, $skillLevel): OpenPlaySignup {
+            $lockedSession = OpenPlaySession::query()->lockForUpdate()->findOrFail($session->id);
+
+            if ($lockedSession->status !== OpenPlaySessionStatus::Scheduled) {
+                throw new OpenPlayRuleException('This open play session is no longer open.');
+            }
+
+            if ($lockedSession->end_at->isPast()) {
+                throw new OpenPlayRuleException('This open play session has already ended.');
+            }
+
+            if ($lockedSession->min_skill !== null || $lockedSession->max_skill !== null) {
+                if ($skillLevel === null) {
+                    throw new OpenPlayRuleException(
+                        'Please enter your skill level (session requires '.$lockedSession->skillRangeLabel().').'
+                    );
+                }
+
+                if ($lockedSession->min_skill !== null && $skillLevel < (float) $lockedSession->min_skill) {
+                    throw new OpenPlayRuleException('Your skill level is below the session minimum ('.$lockedSession->skillRangeLabel().').');
+                }
+                if ($lockedSession->max_skill !== null && $skillLevel > (float) $lockedSession->max_skill) {
+                    throw new OpenPlayRuleException('Your skill level exceeds the session maximum ('.$lockedSession->skillRangeLabel().').');
+                }
+            }
+
+            $existing = OpenPlaySignup::query()
+                ->where('session_id', $lockedSession->id)
+                ->where('guest_phone', $normalizedPhone)
+                ->first();
+
+            if ($existing !== null && $existing->status->occupiesSpot()) {
+                throw new OpenPlayRuleException('This mobile number is already registered for this session.');
+            }
+
+            if ($lockedSession->spotsLeft() <= 0) {
+                throw new OpenPlayRuleException('This open play session is full.');
+            }
+
+            if ($existing !== null) {
+                $existing->guest_name = $trimmedName;
+                $existing->guest_skill_level = $skillLevel;
+                $existing->status = OpenPlaySignupStatus::Joined;
+                $existing->save();
+                $signup = $existing;
+            } else {
+                $signup = OpenPlaySignup::create([
+                    'session_id' => $lockedSession->id,
+                    'user_id' => null,
+                    'guest_name' => $trimmedName,
+                    'guest_phone' => $normalizedPhone,
+                    'guest_skill_level' => $skillLevel,
+                    'status' => OpenPlaySignupStatus::Joined,
+                    'paid_centavos' => 0,
+                ]);
+            }
+
+            $this->audit->log(null, 'open_play.guest_joined', $signup, null, [
+                'session_id' => $lockedSession->id,
+                'guest_phone' => $normalizedPhone,
+            ]);
+
+            return $signup->fresh(['session']);
         });
     }
 

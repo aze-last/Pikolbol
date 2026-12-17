@@ -56,6 +56,7 @@ class SiteBrandingIndexTest extends TestCase
         Livewire::actingAs($admin)->test(SiteBrandingIndex::class)
             ->set('venueName', 'Pikolbol BGC')
             ->set('heroHeadline', 'Book Courts in Seconds')
+            ->set('heroSubtitle', 'Reserve indoor or outdoor courts anytime with instant QR check-in.')
             ->set('announcementBanner', 'Night lights now open until 11 PM!')
             ->set('faqText', 'Bring your own paddle or rent one at the desk.')
             ->set('houseRules', 'Non-marking court shoes required.')
@@ -68,7 +69,13 @@ class SiteBrandingIndexTest extends TestCase
 
         $this->assertSame('Pikolbol BGC', SiteSetting::query()->where('key', 'venue_name')->value('value'));
         $this->assertSame('Book Courts in Seconds', SiteSetting::query()->where('key', 'hero_headline')->value('value'));
+        $this->assertSame('Reserve indoor or outdoor courts anytime with instant QR check-in.', SiteSetting::query()->where('key', 'hero_subtitle')->value('value'));
         $this->assertSame('#135E3A', SiteSetting::query()->where('key', 'primary_color')->value('value'));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Book Courts in Seconds')
+            ->assertSee('Reserve indoor or outdoor courts anytime with instant QR check-in.');
 
         $logoPath = SiteSetting::query()->where('key', 'logo_path')->value('value');
         $heroPath = SiteSetting::query()->where('key', 'hero_image_path')->value('value');

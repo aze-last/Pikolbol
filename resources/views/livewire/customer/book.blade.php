@@ -31,50 +31,53 @@
     x-effect="document.body.style.overflow = @json($showConfirmSheet) ? 'hidden' : ''"
     @keydown.escape.window="if (@json($showConfirmSheet)) $wire.closeConfirmSheet()"
 >
-    {{-- Compact Editorial Hero: keeps date & time picker reachable on mobile --}}
-    <section class="relative overflow-hidden rounded-3xl bg-[var(--court)] text-white min-h-[250px] sm:min-h-[360px] p-5 sm:p-8 flex flex-col justify-between gap-5 shadow-md">
+    {{-- Compact Status Hero: keeps date & time chips above the fold on mobile --}}
+    <section class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[var(--court)] text-white p-4 sm:p-6 flex flex-col gap-3 shadow-md">
         <img
             src="{{ $heroImageUrl ?? asset('images/hero-court.webp') }}"
             alt="Pickleball paddles and pickleballs on indoor court"
-            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-75"
+            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-60"
         >
         <div
-            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--court)]/80 via-[var(--court)]/45 to-[var(--court)]/90"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--court)]/85 via-[var(--court)]/65 to-[var(--court)]/92"
             aria-hidden="true"
         ></div>
 
-        <div class="relative z-10 flex flex-col items-start sm:items-center sm:text-center gap-3 max-w-3xl sm:mx-auto min-w-0">
-            <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/25 bg-[var(--court-dark)]/80 backdrop-blur-md px-3.5 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-white">
-                <span class="inline-block h-2 w-2 rounded-full bg-[var(--ball)]" aria-hidden="true"></span>
-                <span>Laro tayo!</span>
-                <span aria-hidden="true">&bull;</span>
-                @if ($tablesReady && $totalCourts > 0)
-                    <span class="tabular-nums">{{ $courtsInUse }} of {{ $totalCourts }} courts in play</span>
-                @else
-                    <span>Instant Court Booking</span>
-                @endif
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+            <div class="space-y-1.5 min-w-0">
+                <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/25 bg-[var(--court-dark)]/80 backdrop-blur-md px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
+                    <span class="inline-block h-2 w-2 rounded-full bg-[var(--ball)]" aria-hidden="true"></span>
+                    <span>Laro tayo!</span>
+                    <span aria-hidden="true">&bull;</span>
+                    @if ($tablesReady && $totalCourts > 0)
+                        @php $courtsFree = max(0, $totalCourts - $courtsInUse); @endphp
+                        <span class="tabular-nums">{{ $courtsFree }} of {{ $totalCourts }} courts free</span>
+                    @else
+                        <span>Instant Court Booking</span>
+                    @endif
+                </div>
+
+                <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold tracking-[-0.025em] leading-tight text-white break-words">
+                    {{ $headline }}
+                </h1>
+
+                <p class="text-xs sm:text-sm text-white/90 leading-snug">
+                    @if ($tablesReady && $firstAvailable !== null)
+                        Next opening:
+                        <strong class="font-bold text-[var(--ball)] tabular-nums">{{ \Carbon\CarbonImmutable::parse($firstAvailable['start_at_manila'])->format('D g:i A') }}</strong>
+                        (&#8369;{{ number_format((int) round($firstAvailable['price_centavos'] / 100)) }}) &bull; {{ $holdMinutes }}-min hold
+                    @else
+                        Live time blocks, transparent pricing, and {{ $holdMinutes }}-minute holds.
+                    @endif
+                </p>
             </div>
 
-            <h1 class="font-[family-name:var(--font-display)] text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] leading-[1.08] text-white break-words">
-                {{ $headline }}
-            </h1>
-
-            <p class="text-sm sm:text-base text-white/90 max-w-2xl leading-relaxed">
-                @if ($tablesReady && $firstAvailable !== null)
-                    Pick a time block, enter your name and mobile, and lock your court in seconds. Next opening:
-                    <strong class="font-bold text-[var(--ball)] tabular-nums">{{ \Carbon\CarbonImmutable::parse($firstAvailable['start_at_manila'])->format('D g:i A') }}</strong>
-                    (&#8369;{{ number_format((int) round($firstAvailable['price_centavos'] / 100)) }}).
-                @else
-                    Live time blocks, transparent pricing, and instant {{ $holdMinutes }}-minute court holds.
-                @endif
-            </p>
-
-            <div class="flex flex-wrap items-center gap-2.5 pt-0.5 w-full sm:w-auto sm:justify-center">
+            <div class="shrink-0">
                 @if ($tablesReady && $firstAvailable !== null)
                     <button
                         type="button"
                         wire:click="selectFirstAvailable"
-                        class="min-h-12 flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ball)] px-4 sm:px-7 text-sm sm:text-base font-extrabold text-[var(--ink)] whitespace-nowrap shadow-sm transition-[transform,filter] duration-150 ease-[var(--ease-out)] sm:hover:brightness-95 active:scale-[0.97]"
+                        class="min-h-12 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ball)] px-5 sm:px-6 text-sm font-extrabold text-[var(--ink)] whitespace-nowrap shadow-sm transition-[transform,filter] duration-150 ease-[var(--ease-out)] sm:hover:brightness-95 active:scale-[0.97]"
                     >
                         <svg width="16" height="16" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M14.615 1.595a.75.75 0 0 1 .359.852L12.982 9.75h7.268a.75.75 0 0 1 .548 1.262l-10.5 11.25a.75.75 0 0 1-1.272-.71l1.992-7.302H3.75a.75.75 0 0 1-.548-1.262l10.5-11.25a.75.75 0 0 1 .913-.143Z" clip-rule="evenodd"/></svg>
                         <span>First available</span>
@@ -82,100 +85,18 @@
                 @else
                     <a
                         href="#book-slots"
-                        class="min-h-12 flex-1 sm:flex-initial inline-flex items-center justify-center rounded-full bg-[var(--ball)] px-6 text-sm sm:text-base font-extrabold text-[var(--ink)] shadow-sm transition-[transform,filter] duration-150 ease-[var(--ease-out)] sm:hover:brightness-95 active:scale-[0.97]"
+                        class="min-h-12 w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[var(--ball)] px-6 text-sm font-extrabold text-[var(--ink)] shadow-sm transition-[transform,filter] duration-150 ease-[var(--ease-out)] sm:hover:brightness-95 active:scale-[0.97]"
                     >
                         Book a Court
                     </a>
                 @endif
-
-                @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
-                    <a
-                        href="{{ route('customer.open-play') }}"
-                        class="min-h-12 flex-1 sm:flex-initial inline-flex items-center justify-center rounded-full bg-[var(--paper)] px-5 sm:px-6 text-sm sm:text-base font-bold text-[var(--ink)] shadow-sm transition-[transform,filter] duration-150 ease-[var(--ease-out)] sm:hover:brightness-95 active:scale-[0.97]"
-                    >
-                        Open Play
-                    </a>
-                @endif
             </div>
-        </div>
-
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-white/15">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm font-medium text-white/90 min-w-0">
-                <span class="inline-flex items-center gap-1.5 min-w-0">
-                    <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ball)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg>
-                    <span class="truncate">{{ $venueAddress }}</span>
-                </span>
-                <span class="inline-flex items-center gap-1.5 shrink-0">
-                    <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ball)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-                    <span>{{ $holdMinutes }}-min hold &bull; QR Pass</span>
-                </span>
-                @if (count($rentalItems) > 0)
-                    <span class="hidden sm:inline-flex items-center gap-1.5 shrink-0">
-                        <svg width="16" height="16" class="h-4 w-4 shrink-0 text-[var(--ball)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-                        <span>Paddles on-site</span>
-                    </span>
-                @endif
-            </div>
-
-            @if ($tablesReady && $upcomingOpenPlay->isNotEmpty())
-                @php $nextOp = $upcomingOpenPlay->first(); @endphp
-                <a
-                    href="{{ route('customer.open-play') }}"
-                    class="min-h-12 rounded-2xl border border-white/20 bg-[var(--card)]/95 backdrop-blur-md text-[var(--ink)] px-3.5 py-2 flex items-center justify-between gap-3 shadow-md transition-[transform,background-color] duration-150 ease-[var(--ease-out)] sm:hover:bg-[var(--card)] active:scale-[0.98] lg:min-w-[310px]"
-                >
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="rounded-xl bg-[var(--ball)] px-2.5 py-1 text-center shrink-0">
-                            <p class="text-xs font-extrabold text-[var(--ink)] tabular-nums leading-tight">{{ $nextOp['start_manila']->format('g:i A') }}</p>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-[var(--ink)]">{{ $nextOp['start_manila']->format('D, M j') }}</p>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--court)]">Next Open Play</p>
-                            <p class="text-sm font-extrabold text-[var(--ink)] truncate">{{ $nextOp['title'] }}</p>
-                        </div>
-                    </div>
-                    <span class="shrink-0 rounded-full bg-[var(--court)] px-3 py-1 text-xs font-bold text-white">Join</span>
-                </a>
-            @endif
         </div>
     </section>
 
     @if ($tablesReady)
         {{-- Primary Booking Workbench --}}
         <section id="book-slots" aria-label="Book a court" class="space-y-4 scroll-mt-20">
-            {{-- Right Now: live court occupancy --}}
-            <div aria-label="Courts right now" class="space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 class="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold tracking-tight text-[var(--ink)]">
-                        Right now
-                    </h2>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-soft)]">
-                        <span class="inline-block h-2 w-2 rounded-full bg-[var(--ball)] animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-                        Live
-                    </span>
-                </div>
-
-                <div class="grid gap-2 sm:grid-cols-2">
-                    @foreach ($courtOccupancy as $occ)
-                        <div class="flex items-center justify-between gap-3 rounded-2xl border p-3.5 min-w-0 {{ $occ['occupied'] ? 'border-[var(--line-strong)] bg-[var(--paper)]' : 'border-[var(--line)] bg-[var(--ball-tint)]' }}">
-                            <div class="min-w-0">
-                                <p class="text-sm font-extrabold text-[var(--ink)] truncate">{{ $occ['court'] }}</p>
-                                <p class="text-xs text-[var(--ink-soft)] truncate min-w-0">
-                                    @if ($occ['occupied'])
-                                        {{ $occ['group'] }} &bull; free in
-                                        <span class="font-bold text-[var(--ink)] tabular-nums">{{ $occ['minutes_left'] }} min</span>
-                                    @else
-                                        <span class="font-bold text-[var(--ink)]">Open now</span>
-                                    @endif
-                                </p>
-                            </div>
-                            <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] {{ $occ['occupied'] ? 'bg-[var(--clay-tint)] text-[var(--clay-ink)]' : 'bg-[var(--ball)] text-[var(--ink)]' }}">
-                                {{ $occ['occupied'] ? 'In play' : 'Open' }}
-                            </span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-
             {{-- 1. 7-Day Date Strip --}}
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
@@ -299,17 +220,17 @@
                                                 type="button"
                                                 wire:click="selectTime('{{ $slot['start_at'] }}')"
                                                 aria-pressed="{{ $isSlotSelected ? 'true' : 'false' }}"
-                                                class="min-h-14 rounded-2xl px-3.5 py-2.5 border text-left flex items-center justify-between gap-2 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] {{ $isSlotSelected ? 'border-[var(--court)] bg-[var(--ball)] text-[var(--ink)] ring-2 ring-[var(--court)] shadow-xs' : 'border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] sm:hover:border-[var(--court)]' }}"
+                                                class="min-h-14 w-full rounded-2xl px-3 py-2.5 border text-left flex flex-col justify-between gap-1 transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] active:scale-[0.97] {{ $isSlotSelected ? 'border-[var(--court)] bg-[var(--ball)] text-[var(--ink)] ring-2 ring-[var(--court)] shadow-xs' : 'border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] sm:hover:border-[var(--court)]' }}"
                                             >
-                                                <div class="min-w-0">
-                                                    <p class="text-sm font-extrabold tabular-nums whitespace-nowrap">{{ $slot['label'] }} &rarr; {{ $slotEndLabel }}</p>
-                                                    <p class="text-[11px] font-medium tabular-nums truncate {{ $isSlotSelected ? 'text-[var(--ink)]/80' : 'text-[var(--ink-soft)]' }}">
-                                                        {{ $durLabel }}@if ($openCourts === 1) &bull; Last court @endif
-                                                    </p>
+                                                <div class="flex items-baseline justify-between gap-1.5 w-full">
+                                                    <span class="text-sm font-extrabold tabular-nums whitespace-nowrap">{{ $slot['label'] }}</span>
+                                                    <span class="shrink-0 text-sm font-extrabold tabular-nums text-[var(--court-dark)] whitespace-nowrap">
+                                                        &#8369;{{ number_format((int) round($slot['price_centavos'] / 100)) }}
+                                                    </span>
                                                 </div>
-                                                <span class="shrink-0 text-sm font-extrabold tabular-nums text-[var(--court-dark)] whitespace-nowrap">
-                                                    &#8369;{{ number_format((int) round($slot['price_centavos'] / 100)) }}
-                                                </span>
+                                                <p class="text-[11px] font-medium tabular-nums truncate w-full {{ $isSlotSelected ? 'text-[var(--ink)]/80' : 'text-[var(--ink-soft)]' }}">
+                                                    to {{ $slotEndLabel }} &bull; {{ $durLabel }}@if ($openCourts === 1) &bull; Last @endif
+                                                </p>
                                             </button>
                                         @endforeach
                                     </div>
@@ -400,7 +321,7 @@
                     <button
                         type="button"
                         wire:click="openConfirmSheet"
-                        class="min-h-12 shrink-0 rounded-full bg-[var(--court)] px-6 text-base font-bold text-white shadow-sm sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150 ease-[var(--ease-out)]"
+                        class="min-h-12 shrink-0 rounded-full bg-[var(--ball)] px-6 text-base font-bold text-[var(--on-ball)] shadow-sm sm:hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-150 ease-[var(--ease-out)]"
                     >
                         Continue
                     </button>

@@ -19,6 +19,8 @@ class SiteBrandingIndex extends Component
 
     public string $heroHeadline = '';
 
+    public string $heroSubtitle = '';
+
     public string $announcementBanner = '';
 
     public string $faqText = '';
@@ -56,6 +58,7 @@ class SiteBrandingIndex extends Component
 
         $this->venueName = $all['venue_name'];
         $this->heroHeadline = $all['hero_headline'];
+        $this->heroSubtitle = $all['hero_subtitle'];
         $this->announcementBanner = $all['announcement_banner'];
         $this->faqText = $all['faq_text'];
         $this->houseRules = $all['house_rules'];
@@ -72,6 +75,7 @@ class SiteBrandingIndex extends Component
         $validated = $this->validate([
             'venueName' => ['required', 'string', 'max:120'],
             'heroHeadline' => ['required', 'string', 'max:200'],
+            'heroSubtitle' => ['nullable', 'string', 'max:400'],
             'announcementBanner' => ['nullable', 'string', 'max:500'],
             'faqText' => ['nullable', 'string', 'max:5000'],
             'houseRules' => ['nullable', 'string', 'max:5000'],
@@ -84,6 +88,7 @@ class SiteBrandingIndex extends Component
         $payload = [
             'venue_name' => trim($validated['venueName']),
             'hero_headline' => trim($validated['heroHeadline']),
+            'hero_subtitle' => trim((string) ($validated['heroSubtitle'] ?? '')),
             'announcement_banner' => trim((string) ($validated['announcementBanner'] ?? '')),
             'faq_text' => trim((string) ($validated['faqText'] ?? '')),
             'house_rules' => trim((string) ($validated['houseRules'] ?? '')),

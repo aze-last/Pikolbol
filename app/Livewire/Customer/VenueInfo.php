@@ -10,9 +10,11 @@ use App\Services\SiteSettingService;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
+#[Title('Venue Info & Hours — Pikolbol')]
 class VenueInfo extends Component
 {
     public function render(SettingService $settings, SiteSettingService $siteSettings): View

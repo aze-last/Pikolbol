@@ -80,17 +80,18 @@
                                 <button
                                     type="button"
                                     wire:click="joinSession({{ $session->id }})"
-                                    class="min-h-12 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-sm font-bold text-white sm:hover:bg-[var(--court-dark)] transition-colors duration-150"
+                                    class="min-h-12 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-sm font-bold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150"
                                 >
                                     Join session
                                 </button>
                             @else
-                                <a
-                                    href="{{ route('login') }}"
-                                    class="min-h-12 inline-flex w-full sm:w-auto items-center justify-center rounded-full bg-[var(--court)] px-6 text-sm font-bold text-white sm:hover:bg-[var(--court-dark)] transition-colors duration-150"
+                                <button
+                                    type="button"
+                                    wire:click="openGuestJoin({{ $session->id }})"
+                                    class="min-h-12 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-sm font-bold text-white sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150"
                                 >
-                                    Log in to join
-                                </a>
+                                    Join session
+                                </button>
                             @endif
                         </div>
                     </div>
@@ -107,5 +108,68 @@
                 </article>
             @endforeach
         </div>
+    @endif
+
+    @if ($joiningSessionId !== null)
+        @php
+            $joiningCard = $cards->first(fn (array $c): bool => $c['session']->id === $joiningSessionId);
+            $joiningSession = $joiningCard['session'] ?? null;
+        @endphp
+        @if ($joiningSession !== null)
+            <div
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="guest-join-title"
+                x-data
+                @click.self="$wire.closeGuestJoin()"
+                @keydown.escape.window="$wire.closeGuestJoin()"
+            >
+                <div
+                    class="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 sm:p-6 space-y-4 shadow-xl"
+                    style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom));"
+                >
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h2 id="guest-join-title" class="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                                Join {{ $joiningSession->title }}
+                            </h2>
+                            <p class="text-xs text-[var(--ink-soft)] tabular-nums">
+                                No account needed &bull; &#8369;{{ number_format((int) round($joiningSession->price_per_player_centavos / 100)) }}/player
+                            </p>
+                        </div>
+                        <button type="button" wire:click="closeGuestJoin" aria-label="Close" class="min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] text-base font-bold text-[var(--ink)] flex items-center justify-center shrink-0">
+                            &times;
+                        </button>
+                    </div>
+
+                    <form wire:submit="submitGuestJoin" class="space-y-3.5">
+                        <div>
+                            <label for="guestName" class="block text-sm font-semibold text-[var(--ink)]">Your name</label>
+                            <input id="guestName" type="text" wire:model="guestName" autocomplete="name" placeholder="e.g., Mia Santos" class="mt-1 min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                            @error('guestName') <p class="mt-1 text-xs font-medium text-[var(--clay-ink)]">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label for="guestPhone" class="block text-sm font-semibold text-[var(--ink)]">Mobile number</label>
+                            <input id="guestPhone" type="tel" inputmode="tel" wire:model="guestPhone" autocomplete="tel" placeholder="09171234567" class="mt-1 min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">
+                            @error('guestPhone') <p class="mt-1 text-xs font-medium text-[var(--clay-ink)]">{{ $message }}</p> @enderror
+                        </div>
+
+                        @if ($joiningSession->min_skill !== null || $joiningSession->max_skill !== null)
+                            <div>
+                                <label for="guestSkillLevel" class="block text-sm font-semibold text-[var(--ink)]">Skill level ({{ $joiningSession->skillRangeLabel() }})</label>
+                                <input id="guestSkillLevel" type="number" step="0.1" min="1" max="6" wire:model="guestSkillLevel" placeholder="e.g., 3.0" class="mt-1 min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3.5 text-base text-[var(--ink)] tabular-nums focus:border-[var(--court)] focus:outline-none">
+                                @error('guestSkillLevel') <p class="mt-1 text-xs font-medium text-[var(--clay-ink)]">{{ $message }}</p> @enderror
+                            </div>
+                        @endif
+
+                        <button type="submit" class="min-h-12 w-full rounded-full bg-[var(--court)] px-6 text-base font-bold text-white shadow-sm sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150">
+                            Confirm spot
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
     @endif
 </div>

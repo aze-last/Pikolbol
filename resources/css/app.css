@@ -6,27 +6,27 @@
 @source '../../storage/framework/views/*.php';
 
 :root {
-    --paper: #FAFAF7;
-    --mist: #EFF3EF;
+    --paper: #FFFFFF;
+    --mist: #F4F7F9;
     --card: #FFFFFF;
-    --ink: #102019;
-    --ink-soft: #4F6359;
-    --court: #0B4F3E;
-    --court-dark: #07362A;
-    --ball: #D9F94A;
-    --ball-tint: #F4FCD4;
-    --sky: #2596E8;
-    --sky-ink: #0360A0;
-    --sky-tint: #E6F4FE;
-    --clay: #E85D3F;
-    --clay-ink: #8C220B;
-    --clay-tint: #FFEDE8;
-    --clay-solid: #C23B1F;
-    --amber: #F5B02E;
-    --amber-ink: #5C3D00;
-    --amber-tint: #FFF3D6;
-    --line: #DCE3DD;
-    --line-strong: #B6C4B9;
+    --ink: #0B192C;
+    --ink-soft: #5B6B7C;
+    --court: #0B192C;
+    --court-dark: #13294B;
+    --ball: #D6F23A;
+    --ball-tint: #F4FAD0;
+    --sky: #3BA3E6;
+    --sky-ink: #0C5F96;
+    --sky-tint: #E7F2FF;
+    --clay: #E8573C;
+    --clay-ink: #B4321B;
+    --clay-tint: #FFEDE9;
+    --clay-solid: #B4321B;
+    --amber: #F2B233;
+    --amber-ink: #8A5A00;
+    --amber-tint: #FFEED9;
+    --line: #E6EAF0;
+    --line-strong: #C9D2DE;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }

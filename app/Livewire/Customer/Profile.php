@@ -9,9 +9,11 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
+#[Title('My Profile — Pikolbol')]
 class Profile extends Component
 {
     public string $name = '';

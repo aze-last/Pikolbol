@@ -20,6 +20,7 @@ class SiteSettingService
         return [
             'venue_name' => 'Pikolbol Club',
             'hero_headline' => 'Play Pickleball on Dedicated Indoor Courts',
+            'hero_subtitle' => 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.',
             'announcement_banner' => '',
             'faq_text' => 'Book online up to 7 days ahead and upload your GCash or Maya proof within 30 minutes.',
             'house_rules' => 'Please wear clean non-marking court shoes and check in 10 minutes before your slot.',

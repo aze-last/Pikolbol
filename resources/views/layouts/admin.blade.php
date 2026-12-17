@@ -24,14 +24,35 @@
         ['route' => 'admin.audit-log', 'match' => 'admin.audit-log', 'label' => 'Audit Log', 'icon' => 'list'],
         ['route' => 'admin.branding', 'match' => 'admin.branding', 'label' => 'Site & Branding', 'icon' => 'palette'],
     ];
+
+    $brandVars = [];
+    $brandThemeColor = '#0B192C';
+    $brandTitle = 'Pikolbol';
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('site_settings')) {
+            $branding = app(\App\Services\SiteSettingService::class)->all();
+            if (trim((string) ($branding['venue_name'] ?? '')) !== '') {
+                $brandTitle = $branding['venue_name'];
+            }
+            if (preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($branding['primary_color'] ?? '')) === 1) {
+                $brandThemeColor = strtoupper((string) $branding['primary_color']);
+                $brandVars[] = '--court: '.$brandThemeColor;
+            }
+            if (preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($branding['accent_color'] ?? '')) === 1) {
+                $brandVars[] = '--ball: '.strtoupper((string) $branding['accent_color']);
+            }
+        }
+    } catch (\Throwable) {
+        // Fallback when running view-only checks
+    }
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if ($brandVars !== []) style="{{ implode('; ', $brandVars) }}" @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="#0B4F3E">
-        <title>{{ $title ?? 'Pikolbol — Admin & Front Desk' }}</title>
+        <meta name="theme-color" content="{{ $brandThemeColor }}">
+        <title>{{ $title ?? $brandTitle.' — Admin & Front Desk' }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>

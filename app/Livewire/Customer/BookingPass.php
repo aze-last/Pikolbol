@@ -14,9 +14,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
+#[Title('Booking Pass — Pikolbol')]
 class BookingPass extends Component
 {
     public string $token = '';

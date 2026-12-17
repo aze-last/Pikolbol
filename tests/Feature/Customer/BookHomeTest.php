@@ -85,14 +85,13 @@ class BookHomeTest extends TestCase
         $response->assertOk()
             ->assertSeeLivewire(Book::class)
             ->assertSee('Laro tayo!')
+            ->assertSee('2 of 2 courts free')
             ->assertSee('First available')
             ->assertSee('Morning')
             ->assertSee('Afternoon')
             ->assertSee('Evening')
-            ->assertSee('Right now')
-            ->assertSee('Court Alpha')
-            ->assertSee('Court Bravo')
-            ->assertSee('Open now')
+            ->assertDontSee('Court Alpha')
+            ->assertDontSee('Court Bravo')
             ->assertSee('min-h-12', false)
             ->assertSee('text-base', false)
             // Marketing sections live on the landing page, not the booking tool
@@ -116,10 +115,9 @@ class BookHomeTest extends TestCase
         $response = $this->get(route('customer.book'));
 
         $response->assertOk()
-            ->assertSee('In play')
-            ->assertSee('Group Mia S.')
-            ->assertSee('free in')
-            ->assertSee('60 min');
+            ->assertSee('1 of 2 courts free')
+            ->assertDontSee('Court Alpha')
+            ->assertDontSee('Group Mia S.');
     }
 
     public function test_occupancy_does_not_show_unverified_holds_as_in_play(): void

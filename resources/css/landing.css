@@ -3,36 +3,37 @@
 @import 'tailwindcss';
 
 @source '../../public/landing.html';
+@source '../../resources/views/landing.blade.php';
 
 /* ------------------------------------------------------------------
    Layer 1 — Primitive tokens (Pikolbol — Modern Social Club / Stitch)
    ------------------------------------------------------------------ */
 :root {
-    --paper: #FAFAF7;
-    --mist: #EFF3EF;
+    --paper: #FFFFFF;
+    --mist: #F4F7F9;
     --card: #FFFFFF;
-    --ink: #102019;
-    --ink-soft: #4F6359;
-    --court: #0B4F3E;
+    --ink: #0B192C;
+    --ink-soft: #5B6B7C;
+    --court: #0B192C;
     --on-court: #FFFFFF;
-    --court-dark: #07362A;
+    --court-dark: #13294B;
     --on-court-dark: #FFFFFF;
-    --ball: #D9F94A;
-    --on-ball: #0D1F17;
-    --ball-tint: #F4FCD4;
-    --sky: #2596E8;
-    --sky-ink: #0360A0;
-    --sky-tint: #E6F4FE;
-    --amber: #F5B02E;
-    --amber-ink: #5C3D00;
-    --amber-tint: #FFF3D6;
-    --clay: #E85D3F;
-    --clay-ink: #8C220B;
-    --clay-tint: #FFEDE8;
-    --clay-solid: #C23B1F;
+    --ball: #D6F23A;
+    --on-ball: #0B192C;
+    --ball-tint: #F4FAD0;
+    --sky: #3BA3E6;
+    --sky-ink: #0C5F96;
+    --sky-tint: #E7F2FF;
+    --amber: #F2B233;
+    --amber-ink: #8A5A00;
+    --amber-tint: #FFEED9;
+    --clay: #E8573C;
+    --clay-ink: #B4321B;
+    --clay-tint: #FFEDE9;
+    --clay-solid: #B4321B;
     --on-clay-solid: #FFFFFF;
-    --line: #DCE3DD;
-    --line-strong: #B6C4B9;
+    --line: #E6EAF0;
+    --line-strong: #C9D2DE;
 
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -235,6 +236,15 @@ html.js [data-reveal-group].is-revealed > *:nth-child(6) { transition-delay: 450
 /* ------------------------------------------------------------------
    Translucent chrome & animated disclosure panels
    ------------------------------------------------------------------ */
+.hero-gradient-overlay {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--court-dark) 85%, transparent) 0%,
+        color-mix(in srgb, var(--court-dark) 75%, transparent) 50%,
+        color-mix(in srgb, var(--court-dark) 20%, transparent) 100%
+    );
+}
+
 .site-chrome {
     background-color: color-mix(in oklab, var(--paper) 78%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -307,7 +317,16 @@ html.js [data-reveal-group].is-revealed > *:nth-child(6) { transition-delay: 450
 }
 
 @media (prefers-reduced-transparency: reduce) {
-    .site-chrome {
+    .hero-gradient-overlay {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--court-dark) 85%, transparent) 0%,
+        color-mix(in srgb, var(--court-dark) 75%, transparent) 50%,
+        color-mix(in srgb, var(--court-dark) 20%, transparent) 100%
+    );
+}
+
+.site-chrome {
         background-color: var(--paper);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -315,7 +334,16 @@ html.js [data-reveal-group].is-revealed > *:nth-child(6) { transition-delay: 450
 }
 
 @media (prefers-contrast: more) {
-    .site-chrome {
+    .hero-gradient-overlay {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--court-dark) 85%, transparent) 0%,
+        color-mix(in srgb, var(--court-dark) 75%, transparent) 50%,
+        color-mix(in srgb, var(--court-dark) 20%, transparent) 100%
+    );
+}
+
+.site-chrome {
         background-color: var(--paper);
         border-bottom-color: var(--ink);
     }

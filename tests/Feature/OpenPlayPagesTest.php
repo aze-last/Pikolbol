@@ -155,4 +155,33 @@ class OpenPlayPagesTest extends TestCase
             ->call('leaveSession', $session->id)
             ->assertSee('6 spots left');
     }
+
+    public function test_guest_can_join_and_leave_open_play_without_account(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $session = app(OpenPlayService::class)->createSession([
+            'title' => 'Guest Drop-In Mixer',
+            'court_id' => $this->court->id,
+            'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
+            'end_at' => CarbonImmutable::parse('2026-01-13 04:00:00', 'UTC'),
+            'max_players' => 6,
+            'price_per_player_centavos' => 25000,
+        ], $staff);
+
+        $this->get(route('customer.open-play'))
+            ->assertOk()
+            ->assertDontSee('Log in to join')
+            ->assertSee('Join session');
+
+        Livewire::test(OpenPlayBoard::class)
+            ->call('openGuestJoin', $session->id)
+            ->set('guestName', 'Guest Player')
+            ->set('guestPhone', '09171234567')
+            ->call('submitGuestJoin')
+            ->assertHasNoErrors()
+            ->assertSee('5 spots left')
+            ->assertSee('Leave')
+            ->call('leaveSession', $session->id)
+            ->assertSee('6 spots left');
+    }
 }

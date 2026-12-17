@@ -10,18 +10,18 @@ class DesignTokensTest extends TestCase
     {
         $css = file_get_contents(resource_path('css/app.css'));
 
-        $this->assertStringContainsString('--paper: #FAFAF7', $css);
-        $this->assertStringContainsString('--mist: #EFF3EF', $css);
+        $this->assertStringContainsString('--paper: #FFFFFF', $css);
+        $this->assertStringContainsString('--mist: #F4F7F9', $css);
         $this->assertStringContainsString('--card: #FFFFFF', $css);
-        $this->assertStringContainsString('--ink: #102019', $css);
-        $this->assertStringContainsString('--ink-soft: #4F6359', $css);
-        $this->assertStringContainsString('--court: #0B4F3E', $css);
-        $this->assertStringContainsString('--court-dark: #07362A', $css);
-        $this->assertStringContainsString('--ball: #D9F94A', $css);
-        $this->assertStringContainsString('--sky: #2596E8', $css);
-        $this->assertStringContainsString('--clay: #E85D3F', $css);
-        $this->assertStringContainsString('--amber: #F5B02E', $css);
-        $this->assertStringContainsString('--line: #DCE3DD', $css);
+        $this->assertStringContainsString('--ink: #0B192C', $css);
+        $this->assertStringContainsString('--ink-soft: #5B6B7C', $css);
+        $this->assertStringContainsString('--court: #0B192C', $css);
+        $this->assertStringContainsString('--court-dark: #13294B', $css);
+        $this->assertStringContainsString('--ball: #D6F23A', $css);
+        $this->assertStringContainsString('--sky: #3BA3E6', $css);
+        $this->assertStringContainsString('--clay: #E8573C', $css);
+        $this->assertStringContainsString('--amber: #F2B233', $css);
+        $this->assertStringContainsString('--line: #E6EAF0', $css);
         $this->assertStringContainsString("'Bricolage Grotesque'", $css);
         $this->assertStringContainsString("'DM Sans'", $css);
         $this->assertStringContainsString('prefers-reduced-motion', $css);

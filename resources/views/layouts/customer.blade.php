@@ -47,7 +47,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="#0B4F3E">
+        <meta name="theme-color" content="#0B192C">
         <title>{{ $title ?? $venueTitle.' — Court Booking' }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
@@ -59,7 +59,7 @@
         x-effect="document.body.style.overflow = mobileMenuOpen ? 'hidden' : ''"
     >
         @if ($announcement !== '')
-            <div class="bg-[var(--court)] text-white text-xs sm:text-sm font-medium px-4 py-2 text-center">
+            <div role="region" aria-label="Club announcement" class="bg-[var(--court)] text-white text-xs sm:text-sm font-medium px-4 py-2 text-center">
                 <p class="max-w-5xl mx-auto truncate">{{ $announcement }}</p>
             </div>
         @endif
@@ -288,41 +288,6 @@
                     <p class="tabular-nums">Mon&ndash;Sun: 6:00 AM &ndash; 10:00 PM</p>
                     <p class="tabular-nums break-all">{{ $footerContact }}</p>
                 </div>
-            </div>
-
-            {{-- Newsletter Row --}}
-            <div
-                class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-white/15 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
-                x-data="{ newsletterEmail: '', subscribed: false }"
-            >
-                <div>
-                    <p class="font-[family-name:var(--font-display)] text-lg font-extrabold text-white">Stay Ahead of the Game.</p>
-                    <p class="text-xs sm:text-sm text-white/80 mt-1">
-                        Get court openings, tournament invites, and club updates straight to your inbox.
-                    </p>
-                </div>
-
-                <form
-                    @submit.prevent="if (newsletterEmail.trim()) { subscribed = true; newsletterEmail = ''; }"
-                    class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto"
-                >
-                    <label for="footerNewsletterEmail" class="sr-only">Email address</label>
-                    <input
-                        id="footerNewsletterEmail"
-                        type="email"
-                        required
-                        x-model="newsletterEmail"
-                        placeholder="you@example.com"
-                        class="min-h-12 w-full sm:w-64 bg-white/10 border border-white/20 rounded-full px-5 py-3 text-base text-white placeholder:text-white/60 focus:border-[var(--ball)] focus:outline-none"
-                    >
-                    <button
-                        type="submit"
-                        class="min-h-12 shrink-0 bg-[var(--ball)] sm:hover:brightness-95 text-[var(--ink)] text-xs font-extrabold uppercase tracking-[0.08em] px-6 py-3 rounded-full transition-[transform,filter] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
-                    >
-                        <span x-show="!subscribed">SUBSCRIBE</span>
-                        <span x-show="subscribed" x-cloak>SUBSCRIBED!</span>
-                    </button>
-                </form>
             </div>
 
             {{-- Copyright Bar --}}

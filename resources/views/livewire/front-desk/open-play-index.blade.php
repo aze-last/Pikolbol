@@ -166,9 +166,9 @@
                         <div class="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="min-w-0">
-                                    <p class="text-sm font-bold text-[var(--ink)] truncate">{{ $signup->user?->name ?? 'Player' }}</p>
+                                    <p class="text-sm font-bold text-[var(--ink)] truncate">{{ $signup->user?->name ?? $signup->guest_name ?? 'Guest Player' }}</p>
                                     <p class="text-xs text-[var(--ink-soft)] tabular-nums">
-                                        {{ $signup->user?->phone }} &bull; Skill {{ $signup->user?->skill_level ?? '—' }} &bull; Paid &#8369;{{ number_format((int) round($signup->paid_centavos / 100)) }}
+                                        {{ $signup->user?->phone ?? $signup->guest_phone }} &bull; Skill {{ $signup->user?->skill_level ?? $signup->guest_skill_level ?? '—' }} &bull; Paid &#8369;{{ number_format((int) round($signup->paid_centavos / 100)) }}
                                     </p>
                                 </div>
                                 <span class="rounded-full bg-[var(--card)] border border-[var(--line)] px-2.5 py-0.5 text-xs font-semibold">
