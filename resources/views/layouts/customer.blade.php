@@ -255,7 +255,6 @@
                     <ul class="space-y-0.5">
                         <li><a href="{{ route('home') }}" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Home</a></li>
                         <li><a href="{{ route('home') }}#amenities" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Facilities</a></li>
-                        <li><a href="{{ route('home') }}#pricing" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Membership</a></li>
                         <li><a href="{{ route('home') }}#faq" class="min-h-12 min-w-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">FAQ</a></li>
                     </ul>
                 </div>
@@ -270,7 +269,6 @@
                         @if (\Illuminate\Support\Facades\Route::has('customer.find'))
                             <li><a href="{{ route('customer.find') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Find my booking</a></li>
                         @endif
-                        <li><a href="{{ route('customer.book') }}#membership" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Memberships</a></li>
                     </ul>
                 </div>
 
@@ -280,12 +278,6 @@
                         @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
                             <li><a href="{{ route('customer.venue') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Venue &amp; Hours</a></li>
                         @endif
-                        <li>
-                            <a href="{{ \Illuminate\Support\Facades\Route::has('customer.venue') ? route('customer.venue') : route('home') }}" class="min-h-12 inline-flex items-center gap-2 text-white/90 sm:hover:text-[var(--ball)]">
-                                <span>Careers</span>
-                                <span class="rounded-full bg-[var(--ball)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--ink)]">Hiring!</span>
-                            </a>
-                        </li>
                         <li><a href="{{ route('login') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Staff &amp; Member Login</a></li>
                     </ul>
                 </div>

@@ -159,4 +159,12 @@ Native mobile apps (Flutter) are deferred to Phase 3, so **every web view (both 
 - **Mobile browser behavior**: Use `100dvh` (not `100vh`) for full-height overlays/bottom sheets, respect `env(safe-area-inset-*)`, keep mobile form inputs `>= 16px` font size to prevent iOS Safari zoom, and avoid sticky `:hover` / tap-flash traps.
 - **Responsive admin surfaces**: Collapse sidebars to slide-over drawers on `< 768px`; give multi-column calendars, boards, and wide data tables mobile agenda/card layouts or contained horizontal scroll with sticky headers.
 - **Reduced motion & lightweight assets**: Honor `prefers-reduced-motion` and keep pages fast on mobile data. Activate `.agents/skills/mobile-native/SKILL.md`, `.agents/skills/tailwindcss-development/SKILL.md`, and `.agents/skills/ui-a11y/SKILL.md` when working on UI.
+
+# Hostinger Production Sync Reminder (`pikolbol.cids.io`)
+
+Whenever code, views, migrations, or assets are modified in this repo, **always remind the user at the end of your reply** to sync Hostinger after pushing to GitHub:
+1. Run in the Hostinger `>_` Terminal:
+   `cd ~/domains/pikolbol.cids.io/app && git pull origin master && php artisan optimize`
+2. If migrations changed, also include `php artisan migrate --force`.
+3. If CSS/JS/Blade Tailwind classes changed, also remind them to run `pnpm build` locally and upload `public/build/` into `domains/pikolbol.cids.io/app/public/build/` via Hostinger File Manager.
 </project-rules>
