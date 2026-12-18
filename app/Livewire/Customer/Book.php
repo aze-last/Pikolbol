@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -43,7 +44,7 @@ class Book extends Component
     /** @var array<string, int> */
     public array $rentalQuantities = [];
 
-    public bool $showRentals = false;
+    public string $rentalError = '';
 
     public bool $showConfirmSheet = false;
 
@@ -122,6 +123,29 @@ class Book extends Component
         if (auth()->check()) {
             $this->restorePendingReservation();
         }
+
+        $this->initializeRentalQuantities();
+    }
+
+    private function initializeRentalQuantities(): void
+    {
+        if (! Schema::hasTable('rental_items')) {
+            return;
+        }
+
+        foreach (RentalItem::query()->where('is_active', true)->pluck('code') as $code) {
+            if (! array_key_exists((string) $code, $this->rentalQuantities)) {
+                $this->rentalQuantities[(string) $code] = 0;
+            }
+        }
+    }
+
+    private function resetRentalSelections(): void
+    {
+        foreach (array_keys($this->rentalQuantities) as $code) {
+            $this->rentalQuantities[$code] = 0;
+        }
+        $this->rentalError = '';
     }
 
     /**
@@ -206,6 +230,7 @@ class Book extends Component
         $this->selectedStartAt = '';
         $this->conflictError = '';
         $this->nearestAlternatives = [];
+        $this->resetRentalSelections();
     }
 
     public function setPreference(string $preference): void
@@ -218,6 +243,7 @@ class Book extends Component
         $this->selectedStartAt = '';
         $this->conflictError = '';
         $this->nearestAlternatives = [];
+        $this->resetRentalSelections();
     }
 
     public function increaseDuration(): void
@@ -227,6 +253,7 @@ class Book extends Component
             $this->durationMinutes = $next;
             $this->selectedStartAt = '';
             $this->conflictError = '';
+            $this->resetRentalSelections();
         }
     }
 
@@ -237,11 +264,15 @@ class Book extends Component
             $this->durationMinutes = $prev;
             $this->selectedStartAt = '';
             $this->conflictError = '';
+            $this->resetRentalSelections();
         }
     }
 
     public function selectTime(string $startAtIso): void
     {
+        if ($this->selectedStartAt !== $startAtIso) {
+            $this->resetRentalSelections();
+        }
         $this->selectedStartAt = $startAtIso;
         $this->conflictError = '';
         $this->nearestAlternatives = [];
@@ -261,7 +292,11 @@ class Book extends Component
             );
 
             if ($day['first_available'] !== null) {
-                $this->selectedStartAt = (string) $day['first_available']['start_at'];
+                $nextStart = (string) $day['first_available']['start_at'];
+                if ($this->selectedStartAt !== $nextStart) {
+                    $this->resetRentalSelections();
+                }
+                $this->selectedStartAt = $nextStart;
                 $this->conflictError = '';
                 $this->nearestAlternatives = [];
             }
@@ -270,33 +305,106 @@ class Book extends Component
         }
     }
 
-    public function toggleRentals(): void
+    public function incrementRental(string $code, RentalService $rentals): void
     {
-        $this->showRentals = ! $this->showRentals;
-    }
+        if ($this->selectedStartAt === '') {
+            $this->rentalError = 'Pick a time slot first.';
 
-    public function incrementRental(string $code): void
-    {
+            return;
+        }
+
         $current = (int) ($this->rentalQuantities[$code] ?? 0);
         $item = RentalItem::query()->where('code', $code)->where('is_active', true)->first();
 
         if ($item === null) {
+            $this->rentalError = 'This gear item is no longer available.';
+
             return;
         }
 
-        if ($current < $item->stock_total) {
-            $this->rentalQuantities[$code] = $current + 1;
+        $available = $this->resolveAvailableStock($item, $rentals);
+
+        if ($current >= $available) {
+            $this->rentalError = $available <= 0
+                ? "{$item->name} is out of stock for this slot."
+                : "Only {$available} left for {$item->name}.";
+
+            return;
         }
+
+        $this->rentalError = '';
+        $this->rentalQuantities[$code] = $current + 1;
     }
 
     public function decrementRental(string $code): void
     {
+        $this->rentalError = '';
         $current = (int) ($this->rentalQuantities[$code] ?? 0);
-        if ($current <= 1) {
-            unset($this->rentalQuantities[$code]);
-        } else {
-            $this->rentalQuantities[$code] = $current - 1;
+        $this->rentalQuantities[$code] = max(0, $current - 1);
+    }
+
+    private function resolveAvailableStock(RentalItem $item, RentalService $rentals): int
+    {
+        if ($this->selectedStartAt !== '') {
+            try {
+                $startUtc = CarbonImmutable::parse($this->selectedStartAt)->utc();
+                $endUtc = $startUtc->addMinutes($this->durationMinutes);
+
+                return $rentals->availableStockForWindow($item, $startUtc, $endUtc);
+            } catch (\Throwable) {
+                // Fall back to selected day window if timestamp is unparseable
+            }
         }
+
+        $dayManila = CarbonImmutable::createFromFormat('Y-m-d', $this->selectedDate, 'Asia/Manila')
+            ?: CarbonImmutable::now('Asia/Manila');
+
+        return $rentals->availableStockForWindow(
+            $item,
+            $dayManila->startOfDay()->utc(),
+            $dayManila->endOfDay()->utc()
+        );
+    }
+
+    #[Computed]
+    public function grandTotalCentavos(): int
+    {
+        if (! $this->tablesReady() || $this->selectedStartAt === '') {
+            return 0;
+        }
+
+        $courtPriceCentavos = 0;
+        try {
+            $dayData = app(CustomerAvailabilityService::class)->dayAvailability(
+                $this->selectedDate,
+                $this->durationMinutes,
+                $this->courtPreferenceEnum()
+            );
+            $allSlots = array_merge(
+                $dayData['periods']['morning'],
+                $dayData['periods']['afternoon'],
+                $dayData['periods']['evening']
+            );
+            foreach ($allSlots as $slot) {
+                if ($slot['start_at'] === $this->selectedStartAt) {
+                    $courtPriceCentavos = (int) $slot['price_centavos'];
+                    break;
+                }
+            }
+        } catch (BookingRuleException) {
+            return 0;
+        }
+
+        $rentalsTotalCentavos = 0;
+        foreach (RentalItem::query()->where('is_active', true)->get() as $item) {
+            $qty = (int) ($this->rentalQuantities[$item->code] ?? 0);
+            if ($qty > 0) {
+                $blocks = max(1, (int) ceil($this->durationMinutes / max(1, (int) $item->block_minutes)));
+                $rentalsTotalCentavos += ((int) $item->price_per_block_centavos) * $blocks * $qty;
+            }
+        }
+
+        return $courtPriceCentavos + $rentalsTotalCentavos;
     }
 
     public function openConfirmSheet(): void
@@ -411,6 +519,7 @@ class Book extends Component
         SettingService $settings,
         SiteSettingService $siteSettings,
         CustomerAvailabilityService $availability,
+        RentalService $rentals,
     ): View {
         if (! $this->tablesReady()) {
             return view('livewire.customer.book', [
@@ -525,9 +634,24 @@ class Book extends Component
             }
         }
 
+        $activeRentalModels = RentalItem::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->keyBy('code');
+
+        $rentalItems = collect($dayData['rental_items'])->map(function (array $item) use ($activeRentalModels, $rentals): array {
+            $model = $activeRentalModels->get($item['code']);
+            if ($model !== null) {
+                $item['available_qty'] = $this->resolveAvailableStock($model, $rentals);
+            }
+
+            return $item;
+        })->all();
+
         $rentalsTotalCentavos = 0;
         $rentalLines = [];
-        foreach ($dayData['rental_items'] as $item) {
+        foreach ($rentalItems as $item) {
             $qty = (int) ($this->rentalQuantities[$item['code']] ?? 0);
             if ($qty > 0) {
                 $blockMinutes = max(1, (int) $item['block_minutes']);
@@ -586,7 +710,7 @@ class Book extends Component
             'dateChips' => $dateChips,
             'periods' => $dayData['periods'],
             'firstAvailable' => $dayData['first_available'],
-            'rentalItems' => $dayData['rental_items'],
+            'rentalItems' => $rentalItems,
             'selectedSlot' => $selectedSlot,
             'rentalsTotalCentavos' => $rentalsTotalCentavos,
             'rentalLines' => $rentalLines,

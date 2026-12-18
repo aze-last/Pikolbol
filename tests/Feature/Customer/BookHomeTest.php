@@ -345,4 +345,42 @@ class BookHomeTest extends TestCase
         // The stash survives the login redirect; Book::mount consumes it
         $this->assertTrue(session()->has('resume_booking'));
     }
+
+    public function test_confirm_sheet_gear_increment_persists_across_poll_and_shows_stock_alert(): void
+    {
+        $startIso = CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC')->toIso8601String();
+
+        $component = Livewire::test(Book::class)
+            ->set('selectedDate', '2026-01-13')
+            ->call('selectTime', $startIso)
+            ->call('openConfirmSheet');
+
+        $courtTotal = (int) $component->get('grandTotalCentavos');
+        $this->assertGreaterThan(0, $courtTotal);
+
+        $component
+            ->call('incrementRental', $this->paddle->code)
+            ->call('incrementRental', $this->paddle->code);
+
+        $this->assertSame(2, $component->get('rentalQuantities')[$this->paddle->code] ?? 0);
+        $this->assertSame(
+            $courtTotal + (2 * $this->paddle->price_per_block_centavos),
+            $component->get('grandTotalCentavos')
+        );
+
+        // Trigger a poll refresh and confirm quantities + total persist
+        $component->call('$refresh');
+        $this->assertSame(2, $component->get('rentalQuantities')[$this->paddle->code] ?? 0);
+        $this->assertSame(
+            $courtTotal + (2 * $this->paddle->price_per_block_centavos),
+            $component->get('grandTotalCentavos')
+        );
+
+        // Stock limit check shows inline alert when exceeded
+        $this->paddle->update(['stock_total' => 2]);
+        $component
+            ->call('incrementRental', $this->paddle->code)
+            ->assertSee('Only 2 left')
+            ->assertSee('role="alert"', false);
+    }
 }

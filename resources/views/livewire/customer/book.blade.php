@@ -240,67 +240,6 @@
                     </div>
                 @endif
             </div>
-
-            {{-- Inline Rental Add-Ons --}}
-            @if ($rentalItems !== [])
-                <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-3">
-                    <button
-                        type="button"
-                        wire:click="toggleRentals"
-                        aria-expanded="{{ $showRentals ? 'true' : 'false' }}"
-                        class="min-h-12 w-full flex items-center justify-between gap-3 text-left"
-                    >
-                        <div>
-                            <p class="text-base font-bold text-[var(--ink)]">Add paddles or balls</p>
-                            <p class="text-xs text-[var(--ink-soft)]">Optional gear ready at the counter</p>
-                        </div>
-                        <span class="rounded-full border border-[var(--line)] bg-[var(--paper)] px-3.5 py-1.5 text-xs font-bold text-[var(--ink)] shrink-0">
-                            {{ $showRentals ? 'Hide' : 'Show gear' }}
-                        </span>
-                    </button>
-
-                    @if ($showRentals || array_sum($rentalQuantities) > 0)
-                        <div class="divide-y divide-[var(--line)] border-t border-[var(--line)] pt-2">
-                            @foreach ($rentalItems as $item)
-                                @php
-                                    $qty = (int) ($rentalQuantities[$item['code']] ?? 0);
-                                    $blocks = max(1, (int) ceil($durationMinutes / max(1, (int) $item['block_minutes'])));
-                                    $itemPriceCentavos = ((int) $item['price_per_block_centavos']) * $blocks;
-                                @endphp
-                                <div class="py-3 flex items-center justify-between gap-3" wire:key="rental-{{ $item['code'] }}">
-                                    <div class="min-w-0">
-                                        <p class="text-sm font-bold text-[var(--ink)] truncate">{{ $item['name'] }}</p>
-                                        <p class="text-xs text-[var(--ink-soft)] tabular-nums">
-                                            &#8369;{{ number_format((int) round($itemPriceCentavos / 100)) }} &bull; {{ $item['available_qty'] }} left
-                                        </p>
-                                    </div>
-                                    <div class="flex items-center gap-2 shrink-0">
-                                        <button
-                                            type="button"
-                                            wire:click="decrementRental('{{ $item['code'] }}')"
-                                            aria-label="Remove {{ $item['name'] }}"
-                                            @disabled($qty <= 0)
-                                            class="touch-manipulation min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] font-bold text-lg text-[var(--ink)] disabled:opacity-40 active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
-                                        >
-                                            &minus;
-                                        </button>
-                                        <span class="w-6 text-center text-sm font-bold tabular-nums">{{ $qty }}</span>
-                                        <button
-                                            type="button"
-                                            wire:click="incrementRental('{{ $item['code'] }}')"
-                                            aria-label="Add {{ $item['name'] }}"
-                                            @disabled($qty >= $item['available_qty'])
-                                            class="touch-manipulation min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] font-bold text-lg text-[var(--ink)] disabled:opacity-40 active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
-                                        >
-                                            +
-                                        </button>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            @endif
         </section>
 
         {{-- Sticky Bottom CTA Bar --}}
@@ -448,6 +387,9 @@
                             <p class="text-xs font-bold uppercase tracking-[0.06em] text-[var(--ink-soft)]">
                                 Optional gear rental
                             </p>
+                            @if ($rentalError !== '')
+                                <p role="alert" class="text-xs font-semibold text-[var(--clay-ink)]">{{ $rentalError }}</p>
+                            @endif
                             <div class="divide-y divide-[var(--line)]">
                                 @foreach ($rentalItems as $item)
                                     @php
