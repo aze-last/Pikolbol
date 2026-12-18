@@ -148,7 +148,7 @@
                             wire:click="decreaseDuration"
                             aria-label="Decrease duration"
                             @disabled($durationMinutes <= $minDuration)
-                            class="min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] text-lg font-bold text-[var(--ink)] disabled:opacity-40 sm:hover:border-[var(--court)] active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
+                            class="touch-manipulation min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] text-lg font-bold text-[var(--ink)] disabled:opacity-40 sm:hover:border-[var(--court)] active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
                         >
                             &minus;
                         </button>
@@ -157,7 +157,7 @@
                             wire:click="increaseDuration"
                             aria-label="Increase duration"
                             @disabled($durationMinutes >= $maxDuration)
-                            class="min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] text-lg font-bold text-[var(--ink)] disabled:opacity-40 sm:hover:border-[var(--court)] active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
+                            class="touch-manipulation min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] text-lg font-bold text-[var(--ink)] disabled:opacity-40 sm:hover:border-[var(--court)] active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
                         >
                             +
                         </button>
@@ -280,7 +280,7 @@
                                             wire:click="decrementRental('{{ $item['code'] }}')"
                                             aria-label="Remove {{ $item['name'] }}"
                                             @disabled($qty <= 0)
-                                            class="min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] font-bold text-lg text-[var(--ink)] disabled:opacity-40 active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
+                                            class="touch-manipulation min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] font-bold text-lg text-[var(--ink)] disabled:opacity-40 active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
                                         >
                                             &minus;
                                         </button>
@@ -290,7 +290,7 @@
                                             wire:click="incrementRental('{{ $item['code'] }}')"
                                             aria-label="Add {{ $item['name'] }}"
                                             @disabled($qty >= $item['available_qty'])
-                                            class="min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] font-bold text-lg text-[var(--ink)] disabled:opacity-40 active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
+                                            class="touch-manipulation min-h-12 min-w-12 rounded-full border border-[var(--line)] bg-[var(--paper)] font-bold text-lg text-[var(--ink)] disabled:opacity-40 active:scale-95 transition-[transform,border-color] duration-150 ease-[var(--ease-out)]"
                                         >
                                             +
                                         </button>
