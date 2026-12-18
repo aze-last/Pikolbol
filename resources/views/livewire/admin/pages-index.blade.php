@@ -6,14 +6,24 @@
     @pages-saved.window="dirty = false"
     x-on:beforeunload.window="if (dirty) { $event.preventDefault(); $event.returnValue = ''; }"
 >
-    <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-0.02em] text-[var(--ink)]">Pages Editor</h1>
             <p class="text-sm text-[var(--ink-soft)]">Edit landing &amp; info page sections, preview desktop/mobile, and publish with version history.</p>
         </div>
-        <span class="rounded-full px-3 py-1 text-xs font-bold self-start sm:self-auto {{ $sectionRecord->status === 'published' ? 'bg-[var(--ball-tint)] text-[var(--ink)]' : 'bg-[var(--amber-tint)] text-[var(--amber-ink)]' }}">
-            {{ ucfirst($sectionRecord->status) }}
-        </span>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <span class="rounded-full px-3 py-1 text-xs font-bold {{ $sectionRecord->status === 'published' ? 'bg-[var(--ball-tint)] text-[var(--ink)]' : 'bg-[var(--amber-tint)] text-[var(--amber-ink)]' }}">
+                {{ ucfirst($sectionRecord->status) }}
+            </span>
+            <button type="submit" form="pages-editor-form" wire:loading.attr="disabled" class="min-h-11 rounded-full border border-[var(--line)] bg-[var(--paper)] px-5 text-sm font-bold text-[var(--ink)] hover:border-[var(--court)] disabled:opacity-60">
+                <span wire:loading.remove wire:target="saveDraft">Save Draft</span>
+                <span wire:loading wire:target="saveDraft">Saving...</span>
+            </button>
+            <button type="button" wire:click="publish" wire:loading.attr="disabled" class="min-h-11 rounded-full bg-[var(--court)] px-6 text-sm font-bold text-white hover:bg-[var(--court-dark)] disabled:opacity-60">
+                <span wire:loading.remove wire:target="publish">Publish</span>
+                <span wire:loading wire:target="publish">Publishing...</span>
+            </button>
+        </div>
     </div>
 
     <div x-show="dirty" x-cloak role="status" class="rounded-xl border border-[var(--amber)] bg-[var(--amber-tint)] px-4 py-2.5 text-xs font-semibold text-[var(--amber-ink)]">
@@ -42,7 +52,7 @@
     <div class="grid grid-cols-1 gap-5 xl:grid-cols-12 items-start">
         {{-- Editor Form --}}
         <div class="xl:col-span-7 space-y-4">
-            <form wire:submit="saveDraft" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
+            <form id="pages-editor-form" wire:submit="saveDraft" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
                 @if ($activeSection === 'hero')
                     <div>
                         <label for="heroHeadline" class="block text-sm font-medium text-[var(--ink)]">Hero headline</label>
@@ -162,17 +172,6 @@
                         @endforeach
                     </div>
                 @endif
-
-                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--line)]">
-                    <button type="submit" wire:loading.attr="disabled" class="min-h-11 rounded-full border border-[var(--line)] bg-[var(--paper)] px-5 text-sm font-bold text-[var(--ink)] hover:border-[var(--court)] disabled:opacity-60">
-                        <span wire:loading.remove wire:target="saveDraft">Save Draft</span>
-                        <span wire:loading wire:target="saveDraft">Saving...</span>
-                    </button>
-                    <button type="button" wire:click="publish" wire:loading.attr="disabled" class="min-h-11 rounded-full bg-[var(--court)] px-6 text-sm font-bold text-white hover:bg-[var(--court-dark)] disabled:opacity-60">
-                        <span wire:loading.remove wire:target="publish">Publish</span>
-                        <span wire:loading wire:target="publish">Publishing...</span>
-                    </button>
-                </div>
             </form>
 
             {{-- Last 5 Versions --}}

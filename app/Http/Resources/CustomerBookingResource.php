@@ -5,8 +5,10 @@ namespace App\Http\Resources;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Services\SettingService;
+use App\Services\SiteSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
 
 /** @mixin Booking */
 class CustomerBookingResource extends JsonResource
@@ -63,7 +65,7 @@ class CustomerBookingResource extends JsonResource
                 'deposit_centavos' => $rental->deposit_centavos,
                 'status' => $rental->status->value,
             ])->values()->all(),
-            'qr_payload' => "pikolbol:booking:{$booking->public_token}",
+            'qr_payload' => Str::slug(app(SiteSettingService::class)->venueName()).":booking:{$booking->public_token}",
             'can_cancel' => $canCancel,
             'cancel_cutoff_at' => $cancelCutoffAt->toIso8601String(),
         ];

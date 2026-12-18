@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Services\AuditLogger;
 use App\Services\AvatarService;
+use App\Services\SiteSettingService;
 use App\Support\PhoneNormalizer;
 use App\Support\Totp;
 use Carbon\CarbonImmutable;
@@ -115,8 +116,9 @@ class Profile extends Component
             $emailChangeRequested = true;
 
             $confirmUrl = route('admin.profile.confirm-email', ['token' => $token]);
+            $venueName = app(SiteSettingService::class)->venueName();
             Mail::raw(
-                "Confirm your email change on Pikolbol:\n\n{$confirmUrl}\n\nThis link expires in 24 hours.",
+                "Confirm your email change on {$venueName}:\n\n{$confirmUrl}\n\nThis link expires in 24 hours.",
                 static function ($message) use ($cleanEmail): void {
                     $message->to($cleanEmail)->subject('Confirm your email address change');
                 }
@@ -276,7 +278,7 @@ class Profile extends Component
             ->all();
 
         $totpUri = $this->pendingTotpSecret !== ''
-            ? Totp::provisioningUri('Pikolbol', (string) ($user->email ?: $user->phone), $this->pendingTotpSecret)
+            ? Totp::provisioningUri(app(SiteSettingService::class)->venueName(), (string) ($user->email ?: $user->phone), $this->pendingTotpSecret)
             : '';
 
         return view('livewire.admin.profile', [

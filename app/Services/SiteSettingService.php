@@ -19,6 +19,7 @@ class SiteSettingService
     {
         return [
             'venue_name' => 'Pikolbol Club',
+            'product_name' => 'Pikolbol',
             'primary_color' => '#0B192C',
             'accent_color' => '#D6F23A',
             'logo_path' => '',
@@ -52,6 +53,41 @@ class SiteSettingService
         $stored = SiteSetting::query()->pluck('value', 'key')->map(fn (?string $v): string => (string) ($v ?? ''))->all();
 
         return array_merge(self::defaults(), $stored);
+    }
+
+    public function venueName(): string
+    {
+        $name = trim($this->get('venue_name', ''));
+        if ($name !== '') {
+            return $name;
+        }
+
+        $settingName = trim((string) app(SettingService::class)->get('venue_name', ''));
+
+        return $settingName !== '' ? $settingName : (string) config('app.name', 'Court Club');
+    }
+
+    public function productName(): string
+    {
+        $name = trim($this->get('product_name', ''));
+
+        return $name !== '' ? $name : 'Pikolbol';
+    }
+
+    public function city(): string
+    {
+        $addr = trim($this->get('address', ''));
+        if ($addr === '') {
+            $addr = trim((string) app(SettingService::class)->get('venue_address', ''));
+        }
+        $parts = array_values(array_filter(array_map('trim', explode(',', $addr))));
+
+        return $parts !== [] ? (string) end($parts) : '';
+    }
+
+    public function pageTitle(string $page): string
+    {
+        return "{$page} | {$this->venueName()}";
     }
 
     /**

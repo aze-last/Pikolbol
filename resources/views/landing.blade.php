@@ -1,7 +1,8 @@
 @php
     $branding = [
-        'venue_name' => 'Pikolbol',
-        'hero_headline' => "Laro tayo! Makati's modern social pickleball club.",
+        'venue_name' => 'Pickleball Club',
+        'product_name' => 'Pikolbol',
+        'hero_headline' => '',
         'hero_subtitle' => 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.',
         'announcement_banner' => '',
         'primary_color' => '',
@@ -85,7 +86,8 @@
 
     $addressParts = array_values(array_filter(array_map('trim', explode(',', $venueAddress))));
     $venueCity = $addressParts !== [] ? end($addressParts) : $venueAddress;
-    $venueTitle = trim((string) ($branding['venue_name'] ?? '')) !== '' ? $branding['venue_name'] : 'Pikolbol';
+    $venueTitle = trim((string) ($branding['venue_name'] ?? '')) !== '' ? $branding['venue_name'] : 'Pickleball Club';
+    $productName = trim((string) ($branding['product_name'] ?? '')) !== '' ? $branding['product_name'] : 'Pikolbol';
 
     $pageSvc = app(\App\Services\PageSectionService::class);
     $heroSection = $pageSvc->published('hero');
@@ -99,7 +101,9 @@
     $heroSubtitle = trim((string) ($heroSection['subtitle'] ?? '')) !== ''
         ? $heroSection['subtitle']
         : (trim((string) ($branding['hero_subtitle'] ?? '')) !== '' ? $branding['hero_subtitle'] : 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.');
-    $announcement = trim((string) (($heroSection['announcement'] ?? '') !== '' ? $heroSection['announcement'] : ($branding['announcement_banner'] ?? '')));
+    $announcement = array_key_exists('announcement', $heroSection)
+        ? trim((string) $heroSection['announcement'])
+        : trim((string) ($branding['announcement_banner'] ?? ''));
     $logoUrl = ($branding['logo_path'] ?? '') !== '' ? \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) : null;
 
     $desktopVariants = $heroSection['image_variants'] ?? [];
@@ -444,7 +448,7 @@
             <section class="bg-court-dark text-on-court py-16 px-gutter-lg lg:px-gutter-xl">
                 <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
                     <div class="flex flex-col gap-2 max-w-2xl" data-reveal>
-                        <h2 class="font-headline text-headline-lg text-on-court">Why players choose Pikolbol</h2>
+                        <h2 class="font-headline text-headline-lg text-on-court">Why players choose {{ $venueTitle }}</h2>
                         <p class="font-body text-body-lg text-on-court/80">Designed to get you on court faster with
                             transparent peso pricing.</p>
                     </div>
@@ -493,7 +497,7 @@
                             seconds on my phone. No app download, just GCash and play.&rdquo;</p>
                         <div>
                             <p class="font-label text-label-md text-ink">Alan Rivera</p>
-                            <p class="font-label text-label-sm text-ink-soft">3.5 DUPR &bull; Makati</p>
+                            <p class="font-label text-label-sm text-ink-soft">3.5 DUPR &bull; {{ $venueCity }}</p>
                         </div>
                     </article>
                     <article
@@ -594,6 +598,7 @@
                         <span class="font-headline text-headline-sm text-on-court">{{ $venueTitle }}</span>
                     </div>
                     <p class="font-body text-body-md text-on-court/80">{{ $venueAddress }}</p>
+                    <p class="font-body text-body-md text-on-court/70 mt-1">Powered by {{ $productName }}</p>
                 </div>
 
                 <div class="flex flex-col gap-2">

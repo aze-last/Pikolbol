@@ -3,7 +3,9 @@
 namespace App\Livewire\Admin;
 
 use App\Services\ReportService;
+use App\Services\SiteSettingService;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -38,7 +40,8 @@ class ReportsIndex extends Component
         $to = CarbonImmutable::parse($this->toDate ?: now('Asia/Manila')->toDateString(), 'Asia/Manila');
         $summary = $reports->summarize($from, $to);
 
-        $filename = "pikolbol-report-{$from->toDateString()}-to-{$to->toDateString()}.csv";
+        $slug = Str::slug(app(SiteSettingService::class)->venueName()) ?: 'venue';
+        $filename = "{$slug}-report-{$from->toDateString()}-to-{$to->toDateString()}.csv";
 
         return response()->streamDownload(function () use ($summary, $reports): void {
             $handle = fopen('php://output', 'w');

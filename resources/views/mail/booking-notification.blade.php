@@ -7,7 +7,7 @@
 <html lang="en">
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #12211B; background: #FAF7F0; padding: 24px;">
     <div style="max-width: 520px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E6E1D6; border-radius: 16px; padding: 24px;">
-        <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #0E5A44; text-transform: uppercase;">Pikolbol Club</p>
+        <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #0E5A44; text-transform: uppercase;">{{ app(\App\Services\SiteSettingService::class)->venueName() }}</p>
         <h1 style="margin: 0 0 12px; font-size: 20px;">{{ $headline }}</h1>
         <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.5;">{{ $messageLine }}</p>
 

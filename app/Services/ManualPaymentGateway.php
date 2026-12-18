@@ -140,6 +140,10 @@ class ManualPaymentGateway implements PaymentGateway
 
             $this->recalculatePaidCentavos($lockedBooking);
 
+            if ($lockedBooking->balanceDueCentavos() <= 0) {
+                $lockedBooking->rentals()->whereNull('payment_id')->update(['payment_id' => $payment->id]);
+            }
+
             $this->audit->log($staff, 'payment.recorded', $payment, $before, [
                 'booking_status' => $lockedBooking->status->value,
                 'paid_centavos' => $lockedBooking->paid_centavos,
@@ -186,6 +190,10 @@ class ManualPaymentGateway implements PaymentGateway
             }
 
             $this->recalculatePaidCentavos($lockedBooking);
+
+            if ($lockedBooking->balanceDueCentavos() <= 0) {
+                $lockedBooking->rentals()->whereNull('payment_id')->update(['payment_id' => $lockedPayment->id]);
+            }
 
             $this->audit->log($staff, 'payment.verified', $lockedPayment, $before, [
                 'payment_status' => $lockedPayment->status->value,

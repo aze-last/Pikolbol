@@ -11,7 +11,12 @@
     </div>
 
     <form wire:submit="saveHours" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-6 space-y-4">
-        <h2 class="text-base font-bold text-[var(--ink)]">Weekly Operating Hours</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-bold text-[var(--ink)]">Weekly Operating Hours</h2>
+            <button type="submit" class="min-h-11 px-5 rounded-full bg-[var(--court)] sm:hover:bg-[var(--court-dark)] text-white text-sm font-semibold transition-[transform,background-color] duration-150 active:scale-[0.98]">
+                Save Hours
+            </button>
+        </div>
 
         <div class="divide-y divide-[var(--line)]">
             @foreach ($dayNames as $d => $dayName)
@@ -31,10 +36,6 @@
                 </div>
             @endforeach
         </div>
-
-        <button type="submit" class="min-h-11 px-5 rounded-full bg-[var(--court)] sm:hover:bg-[var(--court-dark)] text-white text-sm font-semibold transition-[transform,background-color] duration-150 active:scale-[0.98]">
-            Save Hours
-        </button>
     </form>
 
     <form wire:submit="addClosure" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-6 space-y-4">

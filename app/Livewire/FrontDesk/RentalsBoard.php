@@ -282,6 +282,7 @@ class RentalsBoard extends Component
         )->values();
 
         $activeCount = $lanes['reserved']->count() + $lanes['out']->count() + $lanes['due_soon']->count() + $lanes['late']->count();
+        $pendingAddonCount = $lanes['reserved']->whereNotNull('added_at')->count();
 
         return view('livewire.front-desk.rentals-board', [
             'items' => $items,
@@ -289,6 +290,7 @@ class RentalsBoard extends Component
             'lanes' => $lanes,
             'historyRentals' => $historyRentals,
             'activeCount' => $activeCount,
+            'pendingAddonCount' => $pendingAddonCount,
             'rentalService' => $rentals,
         ]);
     }

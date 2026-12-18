@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Http\Middleware\RedirectToCanonicalHost;
 use App\Livewire\Admin\PagesIndex;
 use App\Livewire\Admin\SiteBrandingIndex;
 use App\Models\AuditLog;
@@ -10,6 +11,7 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use Database\Seeders\VenueSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -137,5 +139,95 @@ class SiteBrandingIndexTest extends TestCase
         $component->set('draft.headline', 'Second Headline')->call('publish');
         $firstVersionId = PageSectionVersion::query()->orderBy('id')->first()->id;
         $component->call('restoreVersion', $firstVersionId)->assertSet('draft.headline', 'Book Courts in Seconds');
+    }
+
+    public function test_configurable_venue_name_and_product_name_replace_hardcoded_branding(): void
+    {
+        $this->seed(VenueSeeder::class);
+
+        $admin = User::factory()->admin()->create();
+
+        Livewire::actingAs($admin)->test(SiteBrandingIndex::class)
+            ->set('venueName', 'SmashCourt Davao')
+            ->set('productName', 'CourtOS')
+            ->set('primaryColor', '#0B192C')
+            ->set('accentColor', '#D6F23A')
+            ->set('address', 'Lanang, Davao City')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('SmashCourt Davao')
+            ->assertSee('Powered by CourtOS')
+            ->assertDontSee('Pikolbol')
+            ->assertDontSee('Makati')
+            ->assertDontSee('DinkClub');
+
+        $this->get(route('customer.book'))
+            ->assertOk()
+            ->assertSee('<title>Book a Court | SmashCourt Davao</title>', false)
+            ->assertSee('Powered by CourtOS')
+            ->assertDontSee('Pikolbol');
+
+        auth()->logout();
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Sign in to CourtOS')
+            ->assertDontSee('Pikolbol');
+    }
+
+    public function test_canonical_host_middleware_redirects_mismatched_host_in_production(): void
+    {
+        config(['app.url' => 'https://courts.example.com']);
+
+        $middleware = new RedirectToCanonicalHost;
+        $request = Request::create('https://old-host.example.com/book?date=2026-12-20', 'GET');
+
+        // Simulate production HTTP request via direct middleware call with mocked environment
+        $app = $this->app;
+        $originalEnv = $app['env'];
+        $app['env'] = 'production';
+
+        try {
+            $response = $middleware->handle($request, fn ($req) => response('OK', 200));
+            $this->assertSame(301, $response->getStatusCode());
+            $this->assertSame('https://courts.example.com/book?date=2026-12-20', $response->headers->get('Location'));
+
+            $matchingRequest = Request::create('https://courts.example.com/book', 'GET');
+            $okResponse = $middleware->handle($matchingRequest, fn ($req) => response('OK', 200));
+            $this->assertSame(200, $okResponse->getStatusCode());
+        } finally {
+            $app['env'] = $originalEnv;
+        }
+    }
+
+    public function test_pages_hero_announcement_syncs_landing_and_booking_and_can_be_cleared(): void
+    {
+        $this->seed(VenueSeeder::class);
+
+        SiteSetting::query()->updateOrCreate(
+            ['key' => 'announcement_banner'],
+            ['value' => 'Stale banner']
+        );
+
+        $admin = User::factory()->admin()->create();
+
+        Livewire::actingAs($admin)->test(PagesIndex::class)
+            ->set('draft.announcement', 'Weekend Mixer at 6 PM')
+            ->call('publish')
+            ->assertHasNoErrors();
+
+        $this->get('/')->assertOk()->assertSee('Weekend Mixer at 6 PM');
+        $this->get(route('customer.book'))->assertOk()->assertSee('Weekend Mixer at 6 PM');
+
+        Livewire::actingAs($admin)->test(PagesIndex::class)
+            ->set('draft.announcement', '')
+            ->call('publish')
+            ->assertHasNoErrors();
+
+        $this->get('/')->assertOk()->assertDontSee('Weekend Mixer at 6 PM')->assertDontSee('Stale banner');
+        $this->get(route('customer.book'))->assertOk()->assertDontSee('Weekend Mixer at 6 PM')->assertDontSee('Stale banner');
     }
 }

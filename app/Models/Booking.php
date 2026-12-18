@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -73,5 +74,23 @@ class Booking extends Model
     public function isHoldActive(): bool
     {
         return $this->status === BookingStatus::PendingPayment && $this->hold_expires_at !== null && $this->hold_expires_at->isFuture();
+    }
+
+    public function verifiedPaidCentavos(): int
+    {
+        if ($this->relationLoaded('payments')) {
+            return (int) $this->payments
+                ->where('status', PaymentStatus::Verified)
+                ->sum('amount_centavos');
+        }
+
+        return (int) $this->payments()
+            ->where('status', PaymentStatus::Verified)
+            ->sum('amount_centavos');
+    }
+
+    public function balanceDueCentavos(): int
+    {
+        return max(0, (int) $this->total_centavos - $this->verifiedPaidCentavos());
     }
 }

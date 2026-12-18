@@ -146,6 +146,81 @@ class RentalService
         });
     }
 
+    public function attachLateAddon(
+        RentalItem $item,
+        Booking $booking,
+        int $qty,
+        ?User $actor = null,
+        ?CarbonInterface $now = null,
+    ): BookingRental {
+        if ($qty <= 0) {
+            throw new RentalRuleException('Rental quantity must be at least 1.');
+        }
+
+        if (! $item->is_active) {
+            throw new RentalRuleException('This rental item is currently inactive.');
+        }
+
+        $nowUtc = $now !== null ? CarbonImmutable::instance($now)->utc() : CarbonImmutable::now('UTC');
+        $bookingStartUtc = CarbonImmutable::instance($booking->start_at)->utc();
+        $bookingEndUtc = CarbonImmutable::instance($booking->end_at)->utc();
+
+        if ($nowUtc->gte($bookingEndUtc)) {
+            throw new RentalRuleException('Booking has already ended; gear can no longer be added.');
+        }
+
+        $mode = (string) $this->settings->get('rental_addon_pricing_mode', 'remaining');
+        $chargeStartUtc = ($mode === 'full' || $nowUtc->lt($bookingStartUtc))
+            ? $bookingStartUtc
+            : $nowUtc;
+
+        return DB::transaction(function () use ($item, $booking, $qty, $actor, $nowUtc, $chargeStartUtc, $bookingEndUtc): BookingRental {
+            $lockedItem = RentalItem::query()->lockForUpdate()->findOrFail($item->id);
+            $lockedBooking = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+
+            if (! $lockedBooking->status->holdsSlots()) {
+                throw new RentalRuleException('Cannot add gear to a cancelled or expired booking.');
+            }
+
+            $this->assertStockAvailable($lockedItem, $qty, $chargeStartUtc, $bookingEndUtc);
+
+            $priceCentavos = $this->calculatePriceCentavos($lockedItem, $qty, $chargeStartUtc, $bookingEndUtc);
+            $depositCentavos = ($lockedItem->deposit_centavos ?? 0) * $qty;
+
+            $rental = BookingRental::create([
+                'booking_id' => $lockedBooking->id,
+                'rental_item_id' => $lockedItem->id,
+                'customer_name' => $lockedBooking->customer_name,
+                'customer_phone' => $lockedBooking->customer_phone,
+                'qty' => $qty,
+                'price_centavos' => $priceCentavos,
+                'deposit_centavos' => $depositCentavos,
+                'start_at' => $chargeStartUtc,
+                'added_at' => $nowUtc,
+                'added_by' => $actor?->id,
+                'payment_id' => null,
+                'due_at' => $bookingEndUtc,
+                'status' => BookingRentalStatus::Reserved,
+                'late_fee_centavos' => 0,
+                'fee_waived' => false,
+            ]);
+
+            $lockedBooking->total_centavos += $priceCentavos;
+            $lockedBooking->save();
+
+            $this->audit->log($actor, 'rental.addon_added', $rental, null, [
+                'booking_id' => $lockedBooking->id,
+                'rental_item_id' => $lockedItem->id,
+                'qty' => $qty,
+                'price_centavos' => $priceCentavos,
+                'added_at' => $nowUtc->toIso8601String(),
+                'added_by' => $actor?->id,
+            ]);
+
+            return $rental->fresh(['booking', 'rentalItem']);
+        });
+    }
+
     public function createWalkInRental(
         RentalItem $item,
         int $qty,

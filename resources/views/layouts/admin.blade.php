@@ -28,7 +28,7 @@
 
     $brandVars = [];
     $brandThemeColor = '#0B192C';
-    $brandTitle = 'Pikolbol';
+    $brandTitle = 'Club';
     try {
         if (\Illuminate\Support\Facades\Schema::hasTable('site_settings')) {
             $branding = app(\App\Services\SiteSettingService::class)->all();

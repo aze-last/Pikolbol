@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Closure;
 use App\Models\OperatingHour;
 use App\Models\RentalItem;
+use App\Services\PageSectionService;
 use App\Services\SettingService;
 use App\Services\SiteSettingService;
 use Carbon\CarbonImmutable;
@@ -54,7 +55,7 @@ class CustomerVenueController extends Controller
 
         $logoPath = (string) ($branding['logo_path'] ?? '');
         $heroPath = (string) ($branding['hero_image_path'] ?? '');
-        $pageSvc = app(\App\Services\PageSectionService::class);
+        $pageSvc = app(PageSectionService::class);
         $heroSec = $pageSvc->published('hero');
         $faqSec = $pageSvc->published('faq');
         $rulesSec = $pageSvc->published('rules');
@@ -76,7 +77,7 @@ class CustomerVenueController extends Controller
             'branding' => [
                 'venue_name' => (string) ($branding['venue_name'] ?? ''),
                 'hero_headline' => (string) (($branding['hero_headline'] ?? '') !== '' ? $branding['hero_headline'] : ($heroSec['headline'] ?? '')),
-                'announcement_banner' => (string) (($branding['announcement_banner'] ?? '') !== '' ? $branding['announcement_banner'] : ($heroSec['announcement'] ?? '')),
+                'announcement_banner' => (string) (array_key_exists('announcement', $heroSec) ? $heroSec['announcement'] : ($branding['announcement_banner'] ?? '')),
                 'faq_text' => (string) (($branding['faq_text'] ?? '') !== '' ? $branding['faq_text'] : collect($faqSec['items'] ?? [])->map(fn (array $i): string => trim(($i['question'] ?? '').' '.($i['answer'] ?? '')))->implode("\n")),
                 'house_rules' => (string) (($branding['house_rules'] ?? '') !== '' ? $branding['house_rules'] : collect($rulesSec['items'] ?? [])->map(fn (array $i): string => trim(($i['title'] ?? '').': '.($i['body'] ?? '')))->implode("\n")),
                 'primary_color' => (string) ($branding['primary_color'] ?? ''),

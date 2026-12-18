@@ -3,14 +3,15 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Pikolbol — Court Booking</title>
+        @php($welcomeVenue = app(\App\Services\SiteSettingService::class)->venueName())
+        <title>Court Booking | {{ $welcomeVenue }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)] antialiased overflow-x-clip font-sans">
         <header class="border-b border-[var(--line)] bg-[var(--card)]/90 backdrop-blur sticky top-0 z-40">
             <div class="max-w-5xl mx-auto px-4 flex items-center justify-between min-h-16 gap-3">
                 <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-[var(--court)]">
-                    Pikolbol
+                    {{ $welcomeVenue }}
                 </a>
                 <nav class="flex items-center gap-2">
                     @auth

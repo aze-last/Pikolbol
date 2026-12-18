@@ -1,6 +1,7 @@
 @php
     $branding = [
-        'venue_name' => 'Pikolbol',
+        'venue_name' => 'Pickleball Club',
+        'product_name' => 'Pikolbol',
         'announcement_banner' => '',
         'primary_color' => '',
         'accent_color' => '',
@@ -15,8 +16,20 @@
         // Fallback for unmigrated landing smoke checks
     }
 
-    $venueTitle = ($branding['venue_name'] ?? '') !== '' ? $branding['venue_name'] : 'Pikolbol';
-    $announcement = trim((string) ($branding['announcement_banner'] ?? ''));
+    $heroSection = [];
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('page_sections')) {
+            $heroSection = app(\App\Services\PageSectionService::class)->published('hero');
+        }
+    } catch (\Throwable) {
+        // Fallback for unmigrated smoke checks
+    }
+
+    $venueTitle = ($branding['venue_name'] ?? '') !== '' ? $branding['venue_name'] : 'Pickleball Club';
+    $productName = ($branding['product_name'] ?? '') !== '' ? $branding['product_name'] : 'Pikolbol';
+    $announcement = array_key_exists('announcement', $heroSection)
+        ? trim((string) $heroSection['announcement'])
+        : trim((string) ($branding['announcement_banner'] ?? ''));
     $footerAddress = 'Metro Manila';
     $footerContact = '+63 917 000 0001';
     try {
@@ -47,6 +60,9 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        @if (! empty($robotsMeta))
+            <meta name="robots" content="{{ $robotsMeta }}">
+        @endif
         <meta name="theme-color" content="#0B192C">
         <meta name="description" content="{{ $metaDescription ?? 'Book pickleball courts in 2 taps, join Open Play mixers, and check in with your instant QR pass.' }}">
         <meta property="og:image" content="{{ url('/images/landing/hero-courts.webp') }}">
@@ -54,7 +70,7 @@
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-        <title>{{ $title ?? $venueTitle.' — Court Booking' }}</title>
+        <title>{{ $title ?? 'Court Booking | '.$venueTitle }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
@@ -301,7 +317,7 @@
             {{-- Copyright Bar --}}
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/75">
                 <p class="tabular-nums">&copy; {{ date('Y') }} {{ $venueTitle }}. All rights reserved.</p>
-                <p>Crafted for court &amp; community.</p>
+                <p>Powered by {{ $productName }}</p>
             </div>
         </footer>
 

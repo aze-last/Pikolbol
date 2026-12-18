@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\PageSection;
 use App\Services\MediaImageService;
 use App\Services\PageSectionService;
+use App\Services\SiteSettingService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use InvalidArgumentException;
@@ -190,6 +191,11 @@ class PagesIndex extends Component
         }
 
         $sections->publish($this->activeSection, auth()->user());
+        if ($this->activeSection === 'hero') {
+            app(SiteSettingService::class)->updateMany([
+                'announcement_banner' => trim((string) ($this->draft['announcement'] ?? '')),
+            ]);
+        }
         $this->dispatch('pages-saved');
         session()->flash('pages_status', 'Section published live and version saved.');
     }

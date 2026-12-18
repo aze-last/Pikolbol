@@ -1,7 +1,7 @@
 @php
     $settingSvc = app(\App\Services\SettingService::class);
     $siteSvc = app(\App\Services\SiteSettingService::class);
-    $venueName = trim((string) $siteSvc->get('venue_name', 'Pikolbol Club')) ?: 'Pikolbol Club';
+    $venueName = $siteSvc->venueName();
     $venueAddress = trim((string) $settingSvc->get('venue_address', 'Metro Manila')) ?: 'Metro Manila';
     $venueContact = trim((string) $settingSvc->get('venue_contact', '+639170000001')) ?: '+639170000001';
     $holdMinutes = max(5, $settingSvc->getInt('payment_hold_minutes', 30));
@@ -10,7 +10,7 @@
 @endphp
 
 @component('layouts.customer', [
-    'title' => "Terms & House Rules — {$venueName}",
+    'title' => $siteSvc->pageTitle('Terms & House Rules'),
     'metaDescription' => "Booking holds, payment verification, cancellation cutoffs, and court house rules at {$venueName}.",
 ])
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">

@@ -3,16 +3,15 @@
 namespace App\Livewire\Customer;
 
 use App\Models\Booking;
+use App\Services\SiteSettingService;
 use App\Support\PhoneNormalizer;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
-#[Title('Find My Booking — Pikolbol')]
 class FindBooking extends Component
 {
     public string $phone = '';
@@ -23,13 +22,13 @@ class FindBooking extends Component
 
     public string $lookupError = '';
 
-    /** @var list<int> */
-    public array $matchedBookingIds = [];
+    /** @var list<string> */
+    public array $matchedTokens = [];
 
     public function lookup(): void
     {
         $this->lookupError = '';
-        $this->matchedBookingIds = [];
+        $this->matchedTokens = [];
 
         $validated = $this->validate([
             'phone' => ['required', 'string', 'max:30'],
@@ -68,7 +67,7 @@ class FindBooking extends Component
             return $tokenUpper === $refUpper || str_ends_with($tokenUpper, $refUpper);
         });
 
-        $this->matchedBookingIds = $matched->pluck('id')->all();
+        $this->matchedTokens = $matched->pluck('public_token')->all();
         $this->searched = true;
     }
 
@@ -77,10 +76,10 @@ class FindBooking extends Component
         $nowUtc = now('UTC');
 
         $bookings = new Collection;
-        if ($this->matchedBookingIds !== []) {
+        if ($this->matchedTokens !== []) {
             $bookings = Booking::query()
                 ->with('court')
-                ->whereIn('id', $this->matchedBookingIds)
+                ->whereIn('public_token', $this->matchedTokens)
                 ->orderByDesc('start_at')
                 ->get();
         } elseif (auth()->check()) {
@@ -98,6 +97,6 @@ class FindBooking extends Component
         return view('livewire.customer.find-booking', [
             'upcoming' => $upcoming,
             'past' => $past,
-        ]);
+        ])->layoutData(['robotsMeta' => 'noindex, nofollow'])->title(app(SiteSettingService::class)->pageTitle('Find My Booking'));
     }
 }

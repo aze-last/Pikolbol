@@ -5,12 +5,17 @@
         </div>
     @endif
 
-    <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
-        <h1 class="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[var(--ink)]">Club Rules &amp; Venue Settings</h1>
-        <p class="text-sm text-[var(--ink-soft)]">Configure booking durations, hold timers, cancellation cutoffs, and payment QR instructions.</p>
+    <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[var(--ink)]">Club Rules &amp; Venue Settings</h1>
+            <p class="text-sm text-[var(--ink-soft)]">Configure booking durations, hold timers, cancellation cutoffs, and payment QR instructions.</p>
+        </div>
+        <button type="submit" form="venue-settings-form" class="min-h-11 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)] shrink-0">
+            Save Settings
+        </button>
     </div>
 
-    <form wire:submit="save" class="space-y-4">
+    <form id="venue-settings-form" wire:submit="save" class="space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
                 <h2 class="text-base font-bold text-[var(--ink)]">Booking &amp; Rental Rules</h2>
@@ -181,12 +186,6 @@
                     @error('paymentQr') <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p> @enderror
                 </div>
             </section>
-        </div>
-
-        <div class="flex justify-end">
-            <button type="submit" class="min-h-11 w-full sm:w-auto rounded-full bg-[var(--court)] px-6 text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
-                Save Settings
-            </button>
         </div>
     </form>
 </div>

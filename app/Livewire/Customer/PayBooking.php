@@ -8,17 +8,16 @@ use App\Enums\PaymentMethod;
 use App\Exceptions\PaymentRuleException;
 use App\Models\Booking;
 use App\Services\SettingService;
+use App\Services\SiteSettingService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 #[Layout('layouts.customer')]
-#[Title('Pay for Booking — Pikolbol')]
 class PayBooking extends Component
 {
     use WithFileUploads;
@@ -132,6 +131,6 @@ class PayBooking extends Component
             'paymentInstructions' => (string) $settings->get('payment_instructions', 'Send payment and upload your screenshot.'),
             'cancelPolicyText' => (string) $settings->get('cancellation_policy_text', 'Free cancellation up to 2 hours before start.'),
             'isExpiredOrClosed' => in_array($booking->status, [BookingStatus::Expired, BookingStatus::Cancelled, BookingStatus::NoShow], true),
-        ]);
+        ])->layoutData(['robotsMeta' => 'noindex, nofollow'])->title(app(SiteSettingService::class)->pageTitle('Pay for Booking'));
     }
 }

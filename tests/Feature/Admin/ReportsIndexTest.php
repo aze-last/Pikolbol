@@ -103,6 +103,6 @@ class ReportsIndexTest extends TestCase
             ->set('toDate', '2026-01-13')
             ->call('exportCsv');
 
-        $component->assertFileDownloaded('pikolbol-report-2026-01-13-to-2026-01-13.csv');
+        $component->assertFileDownloaded('pikolbol-club-report-2026-01-13-to-2026-01-13.csv');
     }
 }

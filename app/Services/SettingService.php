@@ -25,6 +25,7 @@ class SettingService
             'extension_allowed' => 'true',
             'overtime_policy' => 'charge',
             'rental_grace_minutes' => '5',
+            'rental_addon_pricing_mode' => 'remaining',
             'venue_name' => 'Pikolbol Club',
             'venue_address' => 'Metro Manila',
             'venue_contact' => '+639170000001',

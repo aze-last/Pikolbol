@@ -26,11 +26,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
-#[Title('Book a Court — Pikolbol')]
 class Book extends Component
 {
     public string $selectedDate = '';
@@ -581,7 +579,7 @@ class Book extends Component
             ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::CheckedIn])
             ->where('start_at', '<=', $nowUtc)
             ->where('end_at', '>', $nowUtc)
-            ->get(['id', 'court_id', 'customer_name', 'end_at']);
+            ->get(['court_id', 'end_at']);
 
         $courtsInUse = $occupying->pluck('court_id')->unique()->count();
 
@@ -592,12 +590,13 @@ class Book extends Component
             ->get(['id', 'name'])
             ->map(function (Court $court) use ($occupying, $nowUtc): array {
                 $current = $occupying->firstWhere('court_id', $court->id);
+                $rawMinutes = $current !== null ? max(1, (int) ceil($nowUtc->diffInMinutes($current->end_at))) : 0;
+                $roundedMinutes = $rawMinutes > 0 ? (int) (ceil($rawMinutes / 5) * 5) : 0;
 
                 return [
                     'court' => $court->name,
                     'occupied' => $current !== null,
-                    'group' => $current !== null ? $this->groupLabel($current->customer_name) : '',
-                    'minutes_left' => $current !== null ? max(1, (int) ceil($nowUtc->diffInMinutes($current->end_at))) : 0,
+                    'minutes_left' => $roundedMinutes,
                 ];
             })
             ->all();
@@ -723,10 +722,8 @@ class Book extends Component
                 });
         }
 
-        $venueName = ($branding['venue_name'] ?? '') !== ''
-            ? $branding['venue_name']
-            : (string) $settings->get('venue_name', 'Pikolbol Club');
-        $venueAddress = (string) $settings->get('venue_address', 'Metro Manila');
+        $venueName = $siteSettings->venueName();
+        $venueAddress = (string) (($branding['address'] ?? '') !== '' ? $branding['address'] : $settings->get('venue_address', ''));
 
         return view('livewire.customer.book', [
             'tablesReady' => true,
@@ -748,7 +745,7 @@ class Book extends Component
             'courtOccupancy' => $courtOccupancy,
             'houseRules' => trim((string) ($branding['house_rules'] ?? '')),
             'venueAddress' => $venueAddress,
-        ]);
+        ])->title($siteSettings->pageTitle('Book a Court'));
     }
 
     /**

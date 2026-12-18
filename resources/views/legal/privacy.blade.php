@@ -1,13 +1,13 @@
 @php
     $settingSvc = app(\App\Services\SettingService::class);
     $siteSvc = app(\App\Services\SiteSettingService::class);
-    $venueName = trim((string) $siteSvc->get('venue_name', 'Pikolbol Club')) ?: 'Pikolbol Club';
+    $venueName = $siteSvc->venueName();
     $venueAddress = trim((string) $settingSvc->get('venue_address', 'Metro Manila')) ?: 'Metro Manila';
     $venueContact = trim((string) $settingSvc->get('venue_contact', '+639170000001')) ?: '+639170000001';
 @endphp
 
 @component('layouts.customer', [
-    'title' => "Privacy Policy — {$venueName}",
+    'title' => $siteSvc->pageTitle('Privacy Policy'),
     'metaDescription' => "How {$venueName} collects, uses, and protects your booking, Open Play, and payment verification information.",
 ])
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">

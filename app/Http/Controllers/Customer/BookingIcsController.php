@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Services\SettingService;
+use App\Services\SiteSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 class BookingIcsController extends Controller
 {
@@ -22,7 +24,10 @@ class BookingIcsController extends Controller
             abort(403);
         }
 
-        $venueName = $this->escapeIcsText((string) $settings->get('venue_name', 'Pikolbol Club'));
+        $venueNameRaw = app(SiteSettingService::class)->venueName();
+        $venueName = $this->escapeIcsText($venueNameRaw);
+        $venueSlug = Str::slug($venueNameRaw) ?: 'venue';
+        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost';
         $venueAddress = $this->escapeIcsText((string) $settings->get('venue_address', ''));
         $courtLabel = $this->escapeIcsText($booking->court?->name ?? 'Assigned Court');
 
@@ -34,11 +39,11 @@ class BookingIcsController extends Controller
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//Pikolbol//Court Booking//EN',
+            'PRODID:-//'.$venueName.'//Court Booking//EN',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'BEGIN:VEVENT',
-            "UID:pikolbol-{$booking->public_token}@pikolbol.local",
+            "UID:{$venueSlug}-{$booking->public_token}@{$appHost}",
             "DTSTAMP:{$dtStamp}",
             "DTSTART:{$dtStart}",
             "DTEND:{$dtEnd}",
@@ -53,7 +58,7 @@ class BookingIcsController extends Controller
 
         return response($ics, 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="pikolbol-booking.ics"',
+            'Content-Disposition' => 'attachment; filename="'.$venueSlug.'-booking.ics"',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

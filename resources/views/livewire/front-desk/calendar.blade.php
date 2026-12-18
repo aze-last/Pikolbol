@@ -616,12 +616,20 @@
                                 @forelse ($selectedBooking->rentals as $rentalItem)
                                     <div class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs">
                                         <div class="min-w-0">
-                                            <p class="truncate font-semibold text-[var(--ink)]">{{ $rentalItem->rentalItem?->name }} &times; {{ $rentalItem->qty }}</p>
+                                            <p class="truncate font-semibold text-[var(--ink)]">
+                                                {{ $rentalItem->rentalItem?->name }} &times; {{ $rentalItem->qty }}
+                                                @if ($rentalItem->added_at !== null && $rentalItem->status->value === 'reserved')
+                                                    <span class="ml-1 rounded-full bg-[var(--amber-tint)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--amber-ink)]">Add-on</span>
+                                                @endif
+                                                <span class="ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ ($rentalItem->payment_id !== null || $selectedBooking->balanceDueCentavos() <= 0) ? 'bg-[var(--ball-tint)] text-[var(--ink)]' : 'bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
+                                                    {{ ($rentalItem->payment_id !== null || $selectedBooking->balanceDueCentavos() <= 0) ? 'Paid' : 'Unpaid' }}
+                                                </span>
+                                            </p>
                                             <p class="text-[var(--ink-soft)] tabular-nums">{{ $rentalItem->status->label() }} &bull; &#8369;{{ number_format($rentalItem->price_centavos / 100, 2) }}</p>
                                         </div>
                                         <div class="flex shrink-0 gap-1">
                                             @if ($rentalItem->status->value === 'reserved')
-                                                <button type="button" wire:click="issueBookingRental({{ $rentalItem->id }})" class="min-h-11 rounded-lg bg-[var(--court)] px-3 font-semibold text-white active:scale-95">Issue</button>
+                                                <button type="button" wire:click="issueBookingRental({{ $rentalItem->id }})" class="min-h-11 rounded-lg bg-[var(--court)] px-3 font-semibold text-white active:scale-95">Hand over</button>
                                             @elseif (in_array($rentalItem->status->value, ['out', 'late'], true))
                                                 <button type="button" wire:click="returnBookingRental({{ $rentalItem->id }})" class="min-h-11 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 font-semibold text-[var(--ink)] active:scale-95">Return</button>
                                             @endif

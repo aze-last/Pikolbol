@@ -1,4 +1,11 @@
-<div class="space-y-4 min-w-0" wire:poll.15s>
+<div class="space-y-4 min-w-0" wire:poll.10s>
+    @if ($pendingAddonCount > 0)
+        <div role="status" class="rounded-xl border border-[var(--amber)] bg-[var(--amber-tint)] px-4 py-3 text-sm font-semibold text-[var(--amber-ink)] flex items-center justify-between gap-2">
+            <span>{{ $pendingAddonCount }} late gear add-on{{ $pendingAddonCount === 1 ? '' : 's' }} waiting for hand-over</span>
+            <span class="rounded-full bg-[var(--amber)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--ink)] tabular-nums">{{ $pendingAddonCount }}</span>
+        </div>
+    @endif
+
     @if (session('status'))
         <div role="status" class="rounded-xl border border-[var(--court)]/30 bg-[var(--court)]/10 px-4 py-3 text-sm font-medium text-[var(--court)]">
             {{ session('status') }}
@@ -17,6 +24,9 @@
                 <h1 class="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-[-0.02em] text-[var(--ink)]">Rentals Board</h1>
                 <p class="text-sm text-[var(--ink-soft)] tabular-nums">
                     {{ $activeCount }} active rentals tracked across lanes
+                    @if ($pendingAddonCount > 0)
+                        &bull; <span class="font-bold text-[var(--amber-ink)]">{{ $pendingAddonCount }} add-on pending</span>
+                    @endif
                 </p>
             </div>
 

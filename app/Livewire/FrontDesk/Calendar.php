@@ -363,7 +363,7 @@ class Calendar extends Component
         $item = RentalItem::findOrFail((int) $this->rentalItemId);
 
         try {
-            $rentals->attachToBooking($item, $booking, (int) $this->rentalQty, auth()->user());
+            $rentals->attachLateAddon($item, $booking, (int) $this->rentalQty, auth()->user());
         } catch (RentalRuleException $e) {
             $this->drawerError = $e->getMessage();
 

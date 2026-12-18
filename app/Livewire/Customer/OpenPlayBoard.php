@@ -8,13 +8,12 @@ use App\Exceptions\OpenPlayRuleException;
 use App\Models\OpenPlaySession;
 use App\Models\OpenPlaySignup;
 use App\Services\OpenPlayService;
+use App\Services\SiteSettingService;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
-#[Title('Open Play Mixers — Pikolbol')]
 class OpenPlayBoard extends Component
 {
     public string $boardError = '';
@@ -164,11 +163,27 @@ class OpenPlayBoard extends Component
                 'session' => $session,
                 'spotsLeft' => max(0, $session->max_players - $taken),
                 'hasJoined' => $mySignup !== null,
+                'publicNames' => $session->signups
+                    ->filter(fn ($s): bool => $s->status->occupiesSpot() && (bool) $s->show_name_in_open_play)
+                    ->map(function ($s): string {
+                        $raw = trim((string) ($s->guest_name ?: $s->user?->name ?: ''));
+                        $parts = preg_split('/\s+/', $raw) ?: [];
+                        if ($parts === [] || $parts[0] === '') {
+                            return '';
+                        }
+
+                        return isset($parts[1]) && $parts[1] !== ''
+                            ? $parts[0].' '.mb_strtoupper(mb_substr($parts[1], 0, 1)).'.'
+                            : $parts[0];
+                    })
+                    ->filter()
+                    ->values()
+                    ->all(),
             ];
         });
 
         return view('livewire.customer.open-play-board', [
             'cards' => $cards,
-        ]);
+        ])->title(app(SiteSettingService::class)->pageTitle('Open Play Mixers'));
     }
 }

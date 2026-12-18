@@ -12,7 +12,7 @@
         async sharePass(text, url) {
             if (navigator.share) {
                 try {
-                    await navigator.share({ title: 'Pikolbol Booking Pass', text: text, url: url });
+                    await navigator.share({ title: @js($venueName.' Booking Pass'), text: text, url: url });
                     return;
                 } catch (e) {}
             }
@@ -122,13 +122,18 @@
                 <span class="font-semibold tabular-nums">&#8369;{{ number_format((int) round($courtTotal / 100)) }}</span>
             </div>
             @foreach ($booking->rentals as $rental)
-                <div class="flex justify-between">
-                    <span class="text-[var(--ink-soft)]">{{ $rental->rentalItem?->name ?? 'Gear' }} &times; {{ $rental->qty }}</span>
+                <div class="flex justify-between gap-2">
+                    <span class="text-[var(--ink-soft)]">
+                        {{ $rental->rentalItem?->name ?? 'Gear' }} &times; {{ $rental->qty }}
+                        @if ($rental->added_at !== null)
+                            <span class="ml-1 rounded-full bg-[var(--amber-tint)] px-2 py-0.5 text-[10px] font-bold text-[var(--amber-ink)]">Add-on</span>
+                        @endif
+                    </span>
                     <span class="font-semibold tabular-nums">&#8369;{{ number_format((int) round($rental->price_centavos / 100)) }}</span>
                 </div>
             @endforeach
             <div class="flex justify-between border-t border-[var(--line)] pt-2.5 text-base font-extrabold text-[var(--ink)]">
-                <span>Total ({{ $booking->paid_centavos >= $booking->total_centavos && $booking->total_centavos > 0 ? 'Paid' : 'Balance '.number_format(max(0, (int) round(($booking->total_centavos - $booking->paid_centavos) / 100))).' PHP' }})</span>
+                <span>Total ({{ $balanceDueCentavos <= 0 && $booking->total_centavos > 0 ? 'Paid' : 'Balance '.number_format((int) round($balanceDueCentavos / 100)).' PHP' }})</span>
                 <span class="tabular-nums">&#8369;{{ number_format((int) round($booking->total_centavos / 100)) }}</span>
             </div>
             <p class="text-xs text-[var(--ink-soft)] pt-1">{{ $cancelPolicyText }}</p>
@@ -161,7 +166,41 @@
         </div>
     </article>
 
-    {{-- Move & Cancel Controls --}}
+    {{-- Add Gear, Move & Cancel Controls --}}
+    @if ($canAddGear && $availableGearItems !== [])
+        <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-bold text-[var(--ink)]">Need paddles or balls?</h2>
+                    <p class="text-xs text-[var(--ink-soft)]">Add gear until your court ends; priced for remaining time.</p>
+                </div>
+                <button
+                    type="button"
+                    wire:click="toggleAddGearPanel"
+                    class="min-h-11 rounded-full border border-[var(--court)] bg-[var(--paper)] px-4 text-xs font-bold text-[var(--court)] hover:bg-[var(--mist)]"
+                >
+                    {{ $showAddGearPanel ? 'Close' : 'Add gear' }}
+                </button>
+            </div>
+
+            @if ($showAddGearPanel)
+                <form wire:submit="addLateGear" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[var(--line)]">
+                    <select wire:model="addGearItemId" aria-label="Select gear item" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]">
+                        @foreach ($availableGearItems as $gItem)
+                            <option value="{{ $gItem['id'] }}">
+                                {{ $gItem['name'] }} (₱{{ number_format((int) round($gItem['unit_price_centavos'] / 100)) }} &bull; {{ $gItem['available'] }} left)
+                            </option>
+                        @endforeach
+                    </select>
+                    <input type="number" min="1" max="20" wire:model="addGearQty" aria-label="Quantity" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]">
+                    <button type="submit" class="min-h-11 rounded-full bg-[var(--ball)] px-5 text-sm font-extrabold text-[var(--on-ball)]">
+                        Confirm add-on
+                    </button>
+                </form>
+            @endif
+        </section>
+    @endif
+
     @if ($booking->status->holdsSlots())
         <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 space-y-4">
             <div class="flex flex-col sm:flex-row gap-2.5">

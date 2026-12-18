@@ -21,6 +21,8 @@ class SiteBrandingIndex extends Component
 
     public string $venueName = '';
 
+    public string $productName = '';
+
     public string $primaryColor = '#0B192C';
 
     public string $accentColor = '#D6F23A';
@@ -66,6 +68,7 @@ class SiteBrandingIndex extends Component
         $all = $siteSettings->all();
 
         $this->venueName = $all['venue_name'];
+        $this->productName = $all['product_name'] ?? 'Pikolbol';
         $this->primaryColor = $all['primary_color'];
         $this->accentColor = $all['accent_color'];
         $this->phone = $all['phone'];
@@ -109,6 +112,7 @@ class SiteBrandingIndex extends Component
 
         $validated = $this->validate([
             'venueName' => ['required', 'string', 'max:120'],
+            'productName' => ['required', 'string', 'max:80'],
             'primaryColor' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'accentColor' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'phone' => ['nullable', 'string', 'max:40'],
@@ -138,6 +142,7 @@ class SiteBrandingIndex extends Component
 
         $payload = [
             'venue_name' => trim($validated['venueName']),
+            'product_name' => trim($validated['productName']),
             'primary_color' => strtoupper($validated['primaryColor']),
             'accent_color' => strtoupper($validated['accentColor']),
             'phone' => trim((string) ($validated['phone'] ?? '')),

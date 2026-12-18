@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\Booking;
 use App\Models\BookingRental;
 use App\Models\Payment;
+use App\Services\RentalService;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -20,6 +21,22 @@ class Today extends Component
     public function mount(): void
     {
         abort_unless(auth()->user()?->is_active && auth()->user()?->isStaffOrAdmin(), 403);
+    }
+
+    public function handOverRental(int $rentalId, RentalService $rentals): void
+    {
+        abort_unless(auth()->user()?->is_active && auth()->user()?->isStaffOrAdmin(), 403);
+        $rental = BookingRental::findOrFail($rentalId);
+        $rentals->issue($rental, auth()->user());
+        session()->flash('status', 'Gear handed over.');
+    }
+
+    public function returnRental(int $rentalId, RentalService $rentals): void
+    {
+        abort_unless(auth()->user()?->is_active && auth()->user()?->isStaffOrAdmin(), 403);
+        $rental = BookingRental::findOrFail($rentalId);
+        $rentals->returnRental($rental, auth()->user(), $rental->deposit_centavos > 0);
+        session()->flash('status', 'Gear returned.');
     }
 
     public function render(): View
@@ -67,7 +84,7 @@ class Today extends Component
             'pendingPaymentsCount' => $pendingPaymentsCount,
             'overdueRentalsCount' => $overdueRentalsCount,
             'upcomingBookings' => (clone $todayBookings)
-                ->with('court')
+                ->with(['court', 'rentals.rentalItem', 'payments'])
                 ->orderBy('start_at')
                 ->limit(100)
                 ->get(),

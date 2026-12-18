@@ -3,17 +3,16 @@
 namespace App\Livewire\Customer;
 
 use App\Models\User;
+use App\Services\SiteSettingService;
 use App\Support\PhoneNormalizer;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
-#[Title('My Profile — Pikolbol')]
 class Profile extends Component
 {
     public string $name = '';
@@ -97,6 +96,7 @@ class Profile extends Component
 
     public function render(): View
     {
-        return view('livewire.customer.profile');
+        return view('livewire.customer.profile')
+            ->title(app(SiteSettingService::class)->pageTitle('My Profile'));
     }
 }

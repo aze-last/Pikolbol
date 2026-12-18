@@ -60,25 +60,57 @@
                         default => 'bg-[var(--mist)] text-[var(--ink-soft)]',
                     };
                 @endphp
-                <a href="{{ route('front-desk.calendar', ['booking' => $booking->id]) }}" class="flex min-h-11 flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between sm:hover:border-[var(--court)] active:scale-[0.99] transition-[transform,border-color] duration-150">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="rounded-xl bg-[var(--mist)] px-3 py-2 text-center shrink-0">
-                            <p class="text-xs font-bold tabular-nums text-[var(--ink)]">
-                                {{ $booking->start_at->timezone('Asia/Manila')->format('g:i A') }}
-                            </p>
-                            <p class="text-[11px] text-[var(--ink-soft)] tabular-nums">
-                                {{ $booking->end_at->timezone('Asia/Manila')->format('g:i A') }}
-                            </p>
+                <div class="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
+                    <a href="{{ route('front-desk.calendar', ['booking' => $booking->id]) }}" class="flex min-h-11 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="rounded-xl bg-[var(--mist)] px-3 py-2 text-center shrink-0">
+                                <p class="text-xs font-bold tabular-nums text-[var(--ink)]">
+                                    {{ $booking->start_at->timezone('Asia/Manila')->format('g:i A') }}
+                                </p>
+                                <p class="text-[11px] text-[var(--ink-soft)] tabular-nums">
+                                    {{ $booking->end_at->timezone('Asia/Manila')->format('g:i A') }}
+                                </p>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-bold text-[var(--ink)]">{{ $booking->customer_name }}</p>
+                                <p class="truncate text-xs text-[var(--ink-soft)]">{{ $booking->court?->name ?? 'Unassigned court' }}</p>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <p class="truncate text-sm font-bold text-[var(--ink)]">{{ $booking->customer_name }}</p>
-                            <p class="truncate text-xs text-[var(--ink-soft)]">{{ $booking->court?->name ?? 'Unassigned court' }}</p>
+                        <span class="shrink-0 inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-bold {{ $rowBadge }}">
+                            {{ $booking->status->label() }}
+                        </span>
+                    </a>
+
+                    @if ($booking->rentals->isNotEmpty())
+                        @php $bookingPaid = $booking->balanceDueCentavos() <= 0; @endphp
+                        <div class="flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-2.5">
+                            @foreach ($booking->rentals as $rental)
+                                @php
+                                    $isPaid = $rental->payment_id !== null || $bookingPaid;
+                                    $isAddonPending = $rental->added_at !== null && $rental->status === \App\Enums\BookingRentalStatus::Reserved;
+                                @endphp
+                                <div class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-2.5 py-1.5 text-xs">
+                                    <span class="font-semibold text-[var(--ink)]">{{ $rental->rentalItem?->name ?? 'Gear' }} &times;{{ $rental->qty }}</span>
+                                    <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $isPaid ? 'bg-[var(--ball-tint)] text-[var(--ink)]' : 'bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
+                                        {{ $isPaid ? 'Paid' : 'Unpaid' }}
+                                    </span>
+                                    @if ($isAddonPending)
+                                        <span class="rounded-full bg-[var(--amber-tint)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--amber-ink)]">Add-on</span>
+                                    @endif
+                                    @if ($rental->status === \App\Enums\BookingRentalStatus::Reserved)
+                                        <button type="button" wire:click="handOverRental({{ $rental->id }})" class="min-h-11 rounded-lg bg-[var(--court)] px-2.5 text-[11px] font-bold text-white">
+                                            Hand over
+                                        </button>
+                                    @elseif (in_array($rental->status, [\App\Enums\BookingRentalStatus::Out, \App\Enums\BookingRentalStatus::Late], true))
+                                        <button type="button" wire:click="returnRental({{ $rental->id }})" class="min-h-11 rounded-lg border border-[var(--court)] px-2.5 text-[11px] font-bold text-[var(--court)]">
+                                            Return
+                                        </button>
+                                    @endif
+                                </div>
+                            @endforeach
                         </div>
-                    </div>
-                    <span class="shrink-0 inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-bold {{ $rowBadge }}">
-                        {{ $booking->status->label() }}
-                    </span>
-                </a>
+                    @endif
+                </div>
             @empty
                 <div class="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--card)] p-8 text-center">
                     <p class="text-sm font-medium text-[var(--ink)]">No bookings for today</p>

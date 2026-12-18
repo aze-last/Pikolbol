@@ -5,25 +5,22 @@ namespace App\Livewire\Customer;
 use App\Models\Closure;
 use App\Models\OperatingHour;
 use App\Models\RentalItem;
+use App\Services\PageSectionService;
 use App\Services\SettingService;
 use App\Services\SiteSettingService;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.customer')]
-#[Title('Venue Info & Hours — Pikolbol')]
 class VenueInfo extends Component
 {
     public function render(SettingService $settings, SiteSettingService $siteSettings): View
     {
         $branding = $siteSettings->all();
-        $venueName = $branding['venue_name'] !== ''
-            ? $branding['venue_name']
-            : (string) $settings->get('venue_name', 'Pikolbol Club');
-        $venueAddress = (string) $settings->get('venue_address', 'Metro Manila');
+        $venueName = $siteSettings->venueName();
+        $venueAddress = (string) (($branding['address'] ?? '') !== '' ? $branding['address'] : $settings->get('venue_address', ''));
         $directionsUrl = 'https://www.google.com/maps/search/?api=1&query='.urlencode(trim($venueName.' '.$venueAddress));
 
         $hours = OperatingHour::query()
@@ -45,7 +42,7 @@ class VenueInfo extends Component
 
         $dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-        $pageSvc = app(\App\Services\PageSectionService::class);
+        $pageSvc = app(PageSectionService::class);
         $rulesSec = $pageSvc->published('rules');
         $faqSec = $pageSvc->published('faq');
         $houseRulesText = (string) (($branding['house_rules'] ?? '') !== ''
@@ -68,6 +65,6 @@ class VenueInfo extends Component
             'closures' => $closures,
             'rentals' => $rentals,
             'dayNames' => $dayNames,
-        ]);
+        ])->title($siteSettings->pageTitle('Venue Info & Hours'));
     }
 }

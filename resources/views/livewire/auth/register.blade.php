@@ -1,9 +1,10 @@
+@php($venueName = app(\App\Services\SiteSettingService::class)->venueName())
 <div class="min-h-[100dvh] flex items-center justify-center px-4 py-8">
     <div class="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 sm:p-8 shadow-sm space-y-5">
         <div class="flex items-center justify-between gap-3">
             <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-[var(--ink)]">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-xs font-extrabold">P</span>
-                <span>Pikolbol</span>
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-xs font-extrabold">{{ mb_strtoupper(mb_substr($venueName, 0, 1)) }}</span>
+                <span>{{ $venueName }}</span>
             </a>
             <a href="{{ route('customer.book') }}" class="min-h-12 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--mist)] px-3.5 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)] transition-[border-color] duration-150">
                 Book a court

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Services\SettingService;
+use App\Services\SiteSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VenuePaymentQrController extends Controller
@@ -27,7 +29,8 @@ class VenuePaymentQrController extends Controller
 
         if ($request->boolean('download')) {
             $ext = pathinfo($qrPath, PATHINFO_EXTENSION);
-            $filename = $ext !== '' ? 'pikolbol-payment-qr.'.$ext : 'pikolbol-payment-qr.png';
+            $slug = Str::slug(app(SiteSettingService::class)->venueName()) ?: 'venue';
+            $filename = $ext !== '' ? "{$slug}-payment-qr.{$ext}" : "{$slug}-payment-qr.png";
 
             return Storage::disk($disk)->download($qrPath, $filename);
         }

@@ -19,6 +19,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'deposit_centavos',
     'deposit_refunded_at',
     'start_at',
+    'added_at',
+    'added_by',
+    'payment_id',
     'due_at',
     'status',
     'issued_at',
@@ -44,6 +47,7 @@ class BookingRental extends Model
             'fee_waived' => 'boolean',
             'status' => BookingRentalStatus::class,
             'start_at' => 'datetime',
+            'added_at' => 'datetime',
             'due_at' => 'datetime',
             'issued_at' => 'datetime',
             'returned_at' => 'datetime',
@@ -59,5 +63,15 @@ class BookingRental extends Model
     public function rentalItem(): BelongsTo
     {
         return $this->belongsTo(RentalItem::class);
+    }
+
+    public function addedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'added_by');
+    }
+
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class);
     }
 }

@@ -21,9 +21,14 @@
 
     {{-- Profile Details + Avatar + Email Confirmation --}}
     <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
-        <h2 class="text-base font-bold text-[var(--ink)]">Account Details</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-bold text-[var(--ink)]">Account Details</h2>
+            <button type="submit" form="admin-profile-form" class="min-h-11 rounded-full bg-[var(--court)] px-6 text-sm font-bold text-white hover:bg-[var(--court-dark)]">
+                Save Profile
+            </button>
+        </div>
 
-        <form wire:submit="saveProfile" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form id="admin-profile-form" wire:submit="saveProfile" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label for="profName" class="block text-sm font-medium text-[var(--ink)] mb-1">Full name</label>
                 <input id="profName" type="text" wire:model.defer="name" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]" required>
@@ -49,12 +54,6 @@
                 <label for="profAvatar" class="block text-sm font-medium text-[var(--ink)] mb-1">Avatar (JPEG/PNG/WebP, max 2 MB)</label>
                 <input id="profAvatar" type="file" wire:model="avatar" accept="image/jpeg,image/png,image/webp" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-sm text-[var(--ink)]">
                 @error('avatar') <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p> @enderror
-            </div>
-
-            <div class="sm:col-span-2 flex justify-end">
-                <button type="submit" class="min-h-11 rounded-full bg-[var(--court)] px-6 text-sm font-bold text-white hover:bg-[var(--court-dark)]">
-                    Save Profile
-                </button>
             </div>
         </form>
     </section>

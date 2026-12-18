@@ -152,7 +152,7 @@
                     <div class="pt-2 flex flex-col items-center gap-3">
                         <a
                             href="{{ $qrDownloadUrl }}"
-                            download="pikolbol-payment-qr"
+                            download="{{ \Illuminate\Support\Str::slug(app(\App\Services\SiteSettingService::class)->venueName()) ?: 'venue' }}-payment-qr"
                             aria-label="Download venue payment QR code"
                             class="group inline-flex rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-2 transition-[transform,border-color] duration-150 sm:hover:border-[var(--court)] active:scale-[0.98]"
                         >
@@ -160,7 +160,7 @@
                         </a>
                         <a
                             href="{{ $qrDownloadUrl }}"
-                            download="pikolbol-payment-qr"
+                            download="{{ \Illuminate\Support\Str::slug(app(\App\Services\SiteSettingService::class)->venueName()) ?: 'venue' }}-payment-qr"
                             class="min-h-12 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--paper)] px-5 text-sm font-bold text-[var(--ink)] transition-[transform,border-color] duration-150 sm:hover:border-[var(--court)] active:scale-[0.97]"
                         >
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
