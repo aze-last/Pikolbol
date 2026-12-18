@@ -49,7 +49,7 @@ class AppShellTest extends TestCase
     public function test_front_desk_as_guest(): void
     {
         $this->get('/front-desk')
-            ->assertRedirect('/login');
+            ->assertRedirect('/staff/login');
     }
 
     public function test_admin_as_admin(): void

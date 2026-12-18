@@ -18,6 +18,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->prepend(RedirectToCanonicalHost::class);
         $middleware->alias(['role' => EnsureUserHasRole::class]);
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            if ($request->is('admin', 'admin/*')) {
+                return route('admin.login');
+            }
+
+            if ($request->is('front-desk', 'front-desk/*', 'staff', 'staff/*')) {
+                return route('staff.login');
+            }
+
+            return route('login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

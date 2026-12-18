@@ -13,8 +13,8 @@ class RoleMiddlewareTest extends TestCase
 
     public function test_guests_are_redirected_to_login_when_hitting_staff_or_admin_areas(): void
     {
-        $this->get('/front-desk')->assertRedirect('/login');
-        $this->get('/admin')->assertRedirect('/login');
+        $this->get('/front-desk')->assertRedirect('/staff/login');
+        $this->get('/admin')->assertRedirect('/admin/login');
     }
 
     public function test_players_cannot_access_staff_or_admin_areas(): void

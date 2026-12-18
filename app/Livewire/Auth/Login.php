@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Models\User;
+use App\Services\SiteSettingService;
 use App\Support\PhoneNormalizer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -50,7 +51,7 @@ class Login extends Component
             $user = User::query()->where('email', strtolower(trim($this->identifier)))->first();
         }
 
-        if (! $user || ! $user->is_active || ! Hash::check($this->password, $user->password)) {
+        if (! $user || ! $user->is_active || $user->isStaffOrAdmin() || ! Hash::check($this->password, $user->password)) {
             RateLimiter::hit($key, 60);
 
             $this->addError('identifier', 'These credentials do not match our records.');
@@ -64,20 +65,18 @@ class Login extends Component
 
         session()->regenerate();
 
-        if ($user->isAdmin()) {
-            $this->redirect(route('admin.dashboard', absolute: false), navigate: false);
-        } elseif ($user->isStaffOrAdmin()) {
-            $this->redirect(route('front-desk', absolute: false), navigate: false);
-        } else {
-            $this->redirect(
-                session()->has('resume_booking') ? route('customer.book', absolute: false) : route('home', absolute: false),
-                navigate: false,
-            );
-        }
+        $this->redirect(
+            session()->has('resume_booking') ? route('customer.book', absolute: false) : route('home', absolute: false),
+            navigate: false,
+        );
     }
 
     public function render(): View
     {
-        return view('livewire.auth.login');
+        $siteSettings = app(SiteSettingService::class);
+
+        return view('livewire.auth.login', [
+            'venueName' => $siteSettings->venueName(),
+        ])->title($siteSettings->pageTitle('Sign in'));
     }
 }

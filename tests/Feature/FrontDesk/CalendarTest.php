@@ -63,7 +63,7 @@ class CalendarTest extends TestCase
         $admin = User::factory()->admin()->create();
         $inactiveStaff = User::factory()->staff()->inactive()->create();
 
-        $this->get(route('front-desk.calendar'))->assertRedirect('/login');
+        $this->get(route('front-desk.calendar'))->assertRedirect('/staff/login');
 
         $this->actingAs($player)->get(route('front-desk.calendar'))->assertStatus(403);
         $this->actingAs($inactiveStaff)->get(route('front-desk.calendar'))->assertStatus(403);

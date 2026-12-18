@@ -86,7 +86,7 @@ class RentalsBoardTest extends TestCase
     {
         $inactiveStaff = User::factory()->staff()->create(['is_active' => false]);
 
-        $this->get(route('front-desk.rentals'))->assertRedirect('/login');
+        $this->get(route('front-desk.rentals'))->assertRedirect('/staff/login');
         $this->actingAs($this->player)->get(route('front-desk.rentals'))->assertStatus(403);
         $this->actingAs($inactiveStaff)->get(route('front-desk.rentals'))->assertStatus(403);
 

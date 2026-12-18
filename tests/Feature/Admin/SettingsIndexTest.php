@@ -19,7 +19,7 @@ class SettingsIndexTest extends TestCase
     public function test_guests_and_non_admins_cannot_access_settings_page(): void
     {
         // Guest redirect to login
-        $this->get('/admin/settings')->assertRedirect('/login');
+        $this->get('/admin/settings')->assertRedirect('/admin/login');
 
         // Staff gets 403
         $staff = User::factory()->staff()->create();

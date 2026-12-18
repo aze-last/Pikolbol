@@ -25,7 +25,7 @@ class CustomersIndexTest extends TestCase
         $inactiveStaff = User::factory()->staff()->inactive()->create();
         $admin = User::factory()->admin()->create();
 
-        $this->get(route('front-desk.customers'))->assertRedirect('/login');
+        $this->get(route('front-desk.customers'))->assertRedirect('/staff/login');
         $this->actingAs($player)->get(route('front-desk.customers'))->assertStatus(403);
         $this->actingAs($inactiveStaff)->get(route('front-desk.customers'))->assertStatus(403);
 

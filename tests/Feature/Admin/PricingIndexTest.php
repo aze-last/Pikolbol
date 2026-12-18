@@ -20,7 +20,7 @@ class PricingIndexTest extends TestCase
     public function test_guests_and_non_admins_cannot_access_pricing_page(): void
     {
         // Guest redirects to login
-        $this->get('/admin/pricing')->assertRedirect('/login');
+        $this->get('/admin/pricing')->assertRedirect('/admin/login');
 
         // Player gets 403
         $player = User::factory()->create();

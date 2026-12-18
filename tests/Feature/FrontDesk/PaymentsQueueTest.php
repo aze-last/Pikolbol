@@ -75,7 +75,7 @@ class PaymentsQueueTest extends TestCase
     {
         $inactiveStaff = User::factory()->staff()->create(['is_active' => false]);
 
-        $this->get(route('front-desk.payments'))->assertRedirect('/login');
+        $this->get(route('front-desk.payments'))->assertRedirect('/staff/login');
         $this->actingAs($this->player)->get(route('front-desk.payments'))->assertStatus(403);
         $this->actingAs($inactiveStaff)->get(route('front-desk.payments'))->assertStatus(403);
 

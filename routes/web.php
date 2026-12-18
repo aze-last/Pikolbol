@@ -19,6 +19,7 @@ use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
+use App\Livewire\Auth\StaffLogin;
 use App\Livewire\Customer\Book;
 use App\Livewire\Customer\BookingPass;
 use App\Livewire\Customer\FindBooking;
@@ -78,15 +79,30 @@ Route::get('/bookings/{token}', BookingPass::class)->name('customer.pass');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', Login::class)->name('login');
+    Route::get('/admin/login', StaffLogin::class)->name('admin.login');
+    Route::get('/staff/login', StaffLogin::class)->name('staff.login');
     Route::get('/register', Register::class)->name('register');
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 });
 
+Route::get('/staff', fn (): RedirectResponse => redirect()->route('front-desk'))->name('staff.entry');
+
 Route::post('/logout', function (Request $request): RedirectResponse {
+    $wasAdmin = $request->user()?->isAdmin() ?? false;
+    $wasStaff = $request->user()?->isStaffOrAdmin() ?? false;
+
     Auth::logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
+
+    if ($wasAdmin) {
+        return redirect()->route('admin.login');
+    }
+
+    if ($wasStaff) {
+        return redirect()->route('staff.login');
+    }
 
     return redirect()->route('login');
 })->middleware('auth')->name('logout');

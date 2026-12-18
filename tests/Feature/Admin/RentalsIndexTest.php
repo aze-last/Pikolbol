@@ -17,7 +17,7 @@ class RentalsIndexTest extends TestCase
 
     public function test_guests_and_non_admins_cannot_access_rentals_page(): void
     {
-        $this->get('/admin/rentals')->assertRedirect('/login');
+        $this->get('/admin/rentals')->assertRedirect('/admin/login');
 
         $player = User::factory()->create();
         $this->actingAs($player)->get('/admin/rentals')->assertStatus(403);

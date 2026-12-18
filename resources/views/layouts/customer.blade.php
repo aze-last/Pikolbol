@@ -302,7 +302,7 @@
                         @endif
                         <li><a href="{{ route('legal.privacy') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Privacy Policy</a></li>
                         <li><a href="{{ route('legal.terms') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Terms &amp; Rules</a></li>
-                        <li><a href="{{ route('login') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Staff &amp; Member Login</a></li>
+                        <li><a href="{{ route('login') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Member Login</a></li>
                     </ul>
                 </div>
 

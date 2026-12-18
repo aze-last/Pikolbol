@@ -258,9 +258,9 @@
         <main id="main-content" class="flex-1 flex flex-col gap-16 pb-16">
 
             <!-- Framed Editorial Hero -->
-            <section class="on-photo px-gutter-lg lg:px-gutter-xl pt-gutter-lg max-w-7xl mx-auto w-full"
+            <section class="on-photo px-gutter-lg lg:px-gutter-xl pt-gutter-lg pb-gutter-lg max-w-7xl mx-auto w-full min-h-[calc(100dvh-4.25rem)] flex flex-col"
                 aria-labelledby="hero-title">
-                <div class="relative rounded-xl overflow-hidden bg-court-dark text-on-court">
+                <div class="relative rounded-xl overflow-hidden bg-court-dark text-on-court flex-1 flex items-stretch">
                     <picture>
                         @if ($mobileHeroSrcset !== '')
                             <source media="(max-width: 767px)" srcset="{{ $mobileHeroSrcset }}" sizes="100vw">
@@ -274,7 +274,7 @@
                             fetchpriority="high" decoding="async">
                     </picture>
                     <div
-                        class="relative z-10 hero-gradient-overlay px-gutter-lg sm:px-gutter-xl py-12 md:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+                        class="relative z-10 hero-gradient-overlay w-full min-h-full px-gutter-lg sm:px-gutter-xl py-12 md:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
                         <div class="lg:col-span-7 flex flex-col items-start text-left gap-gutter-lg">
                             <span data-reveal
                                 class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-court-dark/90 text-on-court border border-white/20">

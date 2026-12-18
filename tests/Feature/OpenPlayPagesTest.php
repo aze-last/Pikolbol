@@ -68,7 +68,7 @@ class OpenPlayPagesTest extends TestCase
         $player = User::factory()->player()->create(['skill_level' => 3.0]);
         $staff = User::factory()->staff()->create();
 
-        $this->get(route('front-desk.open-play'))->assertRedirect('/login');
+        $this->get(route('front-desk.open-play'))->assertRedirect('/staff/login');
         $this->actingAs($player)->get(route('front-desk.open-play'))->assertStatus(403);
 
         $this->actingAs($staff)

@@ -21,7 +21,7 @@ class AuditLogIndexTest extends TestCase
         $staff = User::factory()->staff()->create(['name' => 'Staff Alice']);
         $admin = User::factory()->admin()->create(['name' => 'Admin Bob']);
 
-        $this->get(route('admin.audit-log'))->assertRedirect('/login');
+        $this->get(route('admin.audit-log'))->assertRedirect('/admin/login');
         $this->actingAs($player)->get(route('admin.audit-log'))->assertStatus(403);
         $this->actingAs($staff)->get(route('admin.audit-log'))->assertStatus(403);
 

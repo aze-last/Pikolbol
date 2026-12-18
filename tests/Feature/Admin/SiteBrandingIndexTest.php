@@ -33,7 +33,7 @@ class SiteBrandingIndexTest extends TestCase
         $staff = User::factory()->staff()->create();
         $admin = User::factory()->admin()->create();
 
-        $this->get(route('admin.branding'))->assertRedirect('/login');
+        $this->get(route('admin.branding'))->assertRedirect('/admin/login');
         $this->actingAs($player)->get(route('admin.branding'))->assertStatus(403);
         $this->actingAs($staff)->get(route('admin.branding'))->assertStatus(403);
         $this->actingAs($staff)->get(route('admin.pages'))->assertStatus(403);
@@ -173,6 +173,12 @@ class SiteBrandingIndexTest extends TestCase
         auth()->logout();
 
         $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Sign in to SmashCourt Davao')
+            ->assertDontSee('CourtOS')
+            ->assertDontSee('Pikolbol');
+
+        $this->get(route('admin.login'))
             ->assertOk()
             ->assertSee('Sign in to CourtOS')
             ->assertDontSee('Pikolbol');

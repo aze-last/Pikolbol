@@ -18,7 +18,7 @@ class StaffIndexTest extends TestCase
     public function test_guests_and_non_admins_cannot_access_staff_page(): void
     {
         // Guest redirect to login
-        $this->get('/admin/staff')->assertRedirect('/login');
+        $this->get('/admin/staff')->assertRedirect('/admin/login');
 
         // Staff gets 403
         $staff = User::factory()->staff()->create();

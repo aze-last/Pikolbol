@@ -18,7 +18,7 @@ class HoursIndexTest extends TestCase
     public function test_guests_and_non_admins_cannot_access_hours_page(): void
     {
         // Guest cannot access
-        $this->get('/admin/hours')->assertRedirect('/login');
+        $this->get('/admin/hours')->assertRedirect('/admin/login');
 
         // Player cannot access
         $player = User::factory()->create();

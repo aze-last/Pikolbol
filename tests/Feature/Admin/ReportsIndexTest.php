@@ -34,7 +34,7 @@ class ReportsIndexTest extends TestCase
         $staff = User::factory()->staff()->create();
         $admin = User::factory()->admin()->create();
 
-        $this->get(route('admin.reports'))->assertRedirect('/login');
+        $this->get(route('admin.reports'))->assertRedirect('/admin/login');
         $this->actingAs($player)->get(route('admin.reports'))->assertStatus(403);
         $this->actingAs($staff)->get(route('admin.reports'))->assertStatus(403);
 

@@ -18,7 +18,7 @@ class CourtsIndexTest extends TestCase
 
     public function test_guests_and_non_admins_cannot_access_courts_page(): void
     {
-        $this->get('/admin/courts')->assertRedirect('/login');
+        $this->get('/admin/courts')->assertRedirect('/admin/login');
 
         $player = User::factory()->create();
         $this->actingAs($player)->get('/admin/courts')->assertStatus(403);
