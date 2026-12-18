@@ -91,7 +91,7 @@
     $heroSubtitle = trim((string) ($branding['hero_subtitle'] ?? '')) !== '' ? $branding['hero_subtitle'] : 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.';
     $announcement = trim((string) ($branding['announcement_banner'] ?? ''));
     $logoUrl = ($branding['logo_path'] ?? '') !== '' ? \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) : null;
-    $heroImageUrl = ($branding['hero_image_path'] ?? '') !== '' ? \Illuminate\Support\Facades\Storage::disk('public')->url($branding['hero_image_path']) : '/images/landing/hero-courts.jpg';
+    $heroImageUrl = ($branding['hero_image_path'] ?? '') !== '' ? \Illuminate\Support\Facades\Storage::disk('public')->url($branding['hero_image_path']) : '/images/landing/hero-courts.webp';
 
     $customVars = [];
     $themeColor = '#0B192C';
@@ -116,7 +116,12 @@
     <meta property="og:description"
         content="Book covered or open-air pickleball courts in 2 taps, join Open Play mixers, and check in with your instant QR pass.">
     <meta property="og:type" content="website">
+    <meta property="og:image" content="{{ url('/images/landing/hero-courts.webp') }}">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="{{ $themeColor }}">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="/css/landing.css?v={{ @filemtime(public_path('css/landing.css')) ?: 1 }}">
@@ -520,7 +525,7 @@
                         </a>
                     </div>
                     <div class="lg:col-span-5 h-56 sm:h-72 lg:h-full w-full">
-                        <img src="/images/landing/hero-stitch.jpg"
+                        <img src="/images/landing/hero-stitch.webp"
                             alt="{{ $venueTitle }} evening social lounge and courtside crowd"
                             class="w-full h-full object-cover" width="960" height="540" loading="lazy" decoding="async">
                     </div>
@@ -560,6 +565,10 @@
                         <a href="/find-booking"
                             class="min-h-12 inline-flex items-center font-body text-body-md text-on-court/80 hover:text-on-court">Find
                             Booking</a>
+                        <a href="{{ route('legal.privacy') }}"
+                            class="min-h-12 inline-flex items-center font-body text-body-md text-on-court/80 hover:text-on-court">Privacy</a>
+                        <a href="{{ route('legal.terms') }}"
+                            class="min-h-12 inline-flex items-center font-body text-body-md text-on-court/80 hover:text-on-court">Terms</a>
                     </div>
                 </div>
 
@@ -576,9 +585,32 @@
 
     </div>
 
+    <div id="cookie-notice" role="region" aria-label="Cookie notice" class="hidden fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-40 rounded-xl border border-line bg-paper p-4 shadow-lg flex items-center justify-between gap-3">
+        <p class="font-body text-body-md text-ink-soft">
+            We use essential cookies for bookings and security. <a href="{{ route('legal.privacy') }}" class="underline font-medium text-ink">Privacy Policy</a>
+        </p>
+        <button id="cookie-accept" type="button" class="min-h-12 min-w-12 shrink-0 rounded-full bg-court px-4 text-label-md font-label text-on-court hover:bg-court-dark">
+            Got it
+        </button>
+    </div>
+
     <script>
         (function () {
             'use strict';
+
+            var cookieNotice = document.getElementById('cookie-notice');
+            var cookieAccept = document.getElementById('cookie-accept');
+            try {
+                if (cookieNotice && !localStorage.getItem('pikolbol_cookie_ok')) {
+                    cookieNotice.classList.remove('hidden');
+                }
+                if (cookieAccept) {
+                    cookieAccept.addEventListener('click', function () {
+                        localStorage.setItem('pikolbol_cookie_ok', '1');
+                        cookieNotice.classList.add('hidden');
+                    });
+                }
+            } catch (e) {}
 
             var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

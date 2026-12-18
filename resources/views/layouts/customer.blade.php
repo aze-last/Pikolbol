@@ -48,6 +48,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="theme-color" content="#0B192C">
+        <meta name="description" content="{{ $metaDescription ?? 'Book pickleball courts in 2 taps, join Open Play mixers, and check in with your instant QR pass.' }}">
+        <meta property="og:image" content="{{ url('/images/landing/hero-courts.webp') }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <title>{{ $title ?? $venueTitle.' — Court Booking' }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
@@ -278,6 +284,8 @@
                         @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
                             <li><a href="{{ route('customer.venue') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Venue &amp; Hours</a></li>
                         @endif
+                        <li><a href="{{ route('legal.privacy') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Privacy Policy</a></li>
+                        <li><a href="{{ route('legal.terms') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Terms &amp; Rules</a></li>
                         <li><a href="{{ route('login') }}" class="min-h-12 inline-flex items-center text-white/90 sm:hover:text-[var(--ball)]">Staff &amp; Member Login</a></li>
                     </ul>
                 </div>

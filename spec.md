@@ -39,7 +39,7 @@ Success = zero double bookings, no manual spreadsheets, staff can run a full day
 
 | Role | Can do |
 |---|---|
-| Guest | View availability and prices; book with name + normalized phone (no forced account creation) and manage via private `public_token` link, or optionally sign in/create account |
+| Guest | View availability and prices; book with name + normalized phone (no forced account creation), manage via private `public_token` link, and join Open Play mixers as a guest (name + phone) — or optionally sign in/create account |
 | Player | Book, pay, cancel (within rules), view own history, join open play |
 | Staff | Everything operational: walk-in bookings, check-in, rentals, verify payments, move/cancel bookings |
 | Owner/Admin | Staff + settings, pricing, courts, rentals inventory, staff accounts, reports |
@@ -53,7 +53,7 @@ All tables: `id`, `created_at`, `updated_at`. Money = integer centavos. Times = 
 - **users**: name, phone (unique, normalized +63), email (nullable unique), password, role (`player|staff|admin`), skill_level (nullable), is_active.
 - **courts**: name, type (`indoor|outdoor`), surface (nullable), notes, is_active, sort_order.
 - **settings** (key/value, admin-editable): see §7.1 for keys and defaults.
-- **site_settings** (or structured keys in `settings`): venue name, logo, hero photo, theme token overrides, FAQ/house rules, announcement banner (editable in Admin → Site & branding).
+- **site_settings** (or structured keys in `settings`): venue name, hero headline, hero subtitle, announcement banner, FAQ text, house rules, primary/accent theme colors, logo, hero photo (editable in Admin → Site & branding).
 - **operating_hours**: day_of_week, open_time, close_time, is_closed. Optional **closures**: date, reason (holidays/maintenance), optional court_id.
 - **price_rules**: name, court_id (nullable = all), day_of_week (nullable = all), start_time, end_time, price_per_hour_centavos, priority. Highest priority matching rule wins; fall back to `default_price_per_hour_centavos`.
 - **bookings**: user_id (nullable for guest/walk-in), `public_token` (unique unguessable string for private manage links), customer_name, customer_phone, court_id (auto-assigned on public holds via `sort_order` + gap-packing; selectable by staff), start_at, end_at, status, source (`online|staff`), total_centavos, paid_centavos, notes, hold_expires_at (nullable), checked_in_at, cancelled_at, cancel_reason.
@@ -63,7 +63,7 @@ All tables: `id`, `created_at`, `updated_at`. Money = integer centavos. Times = 
 - **rental_items**: name (paddle, ball set…), stock_total, price_per_block_centavos, block_minutes, late_fee_per_block_centavos, deposit_centavos (nullable), is_active.
 - **booking_rentals**: booking_id, rental_item_id, qty, price_centavos, due_at, status (`reserved|out|returned|late|lost|damaged`), issued_at, returned_at, late_fee_centavos, note.
 - **open_play_sessions**: court_id (or court group), start_at, end_at, max_players, min_skill, max_skill, price_per_player_centavos, status.
-- **open_play_signups**: session_id, user_id, status (`joined|cancelled|attended|no_show`), payment_id.
+- **open_play_signups**: session_id, user_id (nullable for guest signups), guest_name (nullable), guest_phone (nullable), guest_skill_level (nullable), status (`joined|cancelled|attended|no_show`), payment_id. Unique `(session_id, user_id)` and `(session_id, guest_phone)`.
 - **audit_logs**: user_id, action, subject_type, subject_id, before_json, after_json (every staff change to bookings/payments/rentals/settings).
 
 ## 7. Business rules
@@ -105,8 +105,8 @@ All tables: `id`, `created_at`, `updated_at`. Money = integer centavos. Times = 
 5. `lost`/`damaged` allowed with a note and an editable charge.
 6. Optional deposit (`deposit_centavos`) recorded as part of payment; refunded on return.
 
-### 7.4 Open play (Phase 1.5, build after core booking is stable)
-Staff creates a session with player cap and skill range; players join and pay; sessions block their court slots like a booking.
+### 7.4 Open play (Phase 1.5 — implemented)
+Staff creates a session with player cap and skill range; both signed-in players and guests (via name + normalized phone, zero account walls) can join and leave; sessions block their court slots like a booking.
 
 ## 8. Payments (v1)
 
@@ -122,20 +122,21 @@ Staff creates a session with player cap and skill range; players join and pay; s
 ### 9.1 Public / Player (see `design-brief.md` §7 for detailed UX)
 | Page | Elements |
 |---|---|
-| Book (Home / Availability) | Live court status hero, 7-day date strip, duration stepper, grouped time-block chips (Morning/Afternoon/Evening) with price per block (courts auto-assigned; no public court grid), **First available** shortcut, court preference (`Any / Indoor / Outdoor`), inline rental add-ons with live stock, sticky bottom CTA |
+| Landing (`/`) | Editorial hero with settings-driven `hero_headline` & `hero_subtitle`, court-action photo + `--court-dark` left-to-right gradient, live "Live Club Pulse" glass card (`courts free now`, `next open slot`, `price from ₱X/hr`), `--ball` primary CTAs, 4-column desktop feature grid (carousel on mobile), dark club feature band, player stories, settings-driven FAQ, pre-footer CTA with clubhouse crowd shot, footer |
+| Book (`/book`) | Compact status summary (`N of M courts free`), 7-day date strip & grouped time-block chips above the fold (2-row mobile-safe chip layout, auto-assigned courts), duration stepper, court preference (`Any / Indoor / Outdoor`), **First available** shortcut, inline rental add-ons with live stock, sticky bottom `--ball` CTA |
 | Confirm sheet (same page) | Booking summary, name + phone (autofill if remembered), final price breakdown, 1-line cancellation policy, **Hold my court** |
-| Pay | Countdown ring ("Pay within 28:41"), copyable amount, venue QR + bank instructions, reference no. input, proof upload, **I've paid**, status badge |
+| Pay | Countdown ring ("Pay within 28:41"), copyable amount, downloadable venue QR (`/venue/payment-qr`) + bank instructions, reference no. input, proof upload, **I've paid**, status badge |
 | Booking pass | Ticket card with assigned court, time, check-in **QR**, status, **Add to calendar**, **Get directions**, **Share**, **Cancel / Move** (disabled after cutoff with explanation) |
 | Find my booking | Accessible via private `public_token` link or phone + booking ref; upcoming/past bookings, **Rebook** |
 | Venue info | Hours, map/directions, house rules, rental prices, FAQ, contact |
-| Open play (Phase 1.5) | Session list with spots left, skill range, **Join**, **Leave** |
+| Open play (`/open-play`) | Session list with spots left, skill range, guest **Join** (name + phone, no login required) or authenticated **Join**, **Leave** |
 | Optional Auth / Profile | Optional account save/login/logout/forgot password, skill level, change password |
 
 ### 9.2 Staff / Admin
 | Page | Elements |
 |---|---|
 | Dashboard | Today's bookings, courts currently in use, pending payments count, overdue rentals, quick actions |
-| Calendar (day view) | Court columns × time rows, color by status, click empty slot → **New booking**, click booking → drawer with actions below |
+| Calendar (day view) | Court columns × time rows, color by status, click empty slot → **New booking**, click booking → centered modal with Booking Details & actions below |
 | Booking drawer actions | **Check in**, **Extend**, **Move**, **Cancel** (reason required), **Mark no-show**, **Add rental**, **Record payment**, **Print/Show receipt**, notes, audit history |
 | Walk-in booking | Customer name/phone (autocomplete existing), court, time, duration, rentals, payment, **Confirm** |
 | Payments queue | Pending verification list, proof viewer, **Verify**, **Reject** (reason) |
@@ -218,6 +219,7 @@ Staff creates a session with player cap and skill range; players join and pay; s
 
 ## 16. Deployment notes
 
-- Single VPS (Laravel + MySQL + queue worker + scheduler via cron/supervisor). Client owns the hosting account.
+- Single VPS or shared hosting (Laravel + MySQL + queue worker + scheduler via cron/supervisor; e.g., Hostinger `pikolbol.cids.io`). Client owns the hosting account.
 - Required scheduled jobs: expire holds (every minute), release no-shows (every minute), mark late rentals (every 5 minutes), nightly DB backup.
 - Environment: `APP_ENV=production`, `APP_DEBUG=false`, `APP_TIMEZONE=UTC`, display timezone `Asia/Manila`.
+- Asset sync: run `pnpm build` (and keep `public/css/landing.css` synced; `landing.blade.php` appends `?v=filemtime(...)` for cache busting) before deploying `public/build/` and `public/css/landing.css`.

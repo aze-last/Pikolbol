@@ -45,6 +45,28 @@ Route::get('/book', Book::class)->name('customer.book');
 Route::get('/open-play', OpenPlayBoard::class)->name('customer.open-play');
 Route::get('/find-booking', FindBooking::class)->name('customer.find');
 Route::get('/venue', VenueInfo::class)->name('customer.venue');
+Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
+Route::view('/terms', 'legal.terms')->name('legal.terms');
+Route::get('/sitemap.xml', function (): Response {
+    $urls = [
+        route('home'),
+        route('customer.book'),
+        route('customer.open-play'),
+        route('customer.venue'),
+        route('customer.find'),
+        route('legal.privacy'),
+        route('legal.terms'),
+    ];
+
+    $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+    $xml .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
+    foreach ($urls as $url) {
+        $xml .= '  <url><loc>'.e($url)."</loc></url>\n";
+    }
+    $xml .= "</urlset>\n";
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
 Route::get('/venue/payment-qr', VenuePaymentQrController::class)->name('customer.payment-qr');
 Route::get('/profile', Profile::class)->middleware('auth')->name('customer.profile');
 Route::get('/bookings/{token}/pay', PayBooking::class)->name('customer.pay');
