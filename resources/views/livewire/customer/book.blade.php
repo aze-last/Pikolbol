@@ -366,6 +366,14 @@
                     @if ($conflictError !== '')
                         <div role="alert" class="rounded-2xl border border-[var(--clay)] bg-[var(--clay)]/10 p-3.5 space-y-2">
                             <p class="text-sm font-bold text-[var(--ink)]">{{ $conflictError }}</p>
+                            @if (str_contains($conflictError, 'unpaid court holds'))
+                                <a
+                                    href="{{ route('customer.find') }}"
+                                    class="min-h-11 inline-flex items-center rounded-full border border-[var(--court)] bg-white px-4 text-xs font-bold text-[var(--court)] hover:bg-[var(--paper)]"
+                                >
+                                    View or cancel pending holds &rarr;
+                                </a>
+                            @endif
                             @if ($nearestAlternatives !== [])
                                 <div class="flex flex-wrap gap-2">
                                     @foreach ($nearestAlternatives as $alt)

@@ -344,7 +344,7 @@ class BookingService
 
                 if ($activeBookingsCount >= $maxActiveBookings) {
                     throw new BookingRuleException(
-                        'Maximum active bookings per player reached'
+                        "You already have {$maxActiveBookings} unpaid court holds in progress. Complete payment or cancel one in Find My Booking before holding another slot."
                     );
                 }
             }
