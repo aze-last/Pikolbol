@@ -17,6 +17,7 @@ use App\Models\Court;
 use App\Models\OpenPlaySession;
 use App\Models\OpenPlaySignup;
 use App\Models\OperatingHour;
+use App\Models\PageView;
 use App\Models\Payment;
 use App\Models\PriceRule;
 use App\Models\RentalItem;
@@ -25,6 +26,7 @@ use App\Services\SettingService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -314,6 +316,55 @@ class Overview extends Component
                 ->limit(10)
                 ->get();
 
+            // (g) Site Visitation (public GET pages)
+            $visitorStats = [
+                'unique_visitors' => 0,
+                'visitors_delta_pct' => 0,
+                'total_views' => 0,
+                'top_pages' => [],
+            ];
+            if (Schema::hasTable('page_views')) {
+                $fromDate = $rangeStartManila->toDateString();
+                $toDate = $rangeEndManila->toDateString();
+                $prevFromDate = $prevStartManila->toDateString();
+                $prevToDate = $prevEndManila->toDateString();
+
+                $uniqueVisitors = (int) PageView::query()
+                    ->whereBetween('viewed_date', [$fromDate, $toDate])
+                    ->distinct('visitor_hash')
+                    ->count('visitor_hash');
+                $prevUniqueVisitors = (int) PageView::query()
+                    ->whereBetween('viewed_date', [$prevFromDate, $prevToDate])
+                    ->distinct('visitor_hash')
+                    ->count('visitor_hash');
+                $totalViews = (int) PageView::query()
+                    ->whereBetween('viewed_date', [$fromDate, $toDate])
+                    ->count();
+
+                $topPages = PageView::query()
+                    ->whereBetween('viewed_date', [$fromDate, $toDate])
+                    ->selectRaw('path, COUNT(*) as views, COUNT(DISTINCT visitor_hash) as visitors')
+                    ->groupBy('path')
+                    ->orderByDesc('views')
+                    ->limit(5)
+                    ->get()
+                    ->map(fn ($row): array => [
+                        'path' => (string) $row->path,
+                        'views' => (int) $row->views,
+                        'visitors' => (int) $row->visitors,
+                    ])
+                    ->all();
+
+                $visitorStats = [
+                    'unique_visitors' => $uniqueVisitors,
+                    'visitors_delta_pct' => $prevUniqueVisitors > 0
+                        ? (int) round((($uniqueVisitors - $prevUniqueVisitors) / $prevUniqueVisitors) * 100)
+                        : ($uniqueVisitors > 0 ? 100 : 0),
+                    'total_views' => $totalViews,
+                    'top_pages' => $topPages,
+                ];
+            }
+
             return [
                 'needsAttention' => $needsAttention,
                 'kpis' => $kpis,
@@ -330,6 +381,7 @@ class Overview extends Component
                 'returningCustomers' => $returningCustomers,
                 'setupHealth' => $setupHealth,
                 'recentAudits' => $recentAudits,
+                'visitorStats' => $visitorStats,
             ];
         });
     }

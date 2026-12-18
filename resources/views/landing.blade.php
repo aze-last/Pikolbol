@@ -91,6 +91,9 @@
 
     $pageSvc = app(\App\Services\PageSectionService::class);
     $heroSection = $pageSvc->published('hero');
+    $featuresSection = $pageSvc->published('features');
+    $whyChooseSection = $pageSvc->published('why_choose');
+    $storiesSection = $pageSvc->published('stories');
     $ctaSection = $pageSvc->published('cta');
     $gallerySection = $pageSvc->published('gallery');
 
@@ -347,14 +350,19 @@
                 aria-labelledby="amenities-title">
                 <div class="flex flex-wrap items-end justify-between gap-gutter-md" data-reveal>
                     <div>
-                        <h2 id="amenities-title" class="font-headline text-headline-lg text-ink">Built for every rally
+                        <h2 id="amenities-title" class="font-headline text-headline-lg text-ink">{{ trim((string) ($featuresSection['heading'] ?? '')) !== '' ? $featuresSection['heading'] : 'Built for every rally' }}
                         </h2>
-                        <p class="font-body text-body-lg text-ink/85">Covered all-weather courts, social lounge, and
-                            pro-grade gear.</p>
+                        <p class="font-body text-body-lg text-ink/85">{{ trim((string) ($featuresSection['subtitle'] ?? '')) !== '' ? $featuresSection['subtitle'] : 'Covered all-weather courts, social lounge, and pro-grade gear.' }}</p>
                     </div>
+                    @php
+                        $featureCards = is_array($featuresSection['items'] ?? null) && $featuresSection['items'] !== []
+                            ? array_values($featuresSection['items'])
+                            : \App\Services\PageSectionService::defaults('features')['items'];
+                        $featureCount = count($featureCards);
+                    @endphp
                     <div class="flex items-center gap-gutter-sm lg:hidden">
                         <span id="carousel-counter"
-                            class="font-label text-label-md text-ink-soft tabular-nums mr-2">01 / 04</span>
+                            class="font-label text-label-md text-ink-soft tabular-nums mr-2">01 / {{ str_pad((string) $featureCount, 2, '0', STR_PAD_LEFT) }}</span>
                         <button id="prev-slide" type="button" aria-label="Previous facility"
                             aria-controls="amenities-track"
                             class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-mist text-ink border border-line hover:border-court transition-[transform,border-color] duration-150 ease-state-change active:scale-95">
@@ -379,145 +387,107 @@
                     <div id="amenities-track"
                         class="amenities-track flex lg:grid lg:grid-cols-4 lg:gap-4 transition-transform duration-300 ease-state-change motion-reduce:transition-none"
                         data-reveal-group>
-                        <div class="w-full md:w-1/2 lg:w-auto shrink-0 md:pr-4 lg:pr-0">
-                            <div role="group" aria-roledescription="slide" aria-label="1 of 4"
-                                data-facility-card="0"
-                                class="h-full bg-mist rounded-lg border border-court ring-1 ring-court p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
-                                <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M3 10.5 12 4l9 6.5M5.5 10.5V20h13v-9.5M9.5 20v-5h5v5" />
-                                </svg>
-                                <h3 class="font-headline text-headline-sm text-ink">{{ $indoorCourts }} Covered Indoor {{ $indoorCourts === 1 ? 'Court' : 'Courts' }}</h3>
-                                <p class="font-body text-body-md text-ink/85">Cushioned tournament acrylic with
-                                    glare-free LED lighting &mdash; play rain or shine.</p>
+                        @foreach ($featureCards as $fIdx => $fCard)
+                            <div class="w-full md:w-1/2 lg:w-auto shrink-0 md:px-2 lg:px-0">
+                                <div role="group" aria-roledescription="slide" aria-label="{{ $fIdx + 1 }} of {{ $featureCount }}"
+                                    data-facility-card="{{ $fIdx }}"
+                                    class="h-full bg-mist rounded-lg border {{ $fIdx === 0 ? 'border-court ring-1 ring-court' : 'border-line' }} p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
+                                    @if ($fIdx % 4 === 0)
+                                        <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 4l9 6.5M5.5 10.5V20h13v-9.5M9.5 20v-5h5v5" />
+                                        </svg>
+                                    @elseif ($fIdx % 4 === 1)
+                                        <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="4" />
+                                            <path stroke-linecap="round" d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+                                        </svg>
+                                    @elseif ($fIdx % 4 === 2)
+                                        <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 3.5c3.2.6 5.4 3.7 4.8 6.9-.6 3.3-3.8 5.5-7 4.9l-1.2-.2-3.8 4.4a1.6 1.6 0 0 1-2.3.1l-.3-.3a1.6 1.6 0 0 1 .1-2.3l4.4-3.8-.2-1.2c-.6-3.2 1.6-6.4 4.9-7l.6-.1Z" />
+                                        </svg>
+                                    @else
+                                        <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 10V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M4 11a2 2 0 0 1 2 2v1h12v-1a2 2 0 1 1 4 0v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2Z" />
+                                        </svg>
+                                    @endif
+                                    <h3 class="font-headline text-headline-sm text-ink">{{ $fCard['title'] ?? '' }}</h3>
+                                    <p class="font-body text-body-md text-ink/85">{{ $fCard['body'] ?? '' }}</p>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="w-full md:w-1/2 lg:w-auto shrink-0 md:px-2 lg:px-0">
-                            <div role="group" aria-roledescription="slide" aria-label="2 of 4"
-                                data-facility-card="1"
-                                class="h-full bg-mist rounded-lg border border-line p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
-                                <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="1.8" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="4" />
-                                    <path stroke-linecap="round"
-                                        d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-                                </svg>
-                                <h3 class="font-headline text-headline-sm text-ink">{{ $outdoorCourts }} Open-Air {{ $outdoorCourts === 1 ? 'Court' : 'Courts' }}</h3>
-                                <p class="font-body text-body-md text-ink/85">Breezy golden-hour courts with perimeter
-                                    seating and courtside hydration.</p>
-                            </div>
-                        </div>
-
-                        <div class="w-full md:w-1/2 lg:w-auto shrink-0 md:px-2 lg:px-0">
-                            <div role="group" aria-roledescription="slide" aria-label="3 of 4"
-                                data-facility-card="2"
-                                class="h-full bg-mist rounded-lg border border-line p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
-                                <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M14.5 3.5c3.2.6 5.4 3.7 4.8 6.9-.6 3.3-3.8 5.5-7 4.9l-1.2-.2-3.8 4.4a1.6 1.6 0 0 1-2.3.1l-.3-.3a1.6 1.6 0 0 1 .1-2.3l4.4-3.8-.2-1.2c-.6-3.2 1.6-6.4 4.9-7l.6-.1Z" />
-                                </svg>
-                                <h3 class="font-headline text-headline-sm text-ink">Carbon Paddle Bar</h3>
-                                <p class="font-body text-body-md text-ink/85">Demo T700 carbon paddles and fresh
-                                    tournament balls right at the counter.</p>
-                            </div>
-                        </div>
-
-                        <div class="w-full md:w-1/2 lg:w-auto shrink-0 md:pl-4 lg:pl-0">
-                            <div role="group" aria-roledescription="slide" aria-label="4 of 4"
-                                data-facility-card="3"
-                                class="h-full bg-mist rounded-lg border border-line p-gutter-xl flex flex-col gap-gutter-sm transition-[border-color,box-shadow,background-color] duration-150">
-                                <svg class="w-7 h-7 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M6 10V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M4 11a2 2 0 0 1 2 2v1h12v-1a2 2 0 1 1 4 0v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2Z" />
-                                </svg>
-                                <h3 class="font-headline text-headline-sm text-ink">Social Lounge &amp; Showers</h3>
-                                <p class="font-body text-body-md text-ink/85">Cool down with cold drinks, fast
-                                    Wi-Fi, private showers, and locker amenities.</p>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
-                    <p id="carousel-status" class="sr-only" aria-live="polite">2 Covered Indoor Courts, 1 of 4</p>
+                    <p id="carousel-status" class="sr-only" aria-live="polite">{{ ($featureCards[0]['title'] ?? 'Facility') }}, 1 of {{ $featureCount }}</p>
                 </div>
             </section>
 
             <!-- Dark Club Feature Band -->
+            @php
+                $whyChooseHeading = trim((string) ($whyChooseSection['heading'] ?? '')) !== ''
+                    ? $whyChooseSection['heading']
+                    : "Why players choose {$venueTitle}";
+                $whyChooseSubtitle = trim((string) ($whyChooseSection['subtitle'] ?? '')) !== ''
+                    ? $whyChooseSection['subtitle']
+                    : 'Designed to get you on court faster with transparent peso pricing.';
+                $whyChooseCards = is_array($whyChooseSection['items'] ?? null) && $whyChooseSection['items'] !== []
+                    ? array_values($whyChooseSection['items'])
+                    : \App\Services\PageSectionService::defaults('why_choose')['items'];
+            @endphp
             <section class="bg-court-dark text-on-court py-16 px-gutter-lg lg:px-gutter-xl">
                 <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
                     <div class="flex flex-col gap-2 max-w-2xl" data-reveal>
-                        <h2 class="font-headline text-headline-lg text-on-court">Why players choose {{ $venueTitle }}</h2>
-                        <p class="font-body text-body-lg text-on-court/80">Designed to get you on court faster with
-                            transparent peso pricing.</p>
+                        <h2 class="font-headline text-headline-lg text-on-court">{{ $whyChooseHeading }}</h2>
+                        <p class="font-body text-body-lg text-on-court/80">{{ $whyChooseSubtitle }}</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg" data-reveal-group>
-                        <div class="rounded-lg bg-court p-gutter-lg border border-line-strong/20 flex flex-col gap-2">
-                            <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M13 2 4.5 13.5h6.25L9.5 22 19.5 10.5h-6.25L13 2Z" />
-                            </svg>
-                            <h3 class="font-headline text-headline-sm text-on-court">2-Tap Court Hold</h3>
-                            <p class="font-body text-body-md text-on-court/80">Pick a time, enter name and phone, and
-                                hold your court for {{ $holdMinutes }} minutes.</p>
-                        </div>
-                        <div class="rounded-lg bg-court p-gutter-lg border border-line-strong/20 flex flex-col gap-2">
-                            <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 2h2v4h-2v-4Zm4-2h2v2h-2v-2Zm0 4h2v2h-2v-2Z" />
-                            </svg>
-                            <h3 class="font-headline text-headline-sm text-on-court">Instant QR Pass</h3>
-                            <p class="font-body text-body-md text-on-court/80">Flash your digital pass at Front Desk
-                                &mdash; no paper receipts needed.</p>
-                        </div>
-                        <div class="rounded-lg bg-court p-gutter-lg border border-line-strong/20 flex flex-col gap-2">
-                            <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.8" aria-hidden="true">
-                                <circle cx="9" cy="8.5" r="3" />
-                                <path stroke-linecap="round" d="M3.5 19c0-3 2.5-5.4 5.5-5.4s5.5 2.4 5.5 5.4" />
-                                <circle cx="17" cy="8" r="2.3" />
-                                <path stroke-linecap="round" d="M16 13.2c2.5-.1 4.5 1.7 4.5 4.4" />
-                            </svg>
-                            <h3 class="font-headline text-headline-sm text-on-court">Skill-Matched Open Play</h3>
-                            <p class="font-body text-body-md text-on-court/80">Join Beginner, Intermediate, or Open
-                                mixers solo or with friends.</p>
-                        </div>
+                        @foreach ($whyChooseCards as $wIdx => $wCard)
+                            <div class="rounded-lg bg-court p-gutter-lg border border-line-strong/20 flex flex-col gap-2">
+                                @if ($wIdx % 3 === 0)
+                                    <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M13 2 4.5 13.5h6.25L9.5 22 19.5 10.5h-6.25L13 2Z" />
+                                    </svg>
+                                @elseif ($wIdx % 3 === 1)
+                                    <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 2h2v4h-2v-4Zm4-2h2v2h-2v-2Zm0 4h2v2h-2v-2Z" />
+                                    </svg>
+                                @else
+                                    <svg class="w-6 h-6 text-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <circle cx="9" cy="8.5" r="3" />
+                                        <path stroke-linecap="round" d="M3.5 19c0-3 2.5-5.4 5.5-5.4s5.5 2.4 5.5 5.4" />
+                                        <circle cx="17" cy="8" r="2.3" />
+                                        <path stroke-linecap="round" d="M16 13.2c2.5-.1 4.5 1.7 4.5 4.4" />
+                                    </svg>
+                                @endif
+                                <h3 class="font-headline text-headline-sm text-on-court">{{ $wCard['title'] ?? '' }}</h3>
+                                <p class="font-body text-body-md text-on-court/80">{{ $wCard['body'] ?? '' }}</p>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </section>
 
             <!-- Testimonials -->
+            @php
+                $storiesHeading = trim((string) ($storiesSection['heading'] ?? '')) !== ''
+                    ? $storiesSection['heading']
+                    : 'Player stories';
+                $storyItems = is_array($storiesSection['items'] ?? null) && $storiesSection['items'] !== []
+                    ? array_values($storiesSection['items'])
+                    : \App\Services\PageSectionService::defaults('stories')['items'];
+            @endphp
             <section class="px-gutter-lg lg:px-gutter-xl max-w-7xl mx-auto w-full flex flex-col gap-gutter-lg">
-                <h2 class="font-headline text-headline-lg text-ink" data-reveal>Player stories</h2>
+                <h2 class="font-headline text-headline-lg text-ink" data-reveal>{{ $storiesHeading }}</h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg" data-reveal-group>
-                    <article
-                        class="bg-paper rounded-lg border border-line p-gutter-xl flex flex-col justify-between gap-gutter-md">
-                        <p class="font-body text-body-lg text-ink text-pretty">&ldquo;Booked a 7 PM indoor court in 20
-                            seconds on my phone. No app download, just GCash and play.&rdquo;</p>
-                        <div>
-                            <p class="font-label text-label-md text-ink">Alan Rivera</p>
-                            <p class="font-label text-label-sm text-ink-soft">3.5 DUPR &bull; {{ $venueCity }}</p>
-                        </div>
-                    </article>
-                    <article
-                        class="bg-paper rounded-lg border border-line p-gutter-xl flex flex-col justify-between gap-gutter-md">
-                        <p class="font-body text-body-lg text-ink text-pretty">&ldquo;The Evening Social Mixer is the
-                            friendliest Open Play in the metro. Great court lighting too.&rdquo;</p>
-                        <div>
-                            <p class="font-label text-label-md text-ink">Bea Soriano</p>
-                            <p class="font-label text-label-sm text-ink-soft">Beginner &bull; BGC</p>
-                        </div>
-                    </article>
-                    <article
-                        class="bg-paper rounded-lg border border-line p-gutter-xl flex flex-col justify-between gap-gutter-md">
-                        <p class="font-body text-body-lg text-ink text-pretty">&ldquo;Zero surprise fees and free 2-hour
-                            parking makes after-work games effortless.&rdquo;</p>
-                        <div>
-                            <p class="font-label text-label-md text-ink">Nico Tan</p>
-                            <p class="font-label text-label-sm text-ink-soft">4.0 DUPR &bull; Salcedo</p>
-                        </div>
-                    </article>
+                    @foreach ($storyItems as $story)
+                        <article class="bg-paper rounded-lg border border-line p-gutter-xl flex flex-col justify-between gap-gutter-md">
+                            <p class="font-body text-body-lg text-ink text-pretty">&ldquo;{{ $story['quote'] ?? '' }}&rdquo;</p>
+                            <div>
+                                <p class="font-label text-label-md text-ink">{{ $story['author'] ?? '' }}</p>
+                                @if (trim((string) ($story['meta'] ?? '')) !== '')
+                                    <p class="font-label text-label-sm text-ink-soft">{{ $story['meta'] }}</p>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
                 </div>
             </section>
 

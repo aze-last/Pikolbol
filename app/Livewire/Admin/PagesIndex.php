@@ -23,6 +23,8 @@ class PagesIndex extends Component
 
     public string $previewMode = 'desktop';
 
+    public string $previewScope = 'full';
+
     /** @var array<string, mixed> */
     public array $draft = [];
 
@@ -101,6 +103,38 @@ class PagesIndex extends Component
     }
 
     public function removeRuleItem(int $index): void
+    {
+        $this->authorizeAdmin();
+        $items = $this->draft['items'] ?? [];
+        unset($items[$index]);
+        $this->draft['items'] = array_values($items);
+    }
+
+    public function addCardItem(): void
+    {
+        $this->authorizeAdmin();
+        $items = $this->draft['items'] ?? [];
+        $items[] = ['title' => '', 'body' => ''];
+        $this->draft['items'] = array_values($items);
+    }
+
+    public function removeCardItem(int $index): void
+    {
+        $this->authorizeAdmin();
+        $items = $this->draft['items'] ?? [];
+        unset($items[$index]);
+        $this->draft['items'] = array_values($items);
+    }
+
+    public function addStoryItem(): void
+    {
+        $this->authorizeAdmin();
+        $items = $this->draft['items'] ?? [];
+        $items[] = ['quote' => '', 'author' => '', 'meta' => ''];
+        $this->draft['items'] = array_values($items);
+    }
+
+    public function removeStoryItem(int $index): void
     {
         $this->authorizeAdmin();
         $items = $this->draft['items'] ?? [];
@@ -209,17 +243,31 @@ class PagesIndex extends Component
         session()->flash('pages_status', 'Version restored into draft.');
     }
 
-    public function render(PageSectionService $sections): View
+    public function render(PageSectionService $sections, SiteSettingService $siteSettings): View
     {
         $section = $sections->getOrCreate($this->activeSection);
         $versions = $section->versions()->with('creator:id,name')->limit(5)->get();
 
+        $previewSections = [];
+        foreach (['hero', 'features', 'why_choose', 'stories', 'faq', 'cta'] as $pKey) {
+            if ($pKey === $this->activeSection) {
+                $previewSections[$pKey] = $this->draft;
+            } else {
+                $rec = $sections->getOrCreate($pKey);
+                $previewSections[$pKey] = array_merge(PageSectionService::defaults($pKey), $rec->draft_payload ?? []);
+            }
+        }
+
         return view('livewire.admin.pages-index', [
             'sectionRecord' => $section,
             'versions' => $versions,
+            'previewSections' => $previewSections,
+            'venueName' => $siteSettings->venueName(),
             'sectionLabels' => [
                 'hero' => 'Hero',
                 'features' => 'Features',
+                'why_choose' => 'Why Choose Us',
+                'stories' => 'Player Stories',
                 'open_play' => 'Open Play',
                 'gallery' => 'Gallery',
                 'faq' => 'FAQ',

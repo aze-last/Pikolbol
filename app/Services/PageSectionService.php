@@ -16,6 +16,8 @@ class PageSectionService
     public const SECTION_KEYS = [
         'hero',
         'features',
+        'why_choose',
+        'stories',
         'open_play',
         'gallery',
         'faq',
@@ -45,6 +47,62 @@ class PageSectionService
             'features' => [
                 'heading' => 'Built for every rally',
                 'subtitle' => 'Covered all-weather courts, social lounge, and pro-grade gear.',
+                'items' => [
+                    [
+                        'title' => 'Covered Indoor Courts',
+                        'body' => 'Cushioned tournament acrylic with glare-free LED lighting — play rain or shine.',
+                    ],
+                    [
+                        'title' => 'Open-Air Courts',
+                        'body' => 'Breezy golden-hour courts with perimeter seating and courtside hydration.',
+                    ],
+                    [
+                        'title' => 'Carbon Paddle Bar',
+                        'body' => 'Demo T700 carbon paddles and fresh tournament balls right at the counter.',
+                    ],
+                    [
+                        'title' => 'Social Lounge & Showers',
+                        'body' => 'Cool down with cold drinks, fast Wi-Fi, private showers, and locker amenities.',
+                    ],
+                ],
+            ],
+            'why_choose' => [
+                'heading' => '',
+                'subtitle' => 'Designed to get you on court faster with transparent peso pricing.',
+                'items' => [
+                    [
+                        'title' => '2-Tap Court Hold',
+                        'body' => 'Pick a time, enter name and phone, and hold your court.',
+                    ],
+                    [
+                        'title' => 'Instant QR Pass',
+                        'body' => 'Flash your digital pass at Front Desk — no paper receipts needed.',
+                    ],
+                    [
+                        'title' => 'Skill-Matched Open Play',
+                        'body' => 'Join Beginner, Intermediate, or Open mixers solo or with friends.',
+                    ],
+                ],
+            ],
+            'stories' => [
+                'heading' => 'Player stories',
+                'items' => [
+                    [
+                        'quote' => 'Booked a 7 PM indoor court in 20 seconds on my phone. No app download, just GCash and play.',
+                        'author' => 'Alan Rivera',
+                        'meta' => '3.5 DUPR',
+                    ],
+                    [
+                        'quote' => 'The Evening Social Mixer is the friendliest Open Play in the metro. Great court lighting too.',
+                        'author' => 'Bea Soriano',
+                        'meta' => 'Beginner • BGC',
+                    ],
+                    [
+                        'quote' => 'Zero surprise fees and free 2-hour parking makes after-work games effortless.',
+                        'author' => 'Nico Tan',
+                        'meta' => '4.0 DUPR • Salcedo',
+                    ],
+                ],
             ],
             'open_play' => [
                 'heading' => 'Skill-Matched Open Play',

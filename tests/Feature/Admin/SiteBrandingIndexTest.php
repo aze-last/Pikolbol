@@ -236,4 +236,46 @@ class SiteBrandingIndexTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('Weekend Mixer at 6 PM')->assertDontSee('Stale banner');
         $this->get(route('customer.book'))->assertOk()->assertDontSee('Weekend Mixer at 6 PM')->assertDontSee('Stale banner');
     }
+
+    public function test_pages_editor_full_preview_and_editable_features_why_choose_and_stories(): void
+    {
+        $this->seed(VenueSeeder::class);
+        $admin = User::factory()->admin()->create();
+
+        $component = Livewire::actingAs($admin)->test(PagesIndex::class)
+            ->assertSet('previewScope', 'full')
+            ->assertSee('Full Site')
+            ->assertSee('Click any section below to edit it on the left.');
+
+        $component->call('selectSection', 'features')
+            ->set('draft.heading', 'Built for every game')
+            ->set('draft.items.0.title', 'Pro Indoor Courts')
+            ->call('publish')
+            ->assertHasNoErrors();
+
+        $component->call('selectSection', 'why_choose')
+            ->set('draft.heading', 'Why Davao Loves Us')
+            ->set('draft.items.0.title', 'Zero Waiting')
+            ->call('publish')
+            ->assertHasNoErrors();
+
+        $component->call('selectSection', 'stories')
+            ->set('draft.heading', 'Community Voices')
+            ->call('addStoryItem')
+            ->set('draft.items.3.quote', 'Best indoor lighting in town.')
+            ->set('draft.items.3.author', 'Marco Reyes')
+            ->set('draft.items.3.meta', '4.2 DUPR')
+            ->call('publish')
+            ->assertHasNoErrors();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Built for every game')
+            ->assertSee('Pro Indoor Courts')
+            ->assertSee('Why Davao Loves Us')
+            ->assertSee('Zero Waiting')
+            ->assertSee('Community Voices')
+            ->assertSee('Best indoor lighting in town.')
+            ->assertSee('Marco Reyes');
+    }
 }

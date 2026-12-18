@@ -92,21 +92,71 @@
                         'removeAction' => 'removeMobileHeroImage',
                         'errorKey' => 'mobileHeroImage',
                     ])
-                @elseif (in_array($activeSection, ['features', 'open_play', 'cta'], true))
+                @elseif (in_array($activeSection, ['features', 'why_choose', 'open_play', 'cta'], true))
                     <div>
                         <label for="secHeading" class="block text-sm font-medium text-[var(--ink)]">Heading</label>
-                        <input id="secHeading" type="text" wire:model.live="draft.heading" class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]">
+                        <input id="secHeading" type="text" wire:model.live="draft.heading" placeholder="{{ $activeSection === 'why_choose' ? 'Why players choose '.$venueName : '' }}" class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]">
                     </div>
                     <div>
                         <label for="secSub" class="block text-sm font-medium text-[var(--ink)]">Subtitle</label>
                         <textarea id="secSub" rows="2" wire:model.live="draft.subtitle" class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-base text-[var(--ink)]"></textarea>
                     </div>
+                    @if (in_array($activeSection, ['features', 'why_choose'], true))
+                        <div class="space-y-3 pt-2 border-t border-[var(--line)]">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-[var(--ink)]">Cards</span>
+                                <button type="button" wire:click="addCardItem" class="min-h-11 rounded-full border border-[var(--line)] bg-[var(--paper)] px-4 text-xs font-bold text-[var(--ink)]">+ Add Card</button>
+                            </div>
+                            @foreach (($draft['items'] ?? []) as $idx => $item)
+                                <div class="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-[var(--ink-soft)]">#{{ $idx + 1 }}</span>
+                                        <div class="flex gap-1">
+                                            <button type="button" wire:click="moveItem({{ $idx }}, -1)" class="min-h-11 min-w-11 rounded-lg border border-[var(--line)] text-xs font-bold" aria-label="Move up">&uarr;</button>
+                                            <button type="button" wire:click="moveItem({{ $idx }}, 1)" class="min-h-11 min-w-11 rounded-lg border border-[var(--line)] text-xs font-bold" aria-label="Move down">&darr;</button>
+                                            <button type="button" wire:click="removeCardItem({{ $idx }})" class="min-h-11 px-3 rounded-lg border border-[var(--clay)] text-xs font-bold text-[var(--clay-ink)]">Delete</button>
+                                        </div>
+                                    </div>
+                                    <input type="text" wire:model.live="draft.items.{{ $idx }}.title" placeholder="Card title" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--ink)]">
+                                    <textarea rows="2" wire:model.live="draft.items.{{ $idx }}.body" placeholder="Card description" class="w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 text-base text-[var(--ink)]"></textarea>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                     @if ($activeSection === 'cta')
                         <div>
                             <label for="ctaLabel" class="block text-sm font-medium text-[var(--ink)]">Button label</label>
                             <input id="ctaLabel" type="text" wire:model.live="draft.button_label" class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]">
                         </div>
                     @endif
+                @elseif ($activeSection === 'stories')
+                    <div>
+                        <label for="storiesHeading" class="block text-sm font-medium text-[var(--ink)]">Player stories heading</label>
+                        <input id="storiesHeading" type="text" wire:model.live="draft.heading" class="mt-1 min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]">
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-[var(--ink)]">Player Stories</span>
+                            <button type="button" wire:click="addStoryItem" class="min-h-11 rounded-full border border-[var(--line)] bg-[var(--paper)] px-4 text-xs font-bold text-[var(--ink)]">+ Add Story</button>
+                        </div>
+                        @foreach (($draft['items'] ?? []) as $idx => $item)
+                            <div class="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold text-[var(--ink-soft)]">#{{ $idx + 1 }}</span>
+                                    <div class="flex gap-1">
+                                        <button type="button" wire:click="moveItem({{ $idx }}, -1)" class="min-h-11 min-w-11 rounded-lg border border-[var(--line)] text-xs font-bold" aria-label="Move up">&uarr;</button>
+                                        <button type="button" wire:click="moveItem({{ $idx }}, 1)" class="min-h-11 min-w-11 rounded-lg border border-[var(--line)] text-xs font-bold" aria-label="Move down">&darr;</button>
+                                        <button type="button" wire:click="removeStoryItem({{ $idx }})" class="min-h-11 px-3 rounded-lg border border-[var(--clay)] text-xs font-bold text-[var(--clay-ink)]">Delete</button>
+                                    </div>
+                                </div>
+                                <textarea rows="2" wire:model.live="draft.items.{{ $idx }}.quote" placeholder="Player quote" class="w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 text-base text-[var(--ink)]"></textarea>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input type="text" wire:model.live="draft.items.{{ $idx }}.author" placeholder="Player name" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--ink)]">
+                                    <input type="text" wire:model.live="draft.items.{{ $idx }}.meta" placeholder="Level / Area (e.g. 3.5 DUPR)" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--ink)]">
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
                 @elseif ($activeSection === 'gallery')
                     <div>
                         <label for="galHeading" class="block text-sm font-medium text-[var(--ink)]">Gallery heading</label>
@@ -199,16 +249,111 @@
 
         {{-- Live Preview Pane --}}
         <aside class="xl:col-span-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-sm font-bold text-[var(--ink)]">Live Preview</h2>
-                <div class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--paper)] p-0.5">
-                    <button type="button" wire:click="$set('previewMode', 'desktop')" class="min-h-11 px-3 rounded-lg text-xs font-bold {{ $previewMode === 'desktop' ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)]' }}">Desktop</button>
-                    <button type="button" wire:click="$set('previewMode', 'mobile')" class="min-h-11 px-3 rounded-lg text-xs font-bold {{ $previewMode === 'mobile' ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)]' }}">Mobile</button>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--paper)] p-0.5">
+                        <button type="button" wire:click="$set('previewScope', 'full')" class="min-h-11 px-3 rounded-lg text-xs font-bold {{ $previewScope === 'full' ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)]' }}">Full Site</button>
+                        <button type="button" wire:click="$set('previewScope', 'section')" class="min-h-11 px-3 rounded-lg text-xs font-bold {{ $previewScope === 'section' ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)]' }}">Section</button>
+                    </div>
+                    <div class="inline-flex rounded-xl border border-[var(--line)] bg-[var(--paper)] p-0.5">
+                        <button type="button" wire:click="$set('previewMode', 'desktop')" class="min-h-11 px-3 rounded-lg text-xs font-bold {{ $previewMode === 'desktop' ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)]' }}">Desktop</button>
+                        <button type="button" wire:click="$set('previewMode', 'mobile')" class="min-h-11 px-3 rounded-lg text-xs font-bold {{ $previewMode === 'mobile' ? 'bg-[var(--court)] text-white' : 'text-[var(--ink)]' }}">Mobile</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="mx-auto rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-4 transition-all {{ $previewMode === 'mobile' ? 'max-w-[360px]' : 'w-full' }}">
-                @if ($activeSection === 'hero')
+            <div class="mx-auto rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-3 transition-all {{ $previewMode === 'mobile' ? 'max-w-[360px]' : 'w-full' }}">
+                @if ($previewScope === 'full')
+                    <p class="mb-2 text-[11px] font-semibold text-[var(--ink-soft)]">Click any section below to edit it on the left.</p>
+                    <div class="space-y-2.5 max-h-[70dvh] overflow-y-auto pr-1">
+                        {{-- Hero --}}
+                        <button type="button" wire:click="selectSection('hero')" class="w-full text-left rounded-xl bg-[var(--court-dark)] p-4 text-white space-y-1.5 transition-all {{ $activeSection === 'hero' ? 'ring-2 ring-[var(--ball)]' : 'opacity-90 hover:opacity-100' }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--ball)]">Hero</span>
+                                <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">{{ $activeSection === 'hero' ? 'Editing' : 'Click to edit' }}</span>
+                            </div>
+                            @if (!empty($previewSections['hero']['announcement']))
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-[var(--ball)]">{{ $previewSections['hero']['announcement'] }}</p>
+                            @endif
+                            <p class="font-[family-name:var(--font-display)] text-sm font-extrabold leading-tight">{{ $previewSections['hero']['headline'] ?? '' }}</p>
+                            <p class="text-[11px] text-white/85 line-clamp-2">{{ $previewSections['hero']['subtitle'] ?? '' }}</p>
+                        </button>
+
+                        {{-- Built for every rally (features) --}}
+                        <button type="button" wire:click="selectSection('features')" class="w-full text-left rounded-xl border p-3.5 bg-[var(--card)] space-y-2 transition-all {{ $activeSection === 'features' ? 'border-[var(--court)] ring-2 ring-[var(--court)]' : 'border-[var(--line)] hover:border-[var(--court)]' }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--court)]">Facilities</span>
+                                <span class="rounded-full bg-[var(--mist)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink)]">{{ $activeSection === 'features' ? 'Editing' : 'Click to edit' }}</span>
+                            </div>
+                            <p class="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--ink)]">{{ $previewSections['features']['heading'] ?? 'Built for every rally' }}</p>
+                            <p class="text-[11px] text-[var(--ink-soft)]">{{ $previewSections['features']['subtitle'] ?? '' }}</p>
+                            <div class="grid {{ $previewMode === 'mobile' ? 'grid-cols-1' : 'grid-cols-2' }} gap-1.5">
+                                @foreach (($previewSections['features']['items'] ?? []) as $card)
+                                    <div class="rounded-lg bg-[var(--mist)] p-2 text-[11px]">
+                                        <p class="font-bold text-[var(--ink)] truncate">{{ $card['title'] ?? '' }}</p>
+                                        <p class="text-[var(--ink-soft)] line-clamp-2">{{ $card['body'] ?? '' }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </button>
+
+                        {{-- Why players choose --}}
+                        <button type="button" wire:click="selectSection('why_choose')" class="w-full text-left rounded-xl bg-[var(--court-dark)] p-3.5 text-white space-y-2 transition-all {{ $activeSection === 'why_choose' ? 'ring-2 ring-[var(--ball)]' : 'opacity-90 hover:opacity-100' }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--ball)]">Why Choose Us</span>
+                                <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">{{ $activeSection === 'why_choose' ? 'Editing' : 'Click to edit' }}</span>
+                            </div>
+                            <p class="font-[family-name:var(--font-display)] text-sm font-bold">{{ ($previewSections['why_choose']['heading'] ?? '') !== '' ? $previewSections['why_choose']['heading'] : 'Why players choose '.$venueName }}</p>
+                            <p class="text-[11px] text-white/80">{{ $previewSections['why_choose']['subtitle'] ?? '' }}</p>
+                            <div class="grid {{ $previewMode === 'mobile' ? 'grid-cols-1' : 'grid-cols-3' }} gap-1.5">
+                                @foreach (($previewSections['why_choose']['items'] ?? []) as $card)
+                                    <div class="rounded-lg bg-white/10 p-2 text-[11px]">
+                                        <p class="font-bold truncate">{{ $card['title'] ?? '' }}</p>
+                                        <p class="text-white/75 line-clamp-2">{{ $card['body'] ?? '' }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </button>
+
+                        {{-- Player stories --}}
+                        <button type="button" wire:click="selectSection('stories')" class="w-full text-left rounded-xl border p-3.5 bg-[var(--card)] space-y-2 transition-all {{ $activeSection === 'stories' ? 'border-[var(--court)] ring-2 ring-[var(--court)]' : 'border-[var(--line)] hover:border-[var(--court)]' }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--court)]">Player Stories</span>
+                                <span class="rounded-full bg-[var(--mist)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink)]">{{ $activeSection === 'stories' ? 'Editing' : 'Click to edit' }}</span>
+                            </div>
+                            <p class="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--ink)]">{{ $previewSections['stories']['heading'] ?? 'Player stories' }}</p>
+                            <div class="grid {{ $previewMode === 'mobile' ? 'grid-cols-1' : 'grid-cols-3' }} gap-1.5">
+                                @foreach (($previewSections['stories']['items'] ?? []) as $story)
+                                    <div class="rounded-lg bg-[var(--mist)] p-2 text-[11px] space-y-1">
+                                        <p class="text-[var(--ink)] line-clamp-2">&ldquo;{{ $story['quote'] ?? '' }}&rdquo;</p>
+                                        <p class="font-bold text-[var(--ink)] truncate">{{ $story['author'] ?? '' }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </button>
+
+                        {{-- FAQ --}}
+                        <button type="button" wire:click="selectSection('faq')" class="w-full text-left rounded-xl border p-3.5 bg-[var(--card)] space-y-1.5 transition-all {{ $activeSection === 'faq' ? 'border-[var(--court)] ring-2 ring-[var(--court)]' : 'border-[var(--line)] hover:border-[var(--court)]' }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--court)]">FAQ</span>
+                                <span class="rounded-full bg-[var(--mist)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink)]">{{ $activeSection === 'faq' ? 'Editing' : 'Click to edit' }}</span>
+                            </div>
+                            <p class="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--ink)]">{{ $previewSections['faq']['heading'] ?? 'FAQ' }}</p>
+                            <p class="text-[11px] text-[var(--ink-soft)]">{{ count($previewSections['faq']['items'] ?? []) }} questions</p>
+                        </button>
+
+                        {{-- Bottom CTA --}}
+                        <button type="button" wire:click="selectSection('cta')" class="w-full text-left rounded-xl border p-3.5 bg-[var(--card)] space-y-1.5 transition-all {{ $activeSection === 'cta' ? 'border-[var(--court)] ring-2 ring-[var(--court)]' : 'border-[var(--line)] hover:border-[var(--court)]' }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--court)]">Pre-Footer CTA</span>
+                                <span class="rounded-full bg-[var(--mist)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink)]">{{ $activeSection === 'cta' ? 'Editing' : 'Click to edit' }}</span>
+                            </div>
+                            <p class="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--ink)]">{{ $previewSections['cta']['heading'] ?? '' }}</p>
+                            <p class="text-[11px] text-[var(--ink-soft)]">{{ $previewSections['cta']['button_label'] ?? 'Book your session' }}</p>
+                        </button>
+                    </div>
+                @elseif ($activeSection === 'hero')
                     <div class="rounded-xl bg-[var(--court-dark)] p-5 text-white space-y-2">
                         @if (!empty($draft['announcement']))
                             <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--ball)]">{{ $draft['announcement'] }}</p>
@@ -216,10 +361,30 @@
                         <p class="font-[family-name:var(--font-display)] text-lg font-extrabold leading-tight">{{ $draft['headline'] ?? '' }}</p>
                         <p class="text-xs text-white/90">{{ $draft['subtitle'] ?? '' }}</p>
                     </div>
-                @elseif (in_array($activeSection, ['features', 'open_play', 'cta'], true))
-                    <div class="space-y-1.5">
-                        <p class="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">{{ $draft['heading'] ?? '' }}</p>
+                @elseif (in_array($activeSection, ['features', 'why_choose', 'open_play', 'cta'], true))
+                    <div class="space-y-2">
+                        <p class="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">{{ ($draft['heading'] ?? '') !== '' ? $draft['heading'] : ($activeSection === 'why_choose' ? 'Why players choose '.$venueName : '') }}</p>
                         <p class="text-sm text-[var(--ink-soft)]">{{ $draft['subtitle'] ?? '' }}</p>
+                        @if (in_array($activeSection, ['features', 'why_choose'], true))
+                            <div class="grid grid-cols-1 gap-2 pt-1">
+                                @foreach (($draft['items'] ?? []) as $card)
+                                    <div class="rounded-xl bg-[var(--mist)] p-3 text-xs">
+                                        <p class="font-bold text-[var(--ink)]">{{ $card['title'] ?? '' }}</p>
+                                        <p class="mt-1 text-[var(--ink-soft)]">{{ $card['body'] ?? '' }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @elseif ($activeSection === 'stories')
+                    <div class="space-y-2">
+                        <p class="font-bold text-[var(--ink)]">{{ $draft['heading'] ?? 'Player stories' }}</p>
+                        @foreach (($draft['items'] ?? []) as $item)
+                            <div class="rounded-xl bg-[var(--mist)] p-3 text-xs space-y-1">
+                                <p class="text-[var(--ink)]">&ldquo;{{ $item['quote'] ?? '' }}&rdquo;</p>
+                                <p class="font-bold text-[var(--ink)]">{{ $item['author'] ?? '' }} <span class="font-normal text-[var(--ink-soft)]">{{ $item['meta'] ?? '' }}</span></p>
+                            </div>
+                        @endforeach
                     </div>
                 @elseif ($activeSection === 'faq')
                     <div class="space-y-2">

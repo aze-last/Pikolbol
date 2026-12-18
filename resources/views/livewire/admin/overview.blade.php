@@ -257,6 +257,52 @@
         </div>
     </section>
 
+    {{-- (g) Site Visitation --}}
+    <section aria-labelledby="visitation-heading" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 id="visitation-heading" class="text-base font-bold text-[var(--ink)]">Site Visitation ({{ strtoupper($period) }})</h2>
+                <p class="text-xs text-[var(--ink-soft)]">Privacy-friendly public page traffic (no cookies or personal data stored).</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 items-start">
+            <div class="lg:col-span-3 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 space-y-1">
+                <p class="text-xs font-semibold text-[var(--ink-soft)]">Unique Visitors</p>
+                <p class="font-[family-name:var(--font-display)] text-2xl font-extrabold tabular-nums text-[var(--ink)]">
+                    {{ number_format($visitorStats['unique_visitors']) }}
+                </p>
+                <p class="text-xs font-semibold tabular-nums {{ ($visitorStats['visitors_delta_pct'] ?? 0) >= 0 ? 'text-[var(--court)]' : 'text-[var(--clay-ink)]' }}">
+                    {{ ($visitorStats['visitors_delta_pct'] ?? 0) >= 0 ? '+' : '' }}{{ $visitorStats['visitors_delta_pct'] }}% vs prev
+                </p>
+            </div>
+
+            <div class="lg:col-span-3 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 space-y-1">
+                <p class="text-xs font-semibold text-[var(--ink-soft)]">Total Page Views</p>
+                <p class="font-[family-name:var(--font-display)] text-2xl font-extrabold tabular-nums text-[var(--ink)]">
+                    {{ number_format($visitorStats['total_views']) }}
+                </p>
+                <p class="text-xs text-[var(--ink-soft)]">Public customer pages</p>
+            </div>
+
+            <div class="lg:col-span-6 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5 space-y-2">
+                <p class="text-xs font-semibold text-[var(--ink-soft)]">Top Pages</p>
+                <div class="divide-y divide-[var(--line)]">
+                    @forelse ($visitorStats['top_pages'] as $tp)
+                        <div class="py-1.5 flex items-center justify-between gap-3 text-xs">
+                            <span class="font-mono font-semibold text-[var(--ink)] truncate">{{ $tp['path'] }}</span>
+                            <span class="shrink-0 text-[var(--ink-soft)] tabular-nums">
+                                {{ number_format($tp['views']) }} {{ $tp['views'] === 1 ? 'view' : 'views' }} &bull; {{ number_format($tp['visitors']) }} {{ $tp['visitors'] === 1 ? 'visitor' : 'visitors' }}
+                            </span>
+                        </div>
+                    @empty
+                        <p class="py-2 text-xs text-[var(--ink-soft)]">No public visits recorded in this period yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </section>
+
     {{-- (e) Setup Health Checklist & (f) Last 10 Audit Entries --}}
     <section class="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div class="xl:col-span-5 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-3">
