@@ -7,7 +7,9 @@ use App\Livewire\Admin\AuditLogIndex;
 use App\Livewire\Admin\CourtsIndex;
 use App\Livewire\Admin\HoursIndex;
 use App\Livewire\Admin\Overview;
+use App\Livewire\Admin\PagesIndex;
 use App\Livewire\Admin\PricingIndex;
+use App\Livewire\Admin\Profile as AdminProfile;
 use App\Livewire\Admin\RentalsIndex;
 use App\Livewire\Admin\ReportsIndex;
 use App\Livewire\Admin\SettingsIndex;
@@ -30,6 +32,7 @@ use App\Livewire\FrontDesk\OpenPlayIndex;
 use App\Livewire\FrontDesk\PaymentsQueue;
 use App\Livewire\FrontDesk\RentalsBoard;
 use App\Livewire\FrontDesk\Today;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -102,12 +105,41 @@ Route::get('/front-desk/rentals', RentalsBoard::class)->middleware(['auth', 'rol
 
 Route::get('/front-desk/customers', CustomersIndex::class)->middleware(['auth', 'role:staff,admin'])->name('front-desk.customers');
 Route::get('/front-desk/open-play', OpenPlayIndex::class)->middleware(['auth', 'role:staff,admin'])->name('front-desk.open-play');
+Route::get('/admin/profile', AdminProfile::class)->middleware(['auth', 'role:staff,admin'])->name('admin.profile');
+Route::get('/admin/profile/confirm-email/{token}', function (string $token, AuditLogger $auditLogger): RedirectResponse {
+    $user = auth()->user();
+    abort_unless($user && $user->is_active && $user->isStaffOrAdmin(), 403);
+
+    $hashed = hash('sha256', $token);
+    if (
+        $user->pending_email === null
+        || $user->pending_email_token === null
+        || ! hash_equals((string) $user->pending_email_token, $hashed)
+        || $user->pending_email_expires_at === null
+        || $user->pending_email_expires_at->isPast()
+    ) {
+        return redirect()->route('admin.profile')->with('profile_status', 'Email confirmation link is invalid or expired.');
+    }
+
+    $before = ['email' => $user->email, 'pending_email' => $user->pending_email];
+    $user->email = $user->pending_email;
+    $user->email_verified_at = now('UTC');
+    $user->pending_email = null;
+    $user->pending_email_token = null;
+    $user->pending_email_expires_at = null;
+    $user->save();
+
+    $auditLogger->log($user, 'profile.email_confirmed', $user, $before, ['email' => $user->email]);
+
+    return redirect()->route('admin.profile')->with('profile_status', 'Email address confirmed and updated.');
+})->middleware(['auth', 'role:staff,admin'])->name('admin.profile.confirm-email');
 
 Route::middleware(['auth', 'role:admin', 'can:admin-access'])->group(function (): void {
     Route::get('/admin/staff', StaffIndex::class)->name('admin.staff');
     Route::get('/admin/reports', ReportsIndex::class)->name('admin.reports');
     Route::get('/admin/audit-log', AuditLogIndex::class)->name('admin.audit-log');
     Route::get('/admin/branding', SiteBrandingIndex::class)->name('admin.branding');
+    Route::get('/admin/pages', PagesIndex::class)->name('admin.pages');
     Route::get('/admin/courts', CourtsIndex::class)->name('admin.courts');
     Route::get('/admin/hours', HoursIndex::class)->name('admin.hours');
     Route::get('/admin/pricing', PricingIndex::class)->name('admin.pricing');

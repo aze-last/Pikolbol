@@ -6,19 +6,37 @@ use App\Enums\BookingStatus;
 use App\Enums\UserRole;
 use App\Models\Booking;
 use App\Models\User;
+use App\Services\AvatarService;
 use App\Services\CustomerService;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.admin')]
 class CustomersIndex extends Component
 {
+    use WithFileUploads;
+
     public string $search = '';
 
     public ?int $selectedCustomerId = null;
 
+    public string $editName = '';
+
+    public string $editPhone = '';
+
+    public string $editEmail = '';
+
     public string $staffNotes = '';
+
+    /** @var TemporaryUploadedFile|null */
+    public $editPhoto = null;
+
+    public ?int $mergeDuplicateId = null;
 
     public string $blockReason = '';
 
@@ -46,16 +64,86 @@ class CustomersIndex extends Component
             ->findOrFail($customerId);
 
         $this->selectedCustomerId = $customer->id;
+        $this->editName = (string) $customer->name;
+        $this->editPhone = (string) $customer->phone;
+        $this->editEmail = (string) ($customer->email ?? '');
         $this->staffNotes = (string) ($customer->staff_notes ?? '');
+        $this->editPhoto = null;
+        $this->mergeDuplicateId = null;
         $this->blockReason = '';
-        $this->resetValidation(['staffNotes', 'blockReason']);
+        $this->resetValidation(['editName', 'editPhone', 'editEmail', 'editPhoto', 'mergeDuplicateId', 'staffNotes', 'blockReason']);
     }
 
     public function closeDrawer(): void
     {
         $this->selectedCustomerId = null;
+        $this->editPhoto = null;
+        $this->mergeDuplicateId = null;
         $this->blockReason = '';
-        $this->resetValidation(['staffNotes', 'blockReason']);
+        $this->resetValidation(['editName', 'editPhone', 'editEmail', 'editPhoto', 'mergeDuplicateId', 'staffNotes', 'blockReason']);
+    }
+
+    public function saveCustomerProfile(CustomerService $customers, AvatarService $avatars): void
+    {
+        $this->authorizeStaff();
+
+        abort_if($this->selectedCustomerId === null, 404);
+        $customer = User::query()->where('role', UserRole::Player)->findOrFail($this->selectedCustomerId);
+
+        Gate::authorize('updateProfile', $customer);
+
+        $this->validate([
+            'editName' => 'required|string|max:100',
+            'editPhone' => 'required|string|max:30',
+            'editEmail' => 'nullable|email|max:255',
+            'staffNotes' => 'nullable|string|max:1000',
+            'editPhoto' => 'nullable|file|max:2048',
+        ]);
+
+        try {
+            $updated = $customers->updateProfile(
+                $customer,
+                [
+                    'name' => $this->editName,
+                    'phone' => $this->editPhone,
+                    'email' => $this->editEmail,
+                    'staff_notes' => $this->staffNotes,
+                ],
+                $this->editPhoto,
+                auth()->user(),
+                $avatars
+            );
+            $this->editPhone = $updated->phone;
+            $this->editEmail = (string) ($updated->email ?? '');
+            $this->editPhoto = null;
+            session()->flash('status', 'Customer profile updated.');
+        } catch (InvalidArgumentException $e) {
+            $this->addError('editPhone', $e->getMessage());
+        }
+    }
+
+    public function mergeDuplicate(CustomerService $customers): void
+    {
+        $this->authorizeStaff();
+
+        abort_if($this->selectedCustomerId === null, 404);
+        $primary = User::query()->where('role', UserRole::Player)->findOrFail($this->selectedCustomerId);
+
+        Gate::authorize('updateProfile', $primary);
+
+        $this->validate([
+            'mergeDuplicateId' => 'required|integer|different:selectedCustomerId|exists:users,id',
+        ]);
+
+        $duplicate = User::query()->where('role', UserRole::Player)->findOrFail($this->mergeDuplicateId);
+
+        try {
+            $customers->merge($primary, $duplicate, auth()->user());
+            $this->mergeDuplicateId = null;
+            session()->flash('status', 'Duplicate customer merged into '.$primary->name.'.');
+        } catch (InvalidArgumentException $e) {
+            $this->addError('mergeDuplicateId', $e->getMessage());
+        }
     }
 
     public function saveNotes(CustomerService $customers): void

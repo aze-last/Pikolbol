@@ -11,9 +11,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'phone', 'email', 'password', 'role', 'skill_level', 'is_active', 'staff_notes', 'blocked_at', 'blocked_reason'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'phone', 'email', 'avatar_path', 'pending_email', 'pending_email_token', 'pending_email_expires_at', 'two_factor_secret', 'two_factor_confirmed_at', 'password', 'role', 'skill_level', 'is_active', 'staff_notes', 'blocked_at', 'blocked_reason'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'pending_email_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -28,6 +29,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'pending_email_expires_at' => 'datetime',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
             'password' => 'hashed',
             'role' => UserRole::class,
             'is_active' => 'boolean',
@@ -54,5 +58,17 @@ class User extends Authenticatable
     public function isStaffOrAdmin(): bool
     {
         return in_array($this->role, [UserRole::Staff, UserRole::Admin], true);
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path !== null && $this->avatar_path !== ''
+            ? Storage::disk('public')->url($this->avatar_path)
+            : null;
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
     }
 }

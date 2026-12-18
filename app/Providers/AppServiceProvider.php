@@ -6,9 +6,13 @@ use App\Contracts\Notifier;
 use App\Contracts\PaymentGateway;
 use App\Models\BookingRental;
 use App\Models\OpenPlaySession;
+use App\Models\PageSection;
+use App\Models\User;
 use App\Policies\AdminAccessPolicy;
 use App\Policies\OpenPlayPolicy;
+use App\Policies\PageSectionPolicy;
 use App\Policies\RentalPolicy;
+use App\Policies\UserProfilePolicy;
 use App\Services\EmailNotifier;
 use App\Services\ManualPaymentGateway;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -41,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('admin-access', [AdminAccessPolicy::class, 'access']);
         Gate::policy(BookingRental::class, RentalPolicy::class);
         Gate::policy(OpenPlaySession::class, OpenPlayPolicy::class);
+        Gate::policy(User::class, UserProfilePolicy::class);
+        Gate::policy(PageSection::class, PageSectionPolicy::class);
 
         RateLimiter::for('login', function (Request $request): Limit {
             return Limit::perMinute(5)->by($request->ip().'|'.strtolower((string) $request->input('identifier', '')));

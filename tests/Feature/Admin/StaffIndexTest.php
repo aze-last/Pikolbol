@@ -99,22 +99,18 @@ class StaffIndexTest extends TestCase
         $this->assertTrue($admin->fresh()->is_active);
     }
 
-    public function test_admin_can_reset_staff_password_without_leaking_plaintext_in_audit_log(): void
+    public function test_admin_can_send_staff_password_reset_link_without_setting_or_leaking_passwords(): void
     {
         $admin = User::factory()->admin()->create();
-        $staff = User::factory()->staff()->create();
+        $staff = User::factory()->staff()->create(['email' => 'staff@pikolbol.test']);
+        $originalHash = $staff->password;
 
         Livewire::actingAs($admin)->test(StaffIndex::class)
-            ->set('resettingUserId', $staff->id)
-            ->set('resetPasswordValue', 'NewPass123!')
-            ->call('resetPassword')
+            ->call('sendResetLink', $staff->id)
             ->assertHasNoErrors();
 
-        $this->assertTrue(Hash::check('NewPass123!', $staff->fresh()->password));
-        $this->assertStringNotContainsString(
-            'NewPass123!',
-            json_encode(AuditLog::query()->latest('id')->first()->toArray())
-        );
+        $this->assertSame($originalHash, $staff->fresh()->password);
+        $this->assertTrue(AuditLog::query()->where('action', 'staff.reset_link_sent')->where('subject_id', $staff->id)->exists());
     }
 
     public function test_non_admin_cannot_mutate_staff_via_livewire(): void

@@ -2,9 +2,13 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\PageSection;
+use App\Services\MediaImageService;
 use App\Services\SiteSettingService;
-use Illuminate\Support\Facades\Storage;
+use App\Support\ColorContrast;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -17,33 +21,38 @@ class SiteBrandingIndex extends Component
 
     public string $venueName = '';
 
-    public string $heroHeadline = '';
+    public string $primaryColor = '#0B192C';
 
-    public string $heroSubtitle = '';
+    public string $accentColor = '#D6F23A';
 
-    public string $announcementBanner = '';
+    public string $phone = '';
 
-    public string $faqText = '';
+    public string $address = '';
 
-    public string $houseRules = '';
+    public string $socialInstagram = '';
 
-    public string $primaryColor = '#1B7F4E';
+    public string $socialFacebook = '';
 
-    public string $accentColor = '#DDF227';
+    public string $socialX = '';
+
+    public string $footerText = '';
+
+    public string $logoAlt = '';
 
     public string $currentLogoPath = '';
 
-    public string $currentHeroImagePath = '';
+    public string $currentFaviconPath = '';
 
     /** @var TemporaryUploadedFile|null */
     public $logo = null;
 
     /** @var TemporaryUploadedFile|null */
-    public $heroImage = null;
+    public $favicon = null;
 
     protected function authorizeAdmin(): void
     {
         abort_unless(auth()->user()?->is_active && auth()->user()?->isAdmin(), 403);
+        Gate::authorize('manage', PageSection::class);
     }
 
     public function mount(SiteSettingService $siteSettings): void
@@ -57,69 +66,130 @@ class SiteBrandingIndex extends Component
         $all = $siteSettings->all();
 
         $this->venueName = $all['venue_name'];
-        $this->heroHeadline = $all['hero_headline'];
-        $this->heroSubtitle = $all['hero_subtitle'];
-        $this->announcementBanner = $all['announcement_banner'];
-        $this->faqText = $all['faq_text'];
-        $this->houseRules = $all['house_rules'];
         $this->primaryColor = $all['primary_color'];
         $this->accentColor = $all['accent_color'];
+        $this->phone = $all['phone'];
+        $this->address = $all['address'];
+        $this->socialInstagram = $all['social_instagram'];
+        $this->socialFacebook = $all['social_facebook'];
+        $this->socialX = $all['social_x'];
+        $this->footerText = $all['footer_text'];
+        $this->logoAlt = $all['logo_alt'];
         $this->currentLogoPath = $all['logo_path'];
-        $this->currentHeroImagePath = $all['hero_image_path'];
+        $this->currentFaviconPath = $all['favicon_path'];
     }
 
-    public function save(SiteSettingService $siteSettings): void
+    public function removeLogo(SiteSettingService $siteSettings, MediaImageService $media): void
+    {
+        $this->authorizeAdmin();
+
+        $media->deletePaths([$this->currentLogoPath]);
+        $siteSettings->updateMany(['logo_path' => ''], auth()->user());
+        $this->currentLogoPath = '';
+        $this->logo = null;
+
+        session()->flash('branding_saved', 'Logo removed.');
+    }
+
+    public function removeFavicon(SiteSettingService $siteSettings, MediaImageService $media): void
+    {
+        $this->authorizeAdmin();
+
+        $media->deletePaths([$this->currentFaviconPath]);
+        $siteSettings->updateMany(['favicon_path' => ''], auth()->user());
+        $this->currentFaviconPath = '';
+        $this->favicon = null;
+
+        session()->flash('branding_saved', 'Favicon removed.');
+    }
+
+    public function save(SiteSettingService $siteSettings, MediaImageService $media): void
     {
         $this->authorizeAdmin();
 
         $validated = $this->validate([
             'venueName' => ['required', 'string', 'max:120'],
-            'heroHeadline' => ['required', 'string', 'max:200'],
-            'heroSubtitle' => ['nullable', 'string', 'max:400'],
-            'announcementBanner' => ['nullable', 'string', 'max:500'],
-            'faqText' => ['nullable', 'string', 'max:5000'],
-            'houseRules' => ['nullable', 'string', 'max:5000'],
             'primaryColor' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'accentColor' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'heroImage' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'socialInstagram' => ['nullable', 'url', 'max:255'],
+            'socialFacebook' => ['nullable', 'url', 'max:255'],
+            'socialX' => ['nullable', 'url', 'max:255'],
+            'footerText' => ['nullable', 'string', 'max:255'],
+            'logoAlt' => ['nullable', 'string', 'max:120'],
+            'logo' => ['nullable', 'file', 'max:2048'],
+            'favicon' => ['nullable', 'file', 'max:2048'],
         ]);
+
+        $primaryRatio = ColorContrast::ratio('#FFFFFF', $validated['primaryColor']);
+        if ($primaryRatio < 4.5) {
+            $this->addError('primaryColor', "White text on primary color is {$primaryRatio}:1 (must be at least 4.5:1).");
+
+            return;
+        }
+
+        $accentRatio = ColorContrast::ratio('#0B192C', $validated['accentColor']);
+        if ($accentRatio < 4.5) {
+            $this->addError('accentColor', "Dark ink on accent color is {$accentRatio}:1 (must be at least 4.5:1).");
+
+            return;
+        }
 
         $payload = [
             'venue_name' => trim($validated['venueName']),
-            'hero_headline' => trim($validated['heroHeadline']),
-            'hero_subtitle' => trim((string) ($validated['heroSubtitle'] ?? '')),
-            'announcement_banner' => trim((string) ($validated['announcementBanner'] ?? '')),
-            'faq_text' => trim((string) ($validated['faqText'] ?? '')),
-            'house_rules' => trim((string) ($validated['houseRules'] ?? '')),
             'primary_color' => strtoupper($validated['primaryColor']),
             'accent_color' => strtoupper($validated['accentColor']),
+            'phone' => trim((string) ($validated['phone'] ?? '')),
+            'address' => trim((string) ($validated['address'] ?? '')),
+            'social_instagram' => trim((string) ($validated['socialInstagram'] ?? '')),
+            'social_facebook' => trim((string) ($validated['socialFacebook'] ?? '')),
+            'social_x' => trim((string) ($validated['socialX'] ?? '')),
+            'footer_text' => trim((string) ($validated['footerText'] ?? '')),
+            'logo_alt' => trim((string) ($validated['logoAlt'] ?? '')),
         ];
 
         if ($this->logo !== null) {
-            if ($this->currentLogoPath !== '' && Storage::disk('public')->exists($this->currentLogoPath)) {
-                Storage::disk('public')->delete($this->currentLogoPath);
+            try {
+                $payload['logo_path'] = $media->storeSingle($this->logo, 'branding', 64, 64, 800, $this->currentLogoPath);
+                $this->logo = null;
+            } catch (InvalidArgumentException $e) {
+                $this->addError('logo', $e->getMessage());
+
+                return;
             }
-            $payload['logo_path'] = $this->logo->store('branding', 'public');
-            $this->logo = null;
         }
 
-        if ($this->heroImage !== null) {
-            if ($this->currentHeroImagePath !== '' && Storage::disk('public')->exists($this->currentHeroImagePath)) {
-                Storage::disk('public')->delete($this->currentHeroImagePath);
+        if ($this->favicon !== null) {
+            try {
+                $payload['favicon_path'] = $media->storeSingle($this->favicon, 'branding', 32, 32, 256, $this->currentFaviconPath);
+                $this->favicon = null;
+            } catch (InvalidArgumentException $e) {
+                $this->addError('favicon', $e->getMessage());
+
+                return;
             }
-            $payload['hero_image_path'] = $this->heroImage->store('branding', 'public');
-            $this->heroImage = null;
         }
 
         $siteSettings->updateMany($payload, auth()->user());
         $this->loadFromService($siteSettings);
 
-        session()->flash('branding_saved', 'Site & branding settings saved.');
+        $this->dispatch('branding-saved');
+        session()->flash('branding_saved', 'Identity & branding saved.');
     }
 
     public function render(): View
     {
-        return view('livewire.admin.site-branding-index');
+        $primaryRatio = preg_match('/^#[0-9A-Fa-f]{6}$/', $this->primaryColor) === 1
+            ? ColorContrast::ratio('#FFFFFF', $this->primaryColor)
+            : 0.0;
+        $accentRatio = preg_match('/^#[0-9A-Fa-f]{6}$/', $this->accentColor) === 1
+            ? ColorContrast::ratio('#0B192C', $this->accentColor)
+            : 0.0;
+
+        return view('livewire.admin.site-branding-index', [
+            'primaryRatio' => $primaryRatio,
+            'accentRatio' => $accentRatio,
+        ]);
     }
 }

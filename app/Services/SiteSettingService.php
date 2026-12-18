@@ -19,15 +19,17 @@ class SiteSettingService
     {
         return [
             'venue_name' => 'Pikolbol Club',
-            'hero_headline' => 'Play Pickleball on Dedicated Indoor Courts',
-            'hero_subtitle' => 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.',
-            'announcement_banner' => '',
-            'faq_text' => 'Book online up to 7 days ahead and upload your GCash or Maya proof within 30 minutes.',
-            'house_rules' => 'Please wear clean non-marking court shoes and check in 10 minutes before your slot.',
-            'primary_color' => '#1B7F4E',
-            'accent_color' => '#DDF227',
+            'primary_color' => '#0B192C',
+            'accent_color' => '#D6F23A',
             'logo_path' => '',
-            'hero_image_path' => '',
+            'logo_alt' => 'Club logo',
+            'favicon_path' => '',
+            'phone' => '+63 917 000 0001',
+            'address' => 'Metro Manila',
+            'social_instagram' => '',
+            'social_facebook' => '',
+            'social_x' => '',
+            'footer_text' => 'Crafted for court & community.',
         ];
     }
 

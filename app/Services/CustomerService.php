@@ -5,8 +5,11 @@ namespace App\Services;
 use App\Enums\UserRole;
 use App\Models\Booking;
 use App\Models\BookingRental;
+use App\Models\OpenPlaySignup;
 use App\Models\Payment;
 use App\Models\User;
+use App\Support\PhoneNormalizer;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -145,6 +148,121 @@ class CustomerService
             ]);
 
             return $lockedCustomer->fresh();
+        });
+    }
+
+    /**
+     * @param  array{name: string, phone: string, email?: ?string, staff_notes?: ?string}  $data
+     */
+    public function updateProfile(
+        User $customer,
+        array $data,
+        ?UploadedFile $photo,
+        User $actor,
+        AvatarService $avatars
+    ): User {
+        if ($customer->role !== UserRole::Player) {
+            throw new InvalidArgumentException('Only customer player accounts can be edited from this directory.');
+        }
+
+        $normalizedPhone = PhoneNormalizer::normalize($data['phone']);
+        if (User::query()->where('phone', $normalizedPhone)->where('id', '!=', $customer->id)->exists()) {
+            throw new InvalidArgumentException('Phone number is already registered to another account.');
+        }
+
+        $cleanEmail = isset($data['email']) && trim((string) $data['email']) !== ''
+            ? strtolower(trim((string) $data['email']))
+            : null;
+        if ($cleanEmail !== null && User::query()->where('email', $cleanEmail)->where('id', '!=', $customer->id)->exists()) {
+            throw new InvalidArgumentException('Email address is already in use.');
+        }
+
+        $before = $customer->only(['name', 'phone', 'email', 'staff_notes', 'avatar_path']);
+
+        if ($photo !== null) {
+            $customer->avatar_path = $avatars->store($photo, $customer->avatar_path);
+        }
+
+        $customer->name = trim($data['name']);
+        $customer->phone = $normalizedPhone;
+        $customer->email = $cleanEmail;
+        $customer->staff_notes = isset($data['staff_notes']) && trim((string) $data['staff_notes']) !== ''
+            ? trim((string) $data['staff_notes'])
+            : null;
+        $customer->save();
+
+        $this->audit->log(
+            $actor,
+            'customer.updated',
+            $customer,
+            $before,
+            $customer->fresh()->only(['name', 'phone', 'email', 'staff_notes', 'avatar_path'])
+        );
+
+        return $customer->fresh();
+    }
+
+    public function merge(User $primary, User $duplicate, User $actor): User
+    {
+        if ($primary->id === $duplicate->id) {
+            throw new InvalidArgumentException('Cannot merge a customer into themselves.');
+        }
+
+        if ($primary->role !== UserRole::Player || $duplicate->role !== UserRole::Player) {
+            throw new InvalidArgumentException('Only customer player accounts can be merged.');
+        }
+
+        return DB::transaction(function () use ($primary, $duplicate, $actor): User {
+            $lockedPrimary = User::query()->lockForUpdate()->findOrFail($primary->id);
+            $lockedDup = User::query()->lockForUpdate()->findOrFail($duplicate->id);
+
+            $before = [
+                'primary_id' => $lockedPrimary->id,
+                'duplicate_id' => $lockedDup->id,
+                'duplicate_phone' => $lockedDup->phone,
+            ];
+
+            $movedBookings = Booking::query()
+                ->where('user_id', $lockedDup->id)
+                ->update(['user_id' => $lockedPrimary->id]);
+
+            $existingSessions = OpenPlaySignup::query()
+                ->where('user_id', $lockedPrimary->id)
+                ->pluck('session_id')
+                ->all();
+
+            OpenPlaySignup::query()
+                ->where('user_id', $lockedDup->id)
+                ->whereIn('session_id', $existingSessions)
+                ->delete();
+
+            OpenPlaySignup::query()
+                ->where('user_id', $lockedDup->id)
+                ->update(['user_id' => $lockedPrimary->id]);
+
+            if ($lockedDup->staff_notes) {
+                $lockedPrimary->staff_notes = trim(($lockedPrimary->staff_notes ? $lockedPrimary->staff_notes."\n" : '')."[Merged #{$lockedDup->id}] ".$lockedDup->staff_notes);
+            }
+            if (! $lockedPrimary->email && $lockedDup->email) {
+                $lockedPrimary->email = $lockedDup->email;
+                $lockedDup->email = null;
+            }
+            $lockedPrimary->save();
+
+            $lockedDup->name = 'Merged into #'.$lockedPrimary->id;
+            $lockedDup->phone = '+000'.$lockedDup->id.'_merged_'.Str::lower(Str::random(6));
+            $lockedDup->email = null;
+            $lockedDup->is_active = false;
+            $lockedDup->blocked_at = now('UTC');
+            $lockedDup->blocked_reason = 'Merged into customer #'.$lockedPrimary->id;
+            $lockedDup->save();
+
+            $this->audit->log($actor, 'customer.merged', $lockedPrimary, $before, [
+                'moved_bookings' => $movedBookings,
+                'merged_duplicate_id' => $lockedDup->id,
+            ]);
+
+            return $lockedPrimary->fresh();
         });
     }
 }

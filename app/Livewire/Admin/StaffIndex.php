@@ -5,14 +5,22 @@ namespace App\Livewire\Admin;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\AvatarService;
 use App\Support\PhoneNormalizer;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.admin')]
 class StaffIndex extends Component
 {
+    use WithFileUploads;
+
     public string $name = '';
 
     public string $phone = '';
@@ -23,9 +31,18 @@ class StaffIndex extends Component
 
     public string $password = '';
 
-    public ?int $resettingUserId = null;
+    public ?int $editingUserId = null;
 
-    public string $resetPasswordValue = '';
+    public string $editName = '';
+
+    public string $editPhone = '';
+
+    public string $editEmail = '';
+
+    public string $editRole = 'staff';
+
+    /** @var TemporaryUploadedFile|null */
+    public $editAvatar = null;
 
     protected function authorizeAdmin(): void
     {
@@ -41,23 +58,20 @@ class StaffIndex extends Component
     {
         $this->authorizeAdmin();
 
-        // Normalize phone
         try {
             $normalizedPhone = PhoneNormalizer::normalize($this->phone);
-        } catch (\InvalidArgumentException $e) {
+        } catch (InvalidArgumentException $e) {
             $this->addError('phone', $e->getMessage());
 
             return;
         }
 
-        // Check uniqueness
         if (User::query()->where('phone', $normalizedPhone)->exists()) {
             $this->addError('phone', 'Phone number is already registered.');
 
             return;
         }
 
-        // Validate fields
         $this->validate([
             'name' => 'required|string|max:100',
             'email' => 'nullable|email|max:255|unique:users,email',
@@ -65,35 +79,134 @@ class StaffIndex extends Component
             'password' => 'required|string|min:8',
         ]);
 
-        // Create user
         $user = User::create([
             'name' => $this->name,
             'phone' => $normalizedPhone,
-            'email' => $this->email !== '' ? $this->email : null,
+            'email' => $this->email !== '' ? strtolower(trim($this->email)) : null,
             'role' => UserRole::from($this->role),
             'password' => $this->password,
             'is_active' => true,
         ]);
 
-        // Log audit (NEVER log password!)
         $auditLogger->log(auth()->user(), 'staff.created', $user, null, $user->only(['name', 'phone', 'email', 'role', 'is_active']));
 
-        // Reset form
         $this->name = '';
         $this->phone = '';
         $this->email = '';
         $this->role = 'staff';
         $this->password = '';
 
-        // Flash status
         session()->flash('status', 'Staff account created successfully.');
+    }
+
+    public function startEdit(?int $userId): void
+    {
+        $this->authorizeAdmin();
+
+        if ($userId === null) {
+            $this->editingUserId = null;
+            $this->editAvatar = null;
+            $this->resetValidation(['editName', 'editPhone', 'editEmail', 'editRole', 'editAvatar']);
+
+            return;
+        }
+
+        $user = User::query()->whereIn('role', [UserRole::Admin, UserRole::Staff])->findOrFail($userId);
+        Gate::authorize('updateProfile', $user);
+
+        $this->editingUserId = $user->id;
+        $this->editName = (string) $user->name;
+        $this->editPhone = (string) $user->phone;
+        $this->editEmail = (string) ($user->email ?? '');
+        $this->editRole = $user->role->value;
+        $this->editAvatar = null;
+        $this->resetValidation(['editName', 'editPhone', 'editEmail', 'editRole', 'editAvatar']);
+    }
+
+    public function saveEdit(AvatarService $avatars, AuditLogger $auditLogger): void
+    {
+        $this->authorizeAdmin();
+        abort_if($this->editingUserId === null, 404);
+
+        $user = User::query()->whereIn('role', [UserRole::Admin, UserRole::Staff])->findOrFail($this->editingUserId);
+        Gate::authorize('updateProfile', $user);
+
+        $this->validate([
+            'editName' => ['required', 'string', 'max:100'],
+            'editPhone' => ['required', 'string', 'max:30'],
+            'editEmail' => ['nullable', 'email', 'max:255'],
+            'editRole' => ['required', 'in:staff,admin'],
+            'editAvatar' => ['nullable', 'file', 'max:2048'],
+        ]);
+
+        try {
+            $normalizedPhone = PhoneNormalizer::normalize($this->editPhone);
+        } catch (InvalidArgumentException $e) {
+            $this->addError('editPhone', $e->getMessage());
+
+            return;
+        }
+
+        if (User::query()->where('phone', $normalizedPhone)->where('id', '!=', $user->id)->exists()) {
+            $this->addError('editPhone', 'Phone number is already registered.');
+
+            return;
+        }
+
+        $cleanEmail = trim($this->editEmail) !== '' ? strtolower(trim($this->editEmail)) : null;
+        if ($cleanEmail !== null && User::query()->where('email', $cleanEmail)->where('id', '!=', $user->id)->exists()) {
+            $this->addError('editEmail', 'Email address is already in use.');
+
+            return;
+        }
+
+        // Last-admin guard: prevent demoting the last active admin
+        if (
+            $user->isAdmin()
+            && $user->is_active
+            && $this->editRole !== 'admin'
+            && User::query()->where('role', UserRole::Admin)->where('is_active', true)->count() <= 1
+        ) {
+            $this->addError('editRole', 'Cannot remove the last active admin.');
+
+            return;
+        }
+
+        $before = $user->only(['name', 'phone', 'email', 'role', 'avatar_path']);
+
+        if ($this->editAvatar !== null) {
+            try {
+                $user->avatar_path = $avatars->store($this->editAvatar, $user->avatar_path);
+                $this->editAvatar = null;
+            } catch (InvalidArgumentException $e) {
+                $this->addError('editAvatar', $e->getMessage());
+
+                return;
+            }
+        }
+
+        $user->name = trim($this->editName);
+        $user->phone = $normalizedPhone;
+        $user->email = $cleanEmail;
+        $user->role = UserRole::from($this->editRole);
+        $user->save();
+
+        $auditLogger->log(
+            auth()->user(),
+            'staff.updated',
+            $user,
+            $before,
+            $user->fresh()->only(['name', 'phone', 'email', 'role', 'avatar_path'])
+        );
+
+        $this->editingUserId = null;
+        session()->flash('status', 'Staff profile updated.');
     }
 
     public function toggleActive(int $userId, AuditLogger $auditLogger): void
     {
         $this->authorizeAdmin();
 
-        // Prevent self-deactivation
         if ($userId === auth()->id()) {
             $this->addError('account', 'You cannot deactivate your own account.');
 
@@ -102,57 +215,37 @@ class StaffIndex extends Component
 
         $user = User::findOrFail($userId);
 
-        // Prevent deactivating last active admin
         if ($user->isAdmin() && $user->is_active && User::query()->where('role', UserRole::Admin)->where('is_active', true)->count() <= 1) {
             $this->addError('account', 'Cannot deactivate the last active admin.');
 
             return;
         }
 
-        // Capture before and flip is_active
         $before = $user->only(['name', 'phone', 'email', 'role', 'is_active']);
         $user->is_active = ! $user->is_active;
         $user->save();
 
         $after = $user->fresh()->only(['name', 'phone', 'email', 'role', 'is_active']);
 
-        // Log audit
         $auditLogger->log(auth()->user(), 'staff.toggled', $user, $before, $after);
     }
 
-    public function startResetPassword(int $userId): void
+    public function sendResetLink(int $userId, AuditLogger $auditLogger): void
     {
         $this->authorizeAdmin();
 
-        $this->resettingUserId = $userId;
-        $this->resetPasswordValue = '';
-    }
+        $user = User::query()->whereIn('role', [UserRole::Admin, UserRole::Staff])->findOrFail($userId);
 
-    public function resetPassword(AuditLogger $auditLogger): void
-    {
-        $this->authorizeAdmin();
+        if (! $user->email) {
+            $this->addError('account', 'Add an email address to this staff account before sending a reset link.');
 
-        // Validate
-        $this->validate([
-            'resettingUserId' => 'required|integer|exists:users,id',
-            'resetPasswordValue' => 'required|string|min:8',
-        ]);
+            return;
+        }
 
-        $user = User::findOrFail($this->resettingUserId);
+        Password::broker()->sendResetLink(['email' => $user->email]);
+        $auditLogger->log(auth()->user(), 'staff.reset_link_sent', $user, null, ['email' => $user->email]);
 
-        // Update password
-        $user->password = $this->resetPasswordValue;
-        $user->save();
-
-        // Log audit (NO plaintext password in after data!)
-        $auditLogger->log(auth()->user(), 'staff.password_reset', $user, null, ['password_reset' => true]);
-
-        // Reset form state
-        $this->resettingUserId = null;
-        $this->resetPasswordValue = '';
-
-        // Flash status
-        session()->flash('status', 'Staff password reset successfully.');
+        session()->flash('status', 'Password reset link sent to '.$user->email.'.');
     }
 
     public function render(): View

@@ -23,6 +23,7 @@
         ['route' => 'admin.reports', 'match' => 'admin.reports', 'label' => 'Reports', 'icon' => 'chart'],
         ['route' => 'admin.audit-log', 'match' => 'admin.audit-log', 'label' => 'Audit Log', 'icon' => 'list'],
         ['route' => 'admin.branding', 'match' => 'admin.branding', 'label' => 'Site & Branding', 'icon' => 'palette'],
+        ['route' => 'admin.pages', 'match' => 'admin.pages', 'label' => 'Pages', 'icon' => 'list'],
     ];
 
     $brandVars = [];
@@ -32,7 +33,7 @@
         if (\Illuminate\Support\Facades\Schema::hasTable('site_settings')) {
             $branding = app(\App\Services\SiteSettingService::class)->all();
             if (trim((string) ($branding['venue_name'] ?? '')) !== '') {
-                $brandTitle = $branding['venue_name'];
+                $brandTitle = trim((string) $branding['venue_name']);
             }
             if (preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($branding['primary_color'] ?? '')) === 1) {
                 $brandThemeColor = strtoupper((string) $branding['primary_color']);
@@ -40,6 +41,11 @@
             }
             if (preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($branding['accent_color'] ?? '')) === 1) {
                 $brandVars[] = '--ball: '.strtoupper((string) $branding['accent_color']);
+            }
+        } elseif (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
+            $venueSetting = trim((string) app(\App\Services\SettingService::class)->get('venue_name', ''));
+            if ($venueSetting !== '') {
+                $brandTitle = $venueSetting;
             }
         }
     } catch (\Throwable) {
@@ -104,12 +110,14 @@
         }"
         @keydown.window="
             if ($event.key === 'Escape' && drawerOpen) { drawerOpen = false; return; }
-            if (['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName)) return;
-            if ($event.key === 'n' || $event.key === 'N') { $event.preventDefault(); triggerCalendarNav('new-booking'); }
-            if ($event.key === '/') { $event.preventDefault(); focusSearch(); }
-            if ($event.key === 't' || $event.key === 'T') { $event.preventDefault(); triggerCalendarNav('today'); }
-            if ($event.key === 'ArrowLeft') { $event.preventDefault(); triggerCalendarNav('prev-day'); }
-            if ($event.key === 'ArrowRight') { $event.preventDefault(); triggerCalendarNav('next-day'); }
+            @if (! $isAdminArea)
+                if (['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName)) return;
+                if ($event.key === 'n' || $event.key === 'N') { $event.preventDefault(); triggerCalendarNav('new-booking'); }
+                if ($event.key === '/') { $event.preventDefault(); focusSearch(); }
+                if ($event.key === 't' || $event.key === 'T') { $event.preventDefault(); triggerCalendarNav('today'); }
+                if ($event.key === 'ArrowLeft') { $event.preventDefault(); triggerCalendarNav('prev-day'); }
+                if ($event.key === 'ArrowRight') { $event.preventDefault(); triggerCalendarNav('next-day'); }
+            @endif
         "
     >
         <div class="flex min-h-[100dvh] min-w-0">
@@ -140,8 +148,8 @@
             >
                 <div class="flex items-center justify-between border-b border-[var(--line)] px-4 min-h-16">
                     <a href="{{ route('front-desk') }}" class="min-h-11 flex items-center gap-2.5 min-w-0" :class="railCollapsed ? 'md:justify-center md:w-full' : ''">
-                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] font-[family-name:var(--font-display)] text-sm font-extrabold">P</span>
-                        <span class="font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[var(--ink)] truncate" :class="railCollapsed ? 'md:hidden' : ''">Pikolbol</span>
+                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] font-[family-name:var(--font-display)] text-sm font-extrabold">{{ mb_strtoupper(mb_substr($brandTitle, 0, 1)) }}</span>
+                        <span class="font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[var(--ink)] truncate" :class="railCollapsed ? 'md:hidden' : ''">{{ $brandTitle }}</span>
                     </a>
                     <button
                         type="button"
@@ -250,7 +258,11 @@
                     @endif
                 </nav>
 
-                <div class="border-t border-[var(--line)] p-3" :class="railCollapsed ? 'md:hidden' : ''">
+                <div class="border-t border-[var(--line)] p-3 space-y-1.5" :class="railCollapsed ? 'md:hidden' : ''">
+                    <a href="{{ route('admin.profile') }}" class="min-h-11 flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)] {{ request()->routeIs('admin.profile') ? 'border-[var(--court)] bg-[var(--mist)]' : '' }}">
+                        <span>My Profile</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
                     <a href="{{ route('home') }}" class="min-h-11 flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)]">
                         <span>View player site</span>
                         <span aria-hidden="true">&nearr;</span>
@@ -283,36 +295,42 @@
                                 </button>
 
                                 <span class="md:hidden font-[family-name:var(--font-display)] text-base font-extrabold tracking-tight text-[var(--ink)] truncate">
-                                    Pikolbol
+                                    {{ $brandTitle }}
                                 </span>
 
-                                <div class="hidden sm:inline-flex items-center rounded-xl border border-[var(--line)] bg-[var(--paper)] p-0.5 shrink-0">
-                                    <button
-                                        type="button"
-                                        @click="triggerCalendarNav('prev-day')"
-                                        aria-label="Previous day"
-                                        class="min-h-11 min-w-11 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-1 sm:hover:bg-[var(--card)]"
-                                    >
-                                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
-                                        <span class="sr-only xl:not-sr-only">Previous day</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        @click="triggerCalendarNav('today')"
-                                        class="min-h-11 px-3 rounded-lg text-xs sm:text-sm font-bold text-[var(--ink)] inline-flex items-center justify-center sm:hover:bg-[var(--card)]"
-                                    >
-                                        Today
-                                    </button>
-                                    <button
-                                        type="button"
-                                        @click="triggerCalendarNav('next-day')"
-                                        aria-label="Next day"
-                                        class="min-h-11 min-w-11 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-1 sm:hover:bg-[var(--card)]"
-                                    >
-                                        <span class="sr-only xl:not-sr-only">Next day</span>
-                                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
-                                    </button>
-                                </div>
+                                @if (! $isAdminArea)
+                                    <div class="hidden sm:inline-flex items-center rounded-xl border border-[var(--line)] bg-[var(--paper)] p-0.5 shrink-0">
+                                        <button
+                                            type="button"
+                                            @click="triggerCalendarNav('prev-day')"
+                                            aria-label="Previous day"
+                                            class="min-h-11 min-w-11 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-1 sm:hover:bg-[var(--card)]"
+                                        >
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+                                            <span class="sr-only xl:not-sr-only">Previous day</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            @click="triggerCalendarNav('today')"
+                                            class="min-h-11 px-3 rounded-lg text-xs sm:text-sm font-bold text-[var(--ink)] inline-flex items-center justify-center sm:hover:bg-[var(--card)]"
+                                        >
+                                            Today
+                                        </button>
+                                        <button
+                                            type="button"
+                                            @click="triggerCalendarNav('next-day')"
+                                            aria-label="Next day"
+                                            class="min-h-11 min-w-11 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-1 sm:hover:bg-[var(--card)]"
+                                        >
+                                            <span class="sr-only xl:not-sr-only">Next day</span>
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                                        </button>
+                                    </div>
+                                @else
+                                    <span class="hidden md:inline-flex items-center text-sm font-bold text-[var(--ink-soft)]">
+                                        {{ $brandTitle }} Admin
+                                    </span>
+                                @endif
                             </div>
 
                             <div class="flex items-center gap-1.5 shrink-0 lg:order-3">
@@ -336,6 +354,21 @@
                                         <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                                     </svg>
                                 </a>
+                                <a
+                                    href="{{ route('admin.profile') }}"
+                                    class="min-h-11 min-w-11 px-2.5 rounded-xl border border-[var(--line)] text-xs font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-2 sm:hover:bg-[var(--paper)]"
+                                    aria-label="My Profile"
+                                    title="My Profile"
+                                >
+                                    @if (auth()->user()?->avatarUrl())
+                                        <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="h-6 w-6 rounded-full object-cover">
+                                    @else
+                                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-[11px] font-bold">
+                                            {{ mb_strtoupper(mb_substr((string) auth()->user()?->name, 0, 1)) }}
+                                        </span>
+                                    @endif
+                                    <span class="hidden xl:inline max-w-[8rem] truncate">{{ auth()->user()?->name }}</span>
+                                </a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button
@@ -351,36 +384,38 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-1 flex-wrap sm:flex-nowrap items-center gap-1.5 min-w-0 lg:max-w-sm lg:mx-2 lg:order-2">
-                            <div class="inline-flex sm:hidden items-center rounded-xl border border-[var(--line)] bg-[var(--paper)] p-0.5 shrink-0">
-                                <button type="button" @click="triggerCalendarNav('prev-day')" aria-label="Previous day mobile" class="min-h-11 min-w-11 rounded-lg text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center">
-                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
-                                </button>
-                                <button type="button" @click="triggerCalendarNav('today')" class="min-h-11 px-2.5 rounded-lg text-xs font-bold text-[var(--ink)] inline-flex items-center justify-center">
-                                    Today
-                                </button>
-                                <button type="button" @click="triggerCalendarNav('next-day')" aria-label="Next day mobile" class="min-h-11 min-w-11 rounded-lg text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center">
-                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
-                                </button>
-                            </div>
+                        @if (! $isAdminArea)
+                            <div class="flex flex-1 flex-wrap sm:flex-nowrap items-center gap-1.5 min-w-0 lg:max-w-sm lg:mx-2 lg:order-2">
+                                <div class="inline-flex sm:hidden items-center rounded-xl border border-[var(--line)] bg-[var(--paper)] p-0.5 shrink-0">
+                                    <button type="button" @click="triggerCalendarNav('prev-day')" aria-label="Previous day mobile" class="min-h-11 min-w-11 rounded-lg text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center">
+                                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+                                    </button>
+                                    <button type="button" @click="triggerCalendarNav('today')" class="min-h-11 px-2.5 rounded-lg text-xs font-bold text-[var(--ink)] inline-flex items-center justify-center">
+                                        Today
+                                    </button>
+                                    <button type="button" @click="triggerCalendarNav('next-day')" aria-label="Next day mobile" class="min-h-11 min-w-11 rounded-lg text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center">
+                                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                                    </button>
+                                </div>
 
-                            <form @submit.prevent="submitSearch()" class="flex flex-1 items-center gap-1.5 min-w-0">
-                                <input
-                                    type="search"
-                                    x-ref="searchInput"
-                                    x-model="globalSearch"
-                                    class="min-h-11 w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
-                                    placeholder="Search customer, phone, ref..."
-                                    aria-label="Global search"
-                                >
-                                <button
-                                    type="submit"
-                                    class="min-h-11 shrink-0 px-3.5 rounded-xl border border-[var(--line)] bg-[var(--card)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]"
-                                >
-                                    Search
-                                </button>
-                            </form>
-                        </div>
+                                <form @submit.prevent="submitSearch()" class="flex flex-1 items-center gap-1.5 min-w-0">
+                                    <input
+                                        type="search"
+                                        x-ref="searchInput"
+                                        x-model="globalSearch"
+                                        class="min-h-11 w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none"
+                                        placeholder="Search customer, phone, ref..."
+                                        aria-label="Global search"
+                                    >
+                                    <button
+                                        type="submit"
+                                        class="min-h-11 shrink-0 px-3.5 rounded-xl border border-[var(--line)] bg-[var(--card)] text-sm font-semibold text-[var(--ink)] sm:hover:bg-[var(--paper)]"
+                                    >
+                                        Search
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
                     </div>
                 </header>
 

@@ -123,8 +123,45 @@
                     </form>
 
                     @if (auth()->user()?->isAdmin())
+                        <form wire:submit="saveCustomerProfile" class="space-y-2.5 rounded-xl border border-[var(--line)] p-3">
+                            <h3 class="text-sm font-semibold text-[var(--ink)]">Edit Customer Profile</h3>
+                            <div>
+                                <label for="custEditName" class="block text-xs font-medium text-[var(--ink)] mb-1">Name</label>
+                                <input id="custEditName" type="text" wire:model.defer="editName" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]" required>
+                                @error('editName') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="custEditPhone" class="block text-xs font-medium text-[var(--ink)] mb-1">Phone</label>
+                                <input id="custEditPhone" type="tel" wire:model.defer="editPhone" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]" required>
+                                @error('editPhone') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="custEditEmail" class="block text-xs font-medium text-[var(--ink)] mb-1">Email</label>
+                                <input id="custEditEmail" type="email" wire:model.defer="editEmail" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]">
+                                @error('editEmail') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="custEditPhoto" class="block text-xs font-medium text-[var(--ink)] mb-1">Photo (JPEG/PNG/WebP, max 2 MB)</label>
+                                <input id="custEditPhoto" type="file" wire:model="editPhoto" accept="image/jpeg,image/png,image/webp" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs text-[var(--ink)]">
+                                @error('editPhoto') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
+                            </div>
+                            <button type="submit" class="min-h-11 w-full rounded-xl bg-[var(--court)] text-sm font-semibold text-white sm:hover:bg-[var(--court-dark)]">
+                                Save Profile
+                            </button>
+                        </form>
+
                         <div class="space-y-3 rounded-xl border border-[var(--clay)]/30 p-3">
                             <h3 class="text-sm font-semibold text-[var(--clay-ink)]">Admin Controls</h3>
+                            <form wire:submit="mergeDuplicate" class="space-y-2">
+                                <label for="mergeDupId" class="block text-xs font-medium text-[var(--ink)]">Merge duplicate customer ID into #{{ $selectedCustomer->id }}</label>
+                                <div class="flex gap-2">
+                                    <input id="mergeDupId" type="number" min="1" wire:model.defer="mergeDuplicateId" placeholder="Duplicate ID" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)]">
+                                    <button type="submit" class="min-h-11 shrink-0 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)]">
+                                        Merge
+                                    </button>
+                                </div>
+                                @error('mergeDuplicateId') <span class="text-xs text-[var(--clay-ink)]">{{ $message }}</span> @enderror
+                            </form>
                             @if ($selectedCustomer->is_active)
                                 <form wire:submit="blockCustomer" class="space-y-2">
                                     <input type="text" wire:model="blockReason" aria-label="Reason for blocking" placeholder="Reason for blocking" class="min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-base text-[var(--ink)] focus:border-[var(--court)] focus:outline-none">

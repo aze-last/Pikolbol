@@ -86,12 +86,50 @@
     $addressParts = array_values(array_filter(array_map('trim', explode(',', $venueAddress))));
     $venueCity = $addressParts !== [] ? end($addressParts) : $venueAddress;
     $venueTitle = trim((string) ($branding['venue_name'] ?? '')) !== '' ? $branding['venue_name'] : 'Pikolbol';
+
+    $pageSvc = app(\App\Services\PageSectionService::class);
+    $heroSection = $pageSvc->published('hero');
+    $ctaSection = $pageSvc->published('cta');
+    $gallerySection = $pageSvc->published('gallery');
+
     $defaultHeroHeadline = "Laro tayo! {$venueCity}'s modern social pickleball club.";
-    $heroHeadline = trim((string) ($branding['hero_headline'] ?? '')) !== '' ? $branding['hero_headline'] : $defaultHeroHeadline;
-    $heroSubtitle = trim((string) ($branding['hero_subtitle'] ?? '')) !== '' ? $branding['hero_subtitle'] : 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.';
-    $announcement = trim((string) ($branding['announcement_banner'] ?? ''));
+    $heroHeadline = trim((string) ($heroSection['headline'] ?? '')) !== ''
+        ? $heroSection['headline']
+        : (trim((string) ($branding['hero_headline'] ?? '')) !== '' ? $branding['hero_headline'] : $defaultHeroHeadline);
+    $heroSubtitle = trim((string) ($heroSection['subtitle'] ?? '')) !== ''
+        ? $heroSection['subtitle']
+        : (trim((string) ($branding['hero_subtitle'] ?? '')) !== '' ? $branding['hero_subtitle'] : 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.');
+    $announcement = trim((string) ($heroSection['announcement'] ?? ($branding['announcement_banner'] ?? '')));
     $logoUrl = ($branding['logo_path'] ?? '') !== '' ? \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) : null;
-    $heroImageUrl = ($branding['hero_image_path'] ?? '') !== '' ? \Illuminate\Support\Facades\Storage::disk('public')->url($branding['hero_image_path']) : '/images/landing/hero-courts.webp';
+
+    $desktopVariants = $heroSection['image_variants'] ?? [];
+    $heroSrcset = '';
+    if (is_array($desktopVariants) && ! empty($desktopVariants[800])) {
+        $parts = [];
+        foreach ([800, 1600, 2400] as $w) {
+            if (! empty($desktopVariants[$w])) {
+                $parts[] = \Illuminate\Support\Facades\Storage::disk('public')->url($desktopVariants[$w])." {$w}w";
+            }
+        }
+        $heroSrcset = implode(', ', $parts);
+        $heroImageUrl = \Illuminate\Support\Facades\Storage::disk('public')->url($desktopVariants[1600] ?? $desktopVariants[800]);
+    } else {
+        $heroImageUrl = ($branding['hero_image_path'] ?? '') !== '' ? \Illuminate\Support\Facades\Storage::disk('public')->url($branding['hero_image_path']) : '/images/landing/hero-courts.webp';
+    }
+    $heroAlt = trim((string) ($heroSection['image_alt'] ?? '')) ?: "{$venueTitle} players rallying on pickleball courts in {$venueCity}";
+    $heroFocal = trim((string) ($heroSection['focal_point'] ?? '')) ?: '50% 50%';
+
+    $mobileVariants = $heroSection['mobile_image_variants'] ?? [];
+    $mobileHeroSrcset = '';
+    if (is_array($mobileVariants) && ! empty($mobileVariants[800])) {
+        $mParts = [];
+        foreach ([800, 1600, 2400] as $w) {
+            if (! empty($mobileVariants[$w])) {
+                $mParts[] = \Illuminate\Support\Facades\Storage::disk('public')->url($mobileVariants[$w])." {$w}w";
+            }
+        }
+        $mobileHeroSrcset = implode(', ', $mParts);
+    }
 
     $customVars = [];
     $themeColor = '#0B192C';
@@ -219,10 +257,18 @@
             <section class="on-photo px-gutter-lg lg:px-gutter-xl pt-gutter-lg max-w-7xl mx-auto w-full"
                 aria-labelledby="hero-title">
                 <div class="relative rounded-xl overflow-hidden bg-court-dark text-on-court">
-                    <img src="{{ $heroImageUrl }}"
-                        alt="{{ $venueTitle }} players rallying on pickleball courts in {{ $venueCity }}"
-                        class="absolute inset-0 w-full h-full object-cover object-center" width="1280" height="720"
-                        fetchpriority="high" decoding="async">
+                    <picture>
+                        @if ($mobileHeroSrcset !== '')
+                            <source media="(max-width: 767px)" srcset="{{ $mobileHeroSrcset }}" sizes="100vw">
+                        @endif
+                        <img src="{{ $heroImageUrl }}"
+                            @if ($heroSrcset !== '') srcset="{{ $heroSrcset }}" sizes="(max-width: 1280px) 100vw, 1280px" @endif
+                            alt="{{ $heroAlt }}"
+                            class="absolute inset-0 w-full h-full object-cover"
+                            style="object-position: {{ $heroFocal }}"
+                            width="1280" height="720"
+                            fetchpriority="high" decoding="async">
+                    </picture>
                     <div
                         class="relative z-10 hero-gradient-overlay px-gutter-lg sm:px-gutter-xl py-12 md:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
                         <div class="lg:col-span-7 flex flex-col items-start text-left gap-gutter-lg">

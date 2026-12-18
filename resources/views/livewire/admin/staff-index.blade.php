@@ -1,6 +1,6 @@
 <div
     class="space-y-6 min-w-0"
-    x-effect="document.body.style.overflow = @json($resettingUserId !== null) ? 'hidden' : ''"
+    x-effect="document.body.style.overflow = @json($editingUserId !== null) ? 'hidden' : ''"
 >
     @if (session('status'))
         <div role="status" class="rounded-xl border border-[var(--court)]/30 bg-[var(--court)]/10 px-4 py-3 text-sm font-medium text-[var(--court-dark)]">
@@ -16,7 +16,7 @@
 
     <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
         <h1 class="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[var(--ink)]">Staff &amp; Admin Accounts</h1>
-        <p class="text-sm text-[var(--ink-soft)]">Create counter staff or admin logins, deactivate access, or reset passwords.</p>
+        <p class="text-sm text-[var(--ink-soft)]">Create counter staff or admin logins, edit roles or avatars, deactivate access, or send password reset links.</p>
     </div>
 
     <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
@@ -78,12 +78,11 @@
                     </span>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <button type="button" wire:click="startEdit({{ $user->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-semibold text-[var(--ink)]">Edit</button>
                     @if ($user->id !== auth()->id())
                         <button type="button" wire:click="toggleActive({{ $user->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-semibold text-[var(--ink)]">{{ $user->is_active ? 'Deactivate' : 'Activate' }}</button>
                     @endif
-                    @can('admin-access')
-                        <button type="button" wire:click="startResetPassword({{ $user->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-semibold text-[var(--sky-ink)]">Reset password</button>
-                    @endcan
+                    <button type="button" wire:click="sendResetLink({{ $user->id }})" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-semibold text-[var(--sky-ink)]">Send reset link</button>
                 </div>
             </article>
         @endforeach
@@ -114,12 +113,11 @@
                         <td class="px-4 py-3 text-[var(--ink)]">{{ $user->is_active ? 'Active' : 'Inactive' }}</td>
                         <td class="px-4 py-3 text-right">
                             <div class="inline-flex gap-1.5">
+                                <button type="button" wire:click="startEdit({{ $user->id }})" class="min-h-11 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink)]">Edit</button>
                                 @if ($user->id !== auth()->id())
                                     <button type="button" wire:click="toggleActive({{ $user->id }})" class="min-h-11 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--ink)]">{{ $user->is_active ? 'Deactivate' : 'Activate' }}</button>
                                 @endif
-                                @can('admin-access')
-                                    <button type="button" wire:click="startResetPassword({{ $user->id }})" class="min-h-11 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--sky-ink)]">Reset password</button>
-                                @endcan
+                                <button type="button" wire:click="sendResetLink({{ $user->id }})" class="min-h-11 rounded-lg border border-[var(--line)] px-3 text-xs font-semibold text-[var(--sky-ink)]">Send reset link</button>
                             </div>
                         </td>
                     </tr>
@@ -128,21 +126,44 @@
         </table>
     </div>
 
-    @if ($resettingUserId !== null)
-        <div class="fixed inset-0 bg-black/50 backdrop-blur z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-            <div class="max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--line)] p-6 max-w-sm w-full bg-[var(--card)] shadow-xl space-y-4">
-                <h2 class="text-lg font-bold text-[var(--ink)]">Reset Password</h2>
-                <p class="text-sm text-[var(--ink-soft)]">Set a new temporary password for account #{{ $resettingUserId }}.</p>
+    @if ($editingUserId !== null)
+        <div class="fixed inset-0 bg-black/50 backdrop-blur z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Edit staff account">
+            <div class="max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--line)] p-6 max-w-md w-full bg-[var(--card)] shadow-xl space-y-4">
+                <h2 class="text-lg font-bold text-[var(--ink)]">Edit Staff Account</h2>
 
-                <form wire:submit="resetPassword" class="space-y-3">
+                <form wire:submit="saveEdit" class="space-y-3">
                     <div>
-                        <label for="newStaffPassword" class="block text-sm font-medium text-[var(--ink)] mb-1">New Password</label>
-                        <input id="newStaffPassword" type="password" wire:model.defer="resetPasswordValue" class="text-base min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 block w-full" minlength="8" required>
+                        <label for="editStaffName" class="block text-sm font-medium text-[var(--ink)] mb-1">Name</label>
+                        <input id="editStaffName" type="text" wire:model.defer="editName" class="text-base min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 block w-full" maxlength="100" required>
+                        @error('editName') <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p> @enderror
                     </div>
-                    <button type="submit" class="min-h-11 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white w-full">Reset Password</button>
+                    <div>
+                        <label for="editStaffPhone" class="block text-sm font-medium text-[var(--ink)] mb-1">Phone</label>
+                        <input id="editStaffPhone" type="tel" wire:model.defer="editPhone" class="text-base min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 block w-full" required>
+                        @error('editPhone') <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="editStaffEmail" class="block text-sm font-medium text-[var(--ink)] mb-1">Email</label>
+                        <input id="editStaffEmail" type="email" wire:model.defer="editEmail" class="text-base min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 block w-full">
+                        @error('editEmail') <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="editStaffRole" class="block text-sm font-medium text-[var(--ink)] mb-1">Role</label>
+                        <select id="editStaffRole" wire:model.defer="editRole" class="text-base min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 block w-full">
+                            <option value="staff">Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        @error('editRole') <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="editStaffAvatar" class="block text-sm font-medium text-[var(--ink)] mb-1">Avatar (JPEG/PNG/WebP, max 2 MB)</label>
+                        <input id="editStaffAvatar" type="file" wire:model="editAvatar" accept="image/jpeg,image/png,image/webp" class="text-sm min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 block w-full">
+                        @error('editAvatar') <p class="mt-1 text-xs text-[var(--clay-ink)]">{{ $message }}</p> @enderror
+                    </div>
+                    <button type="submit" class="min-h-11 rounded-xl bg-[var(--court)] px-4 text-sm font-semibold text-white w-full">Save Changes</button>
                 </form>
 
-                <button type="button" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-semibold text-[var(--ink)] w-full" wire:click="startResetPassword(null)">Cancel</button>
+                <button type="button" class="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 text-sm font-semibold text-[var(--ink)] w-full" wire:click="startEdit(null)">Cancel</button>
             </div>
         </div>
     @endif
