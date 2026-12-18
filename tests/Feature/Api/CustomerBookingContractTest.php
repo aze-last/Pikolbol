@@ -83,7 +83,7 @@ class CustomerBookingContractTest extends TestCase
 
     public function test_get_venue_returns_public_hours_branding_rules_and_rentals_without_internal_ids(): void
     {
-        SiteSetting::query()->where('key', 'announcement_banner')->update(['value' => 'Summer Cup open!']);
+        SiteSetting::query()->updateOrCreate(['key' => 'announcement_banner'], ['value' => 'Summer Cup open!']);
         RentalItem::factory()->create([
             'name' => 'Carbon Paddle',
             'stock_total' => 6,

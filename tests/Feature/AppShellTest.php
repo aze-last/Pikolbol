@@ -91,15 +91,18 @@ class AppShellTest extends TestCase
         $response->assertSee('overflow-x-clip');
         $response->assertSee('min-w-0');
 
-        // topbar search input with text-base (>= 16px mobile input rule)
-        $response->assertSee('text-base');
-
-        // visible tap buttons (not keyboard-only)
+        // admin overview hides front-desk day-nav and customer search
         $response->assertSee('New booking');
-        $response->assertSee('Search');
-        $response->assertSee('Today');
-        $response->assertSee('Previous day');
-        $response->assertSee('Next day');
+        $response->assertDontSee('Search customer, phone, ref...');
+
+        // front-desk shell includes day-nav and customer search
+        $fd = $this->actingAs($this->admin)->get('/front-desk');
+        $fd->assertSee('text-base');
+        $fd->assertSee('New booking');
+        $fd->assertSee('Search');
+        $fd->assertSee('Today');
+        $fd->assertSee('Previous day');
+        $fd->assertSee('Next day');
 
         // toast container with role="status" / aria-live="polite" and 'Undo' button
         $response->assertSee('role="status"', false);

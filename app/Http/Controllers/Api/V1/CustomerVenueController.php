@@ -52,8 +52,12 @@ class CustomerVenueController extends Controller
                 'stock_total' => $item->stock_total,
             ])->values()->all();
 
-        $logoPath = $branding['logo_path'];
-        $heroPath = $branding['hero_image_path'];
+        $logoPath = (string) ($branding['logo_path'] ?? '');
+        $heroPath = (string) ($branding['hero_image_path'] ?? '');
+        $pageSvc = app(\App\Services\PageSectionService::class);
+        $heroSec = $pageSvc->published('hero');
+        $faqSec = $pageSvc->published('faq');
+        $rulesSec = $pageSvc->published('rules');
 
         return response()->json([
             'venue' => [
@@ -70,13 +74,13 @@ class CustomerVenueController extends Controller
                 'slot_minutes' => $settings->getInt('slot_minutes', 30),
             ],
             'branding' => [
-                'venue_name' => $branding['venue_name'],
-                'hero_headline' => $branding['hero_headline'],
-                'announcement_banner' => $branding['announcement_banner'],
-                'faq_text' => $branding['faq_text'],
-                'house_rules' => $branding['house_rules'],
-                'primary_color' => $branding['primary_color'],
-                'accent_color' => $branding['accent_color'],
+                'venue_name' => (string) ($branding['venue_name'] ?? ''),
+                'hero_headline' => (string) (($branding['hero_headline'] ?? '') !== '' ? $branding['hero_headline'] : ($heroSec['headline'] ?? '')),
+                'announcement_banner' => (string) (($branding['announcement_banner'] ?? '') !== '' ? $branding['announcement_banner'] : ($heroSec['announcement'] ?? '')),
+                'faq_text' => (string) (($branding['faq_text'] ?? '') !== '' ? $branding['faq_text'] : collect($faqSec['items'] ?? [])->map(fn (array $i): string => trim(($i['question'] ?? '').' '.($i['answer'] ?? '')))->implode("\n")),
+                'house_rules' => (string) (($branding['house_rules'] ?? '') !== '' ? $branding['house_rules'] : collect($rulesSec['items'] ?? [])->map(fn (array $i): string => trim(($i['title'] ?? '').': '.($i['body'] ?? '')))->implode("\n")),
+                'primary_color' => (string) ($branding['primary_color'] ?? ''),
+                'accent_color' => (string) ($branding['accent_color'] ?? ''),
                 'logo_url' => $logoPath !== '' ? Storage::disk('public')->url($logoPath) : null,
                 'hero_image_url' => $heroPath !== '' ? Storage::disk('public')->url($heroPath) : null,
             ],

@@ -45,6 +45,16 @@ class VenueInfo extends Component
 
         $dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+        $pageSvc = app(\App\Services\PageSectionService::class);
+        $rulesSec = $pageSvc->published('rules');
+        $faqSec = $pageSvc->published('faq');
+        $houseRulesText = (string) (($branding['house_rules'] ?? '') !== ''
+            ? $branding['house_rules']
+            : collect($rulesSec['items'] ?? [])->map(fn (array $i): string => trim(($i['title'] ?? '').': '.($i['body'] ?? '')))->implode("\n"));
+        $faqTextVal = (string) (($branding['faq_text'] ?? '') !== ''
+            ? $branding['faq_text']
+            : collect($faqSec['items'] ?? [])->map(fn (array $i): string => trim(($i['question'] ?? '').' '.($i['answer'] ?? '')))->implode("\n"));
+
         return view('livewire.customer.venue-info', [
             'venueName' => $venueName,
             'venueAddress' => $venueAddress,
@@ -52,8 +62,8 @@ class VenueInfo extends Component
             'directionsUrl' => $directionsUrl,
             'paymentInstructions' => (string) $settings->get('payment_instructions', ''),
             'cancellationPolicy' => (string) $settings->get('cancellation_policy_text', ''),
-            'houseRules' => $branding['house_rules'],
-            'faqText' => $branding['faq_text'],
+            'houseRules' => $houseRulesText,
+            'faqText' => $faqTextVal,
             'hours' => $hours,
             'closures' => $closures,
             'rentals' => $rentals,

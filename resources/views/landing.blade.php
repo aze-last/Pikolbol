@@ -99,7 +99,7 @@
     $heroSubtitle = trim((string) ($heroSection['subtitle'] ?? '')) !== ''
         ? $heroSection['subtitle']
         : (trim((string) ($branding['hero_subtitle'] ?? '')) !== '' ? $branding['hero_subtitle'] : 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.');
-    $announcement = trim((string) ($heroSection['announcement'] ?? ($branding['announcement_banner'] ?? '')));
+    $announcement = trim((string) (($heroSection['announcement'] ?? '') !== '' ? $heroSection['announcement'] : ($branding['announcement_banner'] ?? '')));
     $logoUrl = ($branding['logo_path'] ?? '') !== '' ? \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) : null;
 
     $desktopVariants = $heroSection['image_variants'] ?? [];
