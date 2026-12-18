@@ -133,11 +133,37 @@ class Book extends Component
             return;
         }
 
-        foreach (RentalItem::query()->where('is_active', true)->pluck('code') as $code) {
-            if (! array_key_exists((string) $code, $this->rentalQuantities)) {
-                $this->rentalQuantities[(string) $code] = 0;
+        foreach (RentalItem::query()->where('is_active', true)->get(['id', 'code']) as $item) {
+            $key = $this->rentalItemKey($item);
+            if ($key !== '' && ! array_key_exists($key, $this->rentalQuantities)) {
+                $this->rentalQuantities[$key] = 0;
             }
         }
+    }
+
+    private function rentalItemKey(RentalItem $item): string
+    {
+        $code = trim((string) ($item->code ?? ''));
+
+        return $code !== '' ? $code : (string) $item->id;
+    }
+
+    private function findActiveRentalItem(string $key): ?RentalItem
+    {
+        $trimmed = trim($key);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        return RentalItem::query()
+            ->where('is_active', true)
+            ->where(function ($q) use ($trimmed): void {
+                $q->where('code', $trimmed);
+                if (ctype_digit($trimmed)) {
+                    $q->orWhere('id', (int) $trimmed);
+                }
+            })
+            ->first();
     }
 
     private function resetRentalSelections(): void
@@ -314,7 +340,7 @@ class Book extends Component
         }
 
         $current = (int) ($this->rentalQuantities[$code] ?? 0);
-        $item = RentalItem::query()->where('code', $code)->where('is_active', true)->first();
+        $item = $this->findActiveRentalItem($code);
 
         if ($item === null) {
             $this->rentalError = 'This gear item is no longer available.';
@@ -397,7 +423,7 @@ class Book extends Component
 
         $rentalsTotalCentavos = 0;
         foreach (RentalItem::query()->where('is_active', true)->get() as $item) {
-            $qty = (int) ($this->rentalQuantities[$item->code] ?? 0);
+            $qty = (int) ($this->rentalQuantities[$this->rentalItemKey($item)] ?? 0);
             if ($qty > 0) {
                 $blocks = max(1, (int) ceil($this->durationMinutes / max(1, (int) $item->block_minutes)));
                 $rentalsTotalCentavos += ((int) $item->price_per_block_centavos) * $blocks * $qty;
@@ -491,10 +517,7 @@ class Book extends Component
                         continue;
                     }
 
-                    $item = RentalItem::query()
-                        ->where('code', $code)
-                        ->where('is_active', true)
-                        ->first();
+                    $item = $this->findActiveRentalItem((string) $code);
 
                     if ($item === null) {
                         throw new RentalRuleException('Selected rental item is no longer available.');
@@ -638,10 +661,14 @@ class Book extends Component
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
-            ->keyBy('code');
+            ->keyBy(fn (RentalItem $item): string => $this->rentalItemKey($item));
 
         $rentalItems = collect($dayData['rental_items'])->map(function (array $item) use ($activeRentalModels, $rentals): array {
-            $model = $activeRentalModels->get($item['code']);
+            $key = trim((string) ($item['code'] ?? '')) !== ''
+                ? trim((string) $item['code'])
+                : (string) ($item['id'] ?? '');
+            $item['key'] = $key;
+            $model = $activeRentalModels->get($key);
             if ($model !== null) {
                 $item['available_qty'] = $this->resolveAvailableStock($model, $rentals);
             }
@@ -652,7 +679,7 @@ class Book extends Component
         $rentalsTotalCentavos = 0;
         $rentalLines = [];
         foreach ($rentalItems as $item) {
-            $qty = (int) ($this->rentalQuantities[$item['code']] ?? 0);
+            $qty = (int) ($this->rentalQuantities[$item['key']] ?? 0);
             if ($qty > 0) {
                 $blockMinutes = max(1, (int) $item['block_minutes']);
                 $blocks = max(1, (int) ceil($this->durationMinutes / $blockMinutes));

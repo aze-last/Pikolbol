@@ -393,11 +393,12 @@
                             <div class="divide-y divide-[var(--line)]">
                                 @foreach ($rentalItems as $item)
                                     @php
-                                        $qty = (int) ($rentalQuantities[$item['code']] ?? 0);
+                                        $itemKey = (string) ($item['key'] ?? ($item['code'] ?: ($item['id'] ?? '')));
+                                        $qty = (int) ($rentalQuantities[$itemKey] ?? 0);
                                         $blocks = max(1, (int) ceil($durationMinutes / max(1, (int) $item['block_minutes'])));
                                         $itemPriceCentavos = ((int) $item['price_per_block_centavos']) * $blocks;
                                     @endphp
-                                    <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2" wire:key="sheet-rental-{{ $item['code'] }}">
+                                    <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2" wire:key="sheet-rental-{{ $itemKey }}">
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-[var(--ink)] truncate">{{ $item['name'] }}</p>
                                             <p class="text-[11px] text-[var(--ink-soft)] tabular-nums">
@@ -407,7 +408,7 @@
                                         <div class="flex items-center gap-1.5 shrink-0">
                                             <button
                                                 type="button"
-                                                wire:click.prevent.stop="decrementRental('{{ $item['code'] }}')"
+                                                wire:click.prevent.stop="decrementRental('{{ $itemKey }}')"
                                                 aria-label="Remove {{ $item['name'] }} in sheet"
                                                 @disabled($qty <= 0)
                                                 class="touch-manipulation min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
@@ -417,7 +418,7 @@
                                             <span class="w-5 text-center text-xs font-bold tabular-nums">{{ $qty }}</span>
                                             <button
                                                 type="button"
-                                                wire:click.prevent.stop="incrementRental('{{ $item['code'] }}')"
+                                                wire:click.prevent.stop="incrementRental('{{ $itemKey }}')"
                                                 aria-label="Add {{ $item['name'] }} in sheet"
                                                 @disabled($qty >= $item['available_qty'])
                                                 class="touch-manipulation min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"

@@ -355,6 +355,7 @@ class CustomerAvailabilityService
             $used = (int) ($maxReservedByItem[$item->id] ?? 0);
 
             return [
+                'id' => $item->id,
                 'code' => $item->code,
                 'name' => $item->name,
                 'price_per_block_centavos' => $item->price_per_block_centavos,
