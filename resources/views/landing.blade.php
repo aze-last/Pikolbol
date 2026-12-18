@@ -119,7 +119,7 @@
     <meta name="theme-color" content="{{ $themeColor }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="/css/landing.css">
+    <link rel="stylesheet" href="/css/landing.css?v={{ @filemtime(public_path('css/landing.css')) ?: 1 }}">
     <script>document.documentElement.classList.add('js');</script>
 </head>
 
