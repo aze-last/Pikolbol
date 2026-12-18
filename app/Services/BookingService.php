@@ -178,6 +178,7 @@ class BookingService
             ->whereIn('slot_start', [$prevSlot, $end])
             ->when($excludeBookingId, fn ($q) => $q->where('booking_id', '!=', $excludeBookingId))
             ->pluck('court_id')
+            ->filter(fn ($id): bool => is_int($id) || is_string($id))
             ->flip();
 
         // Filter out courts with overlapping BookingSlots (including buffer)

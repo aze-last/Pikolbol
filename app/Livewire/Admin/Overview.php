@@ -263,9 +263,12 @@ class Overview extends Component
                     ->where('start_at', '<', $rangeStartManila->utc())
                     ->whereNotIn('status', [BookingStatus::Cancelled, BookingStatus::Expired])
                     ->get(['user_id', 'customer_phone']);
-                $priorSet = $priorBookings->map(fn (Booking $b): string => $b->user_id !== null ? 'u:'.$b->user_id : 'p:'.$b->customer_phone)->flip();
+                $priorSet = [];
+                foreach ($priorBookings as $b) {
+                    $priorSet[$b->user_id !== null ? 'u:'.$b->user_id : 'p:'.(string) $b->customer_phone] = true;
+                }
                 foreach ($customerKeys as $ck) {
-                    if ($priorSet->has($ck)) {
+                    if (isset($priorSet[$ck])) {
                         $returningCustomers++;
                     } else {
                         $newCustomers++;
