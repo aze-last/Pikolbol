@@ -258,14 +258,14 @@
     </section>
 
     {{-- (e) Setup Health Checklist & (f) Last 10 Audit Entries --}}
-    <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div class="lg:col-span-5 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-3">
+    <section class="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div class="xl:col-span-5 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-3">
             <h2 class="text-base font-bold text-[var(--ink)]">Setup Health</h2>
             <ul class="divide-y divide-[var(--line)]">
                 @foreach ($setupHealth as $check)
-                    <li class="py-2.5 flex items-center justify-between gap-2">
-                        <a href="{{ $check['route'] }}" class="text-sm font-medium text-[var(--ink)] hover:underline">{{ $check['label'] }}</a>
-                        <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $check['ok'] ? 'bg-[var(--ball-tint)] text-[var(--ink)]' : 'bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
+                    <li class="py-2.5 flex items-center justify-between gap-3">
+                        <a href="{{ $check['route'] }}" class="min-w-0 text-sm font-medium text-[var(--ink)] hover:underline">{{ $check['label'] }}</a>
+                        <span class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold {{ $check['ok'] ? 'bg-[var(--ball-tint)] text-[var(--ink)]' : 'bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
                             {{ $check['ok'] ? 'OK' : 'Action needed' }}
                         </span>
                     </li>
@@ -273,14 +273,14 @@
             </ul>
         </div>
 
-        <div class="lg:col-span-7 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-3">
-            <div class="flex items-center justify-between">
+        <div class="xl:col-span-7 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
                 <h2 class="text-base font-bold text-[var(--ink)]">Recent Audit Log</h2>
-                <a href="{{ route('admin.audit-log') }}" class="text-xs font-bold text-[var(--sky-ink)] hover:underline">View all</a>
+                <a href="{{ route('admin.audit-log') }}" class="shrink-0 text-xs font-bold text-[var(--sky-ink)] hover:underline">View all</a>
             </div>
             <div class="divide-y divide-[var(--line)]">
                 @forelse ($recentAudits as $audit)
-                    <div class="py-2 flex items-center justify-between gap-3 text-xs">
+                    <div class="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 text-xs">
                         <div class="min-w-0">
                             <p class="font-semibold text-[var(--ink)] truncate">{{ $audit->action }}</p>
                             <p class="text-[var(--ink-soft)] truncate">
