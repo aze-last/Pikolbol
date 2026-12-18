@@ -443,6 +443,52 @@
                         </div>
                     @endif
 
+                    @if ($rentalItems !== [])
+                        <div class="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-3.5 space-y-2">
+                            <p class="text-xs font-bold uppercase tracking-[0.06em] text-[var(--ink-soft)]">
+                                Optional gear rental
+                            </p>
+                            <div class="divide-y divide-[var(--line)]">
+                                @foreach ($rentalItems as $item)
+                                    @php
+                                        $qty = (int) ($rentalQuantities[$item['code']] ?? 0);
+                                        $blocks = max(1, (int) ceil($durationMinutes / max(1, (int) $item['block_minutes'])));
+                                        $itemPriceCentavos = ((int) $item['price_per_block_centavos']) * $blocks;
+                                    @endphp
+                                    <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2" wire:key="sheet-rental-{{ $item['code'] }}">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-[var(--ink)] truncate">{{ $item['name'] }}</p>
+                                            <p class="text-[11px] text-[var(--ink-soft)] tabular-nums">
+                                                &#8369;{{ number_format((int) round($itemPriceCentavos / 100)) }} &bull; {{ $item['available_qty'] }} left
+                                            </p>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button
+                                                type="button"
+                                                wire:click.prevent.stop="decrementRental('{{ $item['code'] }}')"
+                                                aria-label="Remove {{ $item['name'] }} in sheet"
+                                                @disabled($qty <= 0)
+                                                class="touch-manipulation min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
+                                            >
+                                                &minus;
+                                            </button>
+                                            <span class="w-5 text-center text-xs font-bold tabular-nums">{{ $qty }}</span>
+                                            <button
+                                                type="button"
+                                                wire:click.prevent.stop="incrementRental('{{ $item['code'] }}')"
+                                                aria-label="Add {{ $item['name'] }} in sheet"
+                                                @disabled($qty >= $item['available_qty'])
+                                                class="touch-manipulation min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     <form wire:submit="holdCourt" @submit="rememberDetails()" class="space-y-4">
                         <div>
                             <label for="customerName" class="block text-sm font-semibold text-[var(--ink)]">Your name</label>
@@ -476,52 +522,6 @@
                                 <p class="mt-1 text-xs font-medium text-[var(--clay-ink)]">{{ $message }}</p>
                             @enderror
                         </div>
-
-                        @if ($rentalItems !== [])
-                            <div class="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-3.5 space-y-2">
-                                <p class="text-xs font-bold uppercase tracking-[0.06em] text-[var(--ink-soft)]">
-                                    Optional gear rental
-                                </p>
-                                <div class="divide-y divide-[var(--line)]">
-                                    @foreach ($rentalItems as $item)
-                                        @php
-                                            $qty = (int) ($rentalQuantities[$item['code']] ?? 0);
-                                            $blocks = max(1, (int) ceil($durationMinutes / max(1, (int) $item['block_minutes'])));
-                                            $itemPriceCentavos = ((int) $item['price_per_block_centavos']) * $blocks;
-                                        @endphp
-                                        <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2" wire:key="sheet-rental-{{ $item['code'] }}">
-                                            <div class="min-w-0">
-                                                <p class="text-xs font-bold text-[var(--ink)] truncate">{{ $item['name'] }}</p>
-                                                <p class="text-[11px] text-[var(--ink-soft)] tabular-nums">
-                                                    &#8369;{{ number_format((int) round($itemPriceCentavos / 100)) }} &bull; {{ $item['available_qty'] }} left
-                                                </p>
-                                            </div>
-                                            <div class="flex items-center gap-1.5 shrink-0">
-                                                <button
-                                                    type="button"
-                                                    wire:click="decrementRental('{{ $item['code'] }}')"
-                                                    aria-label="Remove {{ $item['name'] }} in sheet"
-                                                    @disabled($qty <= 0)
-                                                    class="touch-manipulation min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
-                                                >
-                                                    &minus;
-                                                </button>
-                                                <span class="w-5 text-center text-xs font-bold tabular-nums">{{ $qty }}</span>
-                                                <button
-                                                    type="button"
-                                                    wire:click="incrementRental('{{ $item['code'] }}')"
-                                                    aria-label="Add {{ $item['name'] }} in sheet"
-                                                    @disabled($qty >= $item['available_qty'])
-                                                    class="touch-manipulation min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
-                                                >
-                                                    +
-                                                </button>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
 
                         @php
                             $playLabel = $durationMinutes % 60 === 0
