@@ -267,7 +267,7 @@
                                     $blocks = max(1, (int) ceil($durationMinutes / max(1, (int) $item['block_minutes'])));
                                     $itemPriceCentavos = ((int) $item['price_per_block_centavos']) * $blocks;
                                 @endphp
-                                <div class="py-3 flex items-center justify-between gap-3">
+                                <div class="py-3 flex items-center justify-between gap-3" wire:key="rental-{{ $item['code'] }}">
                                     <div class="min-w-0">
                                         <p class="text-sm font-bold text-[var(--ink)] truncate">{{ $item['name'] }}</p>
                                         <p class="text-xs text-[var(--ink-soft)] tabular-nums">
@@ -489,7 +489,7 @@
                                             $blocks = max(1, (int) ceil($durationMinutes / max(1, (int) $item['block_minutes'])));
                                             $itemPriceCentavos = ((int) $item['price_per_block_centavos']) * $blocks;
                                         @endphp
-                                        <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+                                        <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2" wire:key="sheet-rental-{{ $item['code'] }}">
                                             <div class="min-w-0">
                                                 <p class="text-xs font-bold text-[var(--ink)] truncate">{{ $item['name'] }}</p>
                                                 <p class="text-[11px] text-[var(--ink-soft)] tabular-nums">
@@ -502,7 +502,7 @@
                                                     wire:click="decrementRental('{{ $item['code'] }}')"
                                                     aria-label="Remove {{ $item['name'] }} in sheet"
                                                     @disabled($qty <= 0)
-                                                    class="min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
+                                                    class="touch-manipulation min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
                                                 >
                                                     &minus;
                                                 </button>
@@ -512,7 +512,7 @@
                                                     wire:click="incrementRental('{{ $item['code'] }}')"
                                                     aria-label="Add {{ $item['name'] }} in sheet"
                                                     @disabled($qty >= $item['available_qty'])
-                                                    class="min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
+                                                    class="touch-manipulation min-h-11 min-w-11 rounded-full border border-[var(--line)] bg-[var(--card)] font-bold text-base text-[var(--ink)] disabled:opacity-40"
                                                 >
                                                     +
                                                 </button>
