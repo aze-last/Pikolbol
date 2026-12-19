@@ -90,17 +90,35 @@
             class="border-b border-[var(--line)] bg-[var(--paper)]/92 backdrop-blur-md sticky top-0 z-40"
             style="padding-top: env(safe-area-inset-top);"
         >
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between min-h-16 gap-3">
-                <a href="{{ route('home') }}" class="min-h-12 inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--ink)] shrink-0">
-                    @if (($branding['logo_path'] ?? '') !== '')
-                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) }}" alt="{{ $venueTitle }} logo" class="h-9 w-9 rounded-full object-cover border border-[var(--line)] shrink-0">
-                    @else
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-sm font-extrabold shrink-0">P</span>
-                    @endif
-                    <span class="truncate max-w-[11rem] sm:max-w-none">{{ $venueTitle }}</span>
-                </a>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between min-h-14 md:min-h-16 gap-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    {{-- Mobile Left Hamburger (< md) --}}
+                    <button
+                        type="button"
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        aria-controls="customer-mobile-drawer"
+                        :aria-expanded="mobileMenuOpen.toString()"
+                        aria-label="Open navigation menu"
+                        class="md:hidden min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] active:scale-95 transition-transform duration-150"
+                    >
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <line x1="4" y1="6" x2="20" y2="6" />
+                            <line x1="4" y1="12" x2="20" y2="12" />
+                            <line x1="4" y1="18" x2="20" y2="18" />
+                        </svg>
+                    </button>
 
-                {{-- Desktop Navigation --}}
+                    <a href="{{ route('home') }}" class="min-h-11 md:min-h-12 inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-lg md:text-2xl font-extrabold tracking-tight text-[var(--ink)] min-w-0">
+                        @if (($branding['logo_path'] ?? '') !== '')
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) }}" alt="{{ $venueTitle }} logo" class="h-8 w-8 md:h-9 md:w-9 rounded-full object-cover border border-[var(--line)] shrink-0">
+                        @else
+                            <span class="inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-xs md:text-sm font-extrabold shrink-0">{{ mb_strtoupper(mb_substr($venueTitle, 0, 1)) }}</span>
+                        @endif
+                        <span class="truncate max-w-[10.5rem] sm:max-w-none">{{ $venueTitle }}</span>
+                    </a>
+                </div>
+
+                {{-- Desktop Navigation (md+) — unchanged --}}
                 <nav aria-label="Customer navigation" class="hidden md:flex items-center gap-1.5">
                     @auth
                         <a
@@ -158,98 +176,125 @@
                     @endauth
                 </nav>
 
-                {{-- Mobile Quick Action + Menu Button (never clips links off-screen) --}}
-                <div class="flex md:hidden items-center gap-2 shrink-0">
+                {{-- Mobile Right Quick Action (< md) --}}
+                <div class="flex md:hidden items-center shrink-0">
                     @if (! request()->routeIs('customer.book'))
-                        <a href="{{ route('customer.book') }}" class="min-h-12 inline-flex items-center rounded-full bg-[var(--ball)] px-4 text-sm font-extrabold text-[var(--ink)]">
+                        <a href="{{ route('customer.book') }}" class="min-h-11 inline-flex items-center rounded-full bg-[var(--ball)] px-4 text-xs font-extrabold text-[var(--ink)] whitespace-nowrap">
                             Book
                         </a>
                     @elseif (\Illuminate\Support\Facades\Route::has('customer.find'))
-                        <a href="{{ route('customer.find') }}" class="min-h-12 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 text-xs font-bold text-[var(--ink)]">
+                        <a href="{{ route('customer.find') }}" class="min-h-11 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 text-xs font-bold text-[var(--ink)] whitespace-nowrap">
                             My pass
                         </a>
                     @endif
-
-                    <button
-                        type="button"
-                        @click="mobileMenuOpen = !mobileMenuOpen"
-                        aria-controls="customer-mobile-menu"
-                        :aria-expanded="mobileMenuOpen.toString()"
-                        aria-label="Open menu"
-                        class="min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] active:scale-95 transition-transform duration-150"
-                    >
-                        <svg x-show="!mobileMenuOpen" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <line x1="4" y1="7" x2="20" y2="7" />
-                            <line x1="4" y1="12" x2="20" y2="12" />
-                            <line x1="4" y1="17" x2="20" y2="17" />
-                        </svg>
-                        <svg x-show="mobileMenuOpen" x-cloak class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                        </svg>
-                    </button>
                 </div>
             </div>
+        </header>
 
-            {{-- Mobile Slide-Down Drawer Menu --}}
-            <div
-                id="customer-mobile-menu"
-                x-show="mobileMenuOpen"
-                x-cloak
-                x-transition:enter="transition-[transform,opacity] duration-200 ease-[var(--ease-out)]"
-                x-transition:enter-start="opacity-0 -translate-y-2"
-                x-transition:enter-end="opacity-100 translate-y-0"
-                x-transition:leave="transition-[transform,opacity] duration-150 ease-[var(--ease-out)]"
-                x-transition:leave-start="opacity-100 translate-y-0"
-                x-transition:leave-end="opacity-0 -translate-y-2"
-                class="md:hidden border-t border-[var(--line)] bg-[var(--card)] px-4 py-3 space-y-1.5 shadow-lg"
-            >
+        {{-- Mobile Slide-Over Left Drawer (< md) — outside <header> so fixed positioning never clips --}}
+        <div
+            x-show="mobileMenuOpen"
+            x-cloak
+            x-transition:enter="transition-opacity duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition-opacity duration-150 ease-[var(--ease-out)] motion-reduce:transition-none"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click="mobileMenuOpen = false"
+            class="fixed inset-0 bg-black/40 z-40 md:hidden"
+            aria-hidden="true"
+        ></div>
+
+        <aside
+            id="customer-mobile-drawer"
+            x-show="mobileMenuOpen"
+            x-cloak
+            x-transition:enter="transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none"
+            x-transition:enter-start="-translate-x-full"
+            x-transition:enter-end="translate-x-0"
+            x-transition:leave="transition-transform duration-150 ease-[var(--ease-out)] motion-reduce:transition-none"
+            x-transition:leave-start="translate-x-0"
+            x-transition:leave-end="-translate-x-full"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            class="fixed inset-y-0 left-0 w-72 max-w-[85vw] h-[100dvh] z-50 md:hidden flex flex-col bg-[var(--card)] border-r border-[var(--line)] shadow-2xl"
+            style="padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);"
+        >
+            <div class="flex items-center justify-between gap-2 px-4 min-h-14 border-b border-[var(--line)]">
+                <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="min-h-11 inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[var(--ink)] min-w-0">
+                    @if (($branding['logo_path'] ?? '') !== '')
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($branding['logo_path']) }}" alt="{{ $venueTitle }} logo" class="h-8 w-8 rounded-full object-cover border border-[var(--line)] shrink-0">
+                    @else
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-xs font-extrabold shrink-0">{{ mb_strtoupper(mb_substr($venueTitle, 0, 1)) }}</span>
+                    @endif
+                    <span class="truncate">{{ $venueTitle }}</span>
+                </a>
+                <button
+                    type="button"
+                    @click="mobileMenuOpen = false"
+                    aria-label="Close navigation menu"
+                    class="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)] active:scale-95"
+                >
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <nav aria-label="Mobile menu links" class="flex-1 overflow-y-auto overscroll-contain p-3 space-y-1.5">
                 @auth
-                    <a href="{{ route('customer.dashboard') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.dashboard') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                    <a href="{{ route('customer.dashboard') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-sm font-bold {{ request()->routeIs('customer.dashboard') ? 'bg-[var(--mist)] text-[var(--court)]' : 'text-[var(--ink)]' }}">
                         <span>Home</span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
                 @endauth
-                <a href="{{ route('customer.book') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.book') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                <a href="{{ route('customer.book') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl bg-[var(--ball)] px-4 text-sm font-extrabold text-[var(--ink)]">
                     <span>Book a court</span>
                     <span aria-hidden="true">&rarr;</span>
                 </a>
                 @if (\Illuminate\Support\Facades\Route::has('customer.open-play'))
-                    <a href="{{ route('customer.open-play') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.open-play') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                    <a href="{{ route('customer.open-play') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-sm font-semibold {{ request()->routeIs('customer.open-play') ? 'bg-[var(--mist)] font-bold text-[var(--court)]' : 'text-[var(--ink)]' }}">
                         <span>Open Play</span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
                 @endif
                 @if (\Illuminate\Support\Facades\Route::has('customer.find'))
-                    <a href="{{ route('customer.find') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.find') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                    <a href="{{ route('customer.find') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-sm font-semibold {{ request()->routeIs('customer.find') ? 'bg-[var(--mist)] font-bold text-[var(--court)]' : 'text-[var(--ink)]' }}">
                         <span>Find my booking</span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
                 @endif
                 @if (\Illuminate\Support\Facades\Route::has('customer.venue'))
-                    <a href="{{ route('customer.venue') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.venue') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                    <a href="{{ route('customer.venue') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-sm font-semibold {{ request()->routeIs('customer.venue') ? 'bg-[var(--mist)] font-bold text-[var(--court)]' : 'text-[var(--ink)]' }}">
                         <span>Venue &amp; hours</span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
                 @endif
-                <div class="pt-2 border-t border-[var(--line)]">
-                    @auth
-                        @if (auth()->user()->isStaffOrAdmin())
-                            <a href="{{ route('front-desk') }}" class="min-h-12 flex items-center justify-center rounded-full bg-[var(--court-dark)] text-white text-base font-bold">
-                                Open Front Desk
-                            </a>
-                        @elseif (\Illuminate\Support\Facades\Route::has('customer.profile'))
-                            <a href="{{ route('customer.profile') }}" class="min-h-12 flex items-center justify-center rounded-full bg-[var(--court-dark)] text-white text-base font-bold">
-                                My Profile
-                            </a>
-                        @endif
-                    @else
-                        <a href="{{ route('login') }}" class="min-h-12 flex items-center justify-center rounded-full bg-[var(--court-dark)] text-white text-base font-bold">
-                            Log in
+            </nav>
+
+            <div class="mt-auto border-t border-[var(--line)] p-3">
+                @auth
+                    @if (auth()->user()->isStaffOrAdmin())
+                        <a href="{{ route('front-desk') }}" @click="mobileMenuOpen = false" class="min-h-11 flex items-center justify-between rounded-xl px-3 text-sm font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)]">
+                            <span>Open Front Desk</span>
+                            <span aria-hidden="true">&rarr;</span>
                         </a>
-                    @endauth
-                </div>
+                    @elseif (\Illuminate\Support\Facades\Route::has('customer.profile'))
+                        <a href="{{ route('customer.profile') }}" @click="mobileMenuOpen = false" class="min-h-11 flex items-center justify-between rounded-xl px-3 text-sm font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)]">
+                            <span>My Profile</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" @click="mobileMenuOpen = false" class="min-h-11 flex items-center justify-between rounded-xl px-3 text-sm font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)]">
+                        <span>Log in</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                @endauth
             </div>
-        </header>
+        </aside>
 
         <main class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-6 pb-28 sm:pt-8 sm:pb-14 min-w-0">
             {{ $slot }}
