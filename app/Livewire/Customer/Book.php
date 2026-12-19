@@ -567,13 +567,16 @@ class Book extends Component
         }
 
         $branding = $siteSettings->all();
+        $nowUtc = CarbonImmutable::now('UTC');
+        $activeCourts = Court::query()->where('is_active', true)->get(['id', 'name', 'type']);
+        $totalCourts = $activeCourts->count();
+        $hasIndoor = $activeCourts->contains(fn (Court $c): bool => $c->type === CourtType::Indoor);
+        $hasOutdoor = $activeCourts->contains(fn (Court $c): bool => $c->type === CourtType::Outdoor);
+
         $headline = trim((string) ($branding['hero_headline'] ?? ''));
-        if ($headline === '') {
+        if ($headline === '' || ($hasIndoor && $hasOutdoor && stripos($headline, 'Dedicated Indoor Courts') !== false)) {
             $headline = 'Book your pickleball court in two taps.';
         }
-
-        $nowUtc = CarbonImmutable::now('UTC');
-        $totalCourts = Court::query()->where('is_active', true)->count();
 
         $occupying = Booking::query()
             ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::CheckedIn])
@@ -583,11 +586,7 @@ class Book extends Component
 
         $courtsInUse = $occupying->pluck('court_id')->unique()->count();
 
-        $courtOccupancy = Court::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get(['id', 'name'])
+        $courtOccupancy = $activeCourts
             ->map(function (Court $court) use ($occupying, $nowUtc): array {
                 $current = $occupying->firstWhere('court_id', $court->id);
                 $rawMinutes = $current !== null ? max(1, (int) ceil($nowUtc->diffInMinutes($current->end_at))) : 0;
@@ -723,6 +722,8 @@ class Book extends Component
                 ->with(['court', 'signups'])
                 ->where('status', OpenPlaySessionStatus::Scheduled)
                 ->where('end_at', '>', $nowUtc)
+                ->where('title', 'not like', 'Probe %')
+                ->where('title', 'not like', 'Sim %')
                 ->orderBy('start_at')
                 ->limit(2)
                 ->get()
