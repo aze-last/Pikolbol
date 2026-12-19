@@ -73,7 +73,7 @@ class PricingIndex extends Component
     {
         $this->authorizeAdmin();
 
-        $this->defaultHourlyPesos = $settings->getInt('default_price_per_hour_centavos', 30000);
+        $this->defaultHourlyPesos = $this->centavosToPesos($settings->getInt('default_price_per_hour_centavos', 30000));
         $this->previewDate = now('Asia/Manila')->format('Y-m-d');
         $this->previewCourtId = Court::query()->orderBy('sort_order')->value('id');
     }
