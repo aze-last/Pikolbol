@@ -6,7 +6,8 @@
     },
     "Tests\\Concurrency\\StaffDesk\\AutoAssignBufferRaceTest::L6_auto_assign_exhaustion": {
         "status": "PASS",
-        "iterations_run": 1
+        "iterations_run": 1,
+        "error": "Class \"Tests\\Concurrency\\StaffDesk\\BarrierSkewException\" not found"
     },
     "Tests\\Concurrency\\StaffDesk\\AutoAssignBufferRaceTest::L7_buffer_lock_race": {
         "status": "PASS",

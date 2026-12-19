@@ -190,6 +190,9 @@
     $heroHeadline = trim((string) ($heroSection['headline'] ?? '')) !== ''
         ? $heroSection['headline']
         : (trim((string) ($branding['hero_headline'] ?? '')) !== '' ? $branding['hero_headline'] : $defaultHeroHeadline);
+    if ($indoorCourts > 0 && $outdoorCourts > 0 && stripos($heroHeadline, 'Dedicated Indoor Courts') !== false) {
+        $heroHeadline = $defaultHeroHeadline;
+    }
     $heroSubtitle = trim((string) ($heroSection['subtitle'] ?? '')) !== ''
         ? $heroSection['subtitle']
         : (trim((string) ($branding['hero_subtitle'] ?? '')) !== '' ? $branding['hero_subtitle'] : 'Book a court in 2 taps with zero account walls, or drop into nightly Open Play mixers with players at your level.');
@@ -411,15 +414,56 @@
             vertical-align: middle;
         }
 
-        /* Header */
+        /* Header — solid opaque sticky bar so scrolled hero content never bleeds through */
         .ca-header {
             position: sticky;
             top: 0;
             z-index: 40;
-            background: color-mix(in oklab, var(--ca-paper) 82%, transparent);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            background-color: var(--paper);
+            padding-top: env(safe-area-inset-top);
             border-bottom: 1px solid var(--ca-line);
+        }
+        .ca-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            background: rgba(0, 0, 0, 0.42);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 200ms var(--ca-ease);
+        }
+        .ca-drawer-backdrop[data-open='true'] {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .ca-drawer {
+            position: fixed;
+            inset-block: 0;
+            left: 0;
+            z-index: 50;
+            width: 18rem;
+            max-width: 85vw;
+            height: 100dvh;
+            background: var(--card);
+            border-right: 1px solid var(--line);
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            transform: translate3d(-100%, 0, 0);
+            transition: transform 220ms var(--ca-ease);
+        }
+        .ca-drawer[data-open='true'] {
+            transform: translate3d(0, 0, 0);
+        }
+        @media (min-width: 768px) {
+            .ca-drawer-backdrop,
+            .ca-drawer { display: none !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ca-drawer-backdrop,
+            .ca-drawer { transition: none !important; }
         }
         .ca-nav-inner {
             height: 68px;
@@ -1146,17 +1190,27 @@
             </div>
         @endif
 
-        <!-- Sticky Translucent Navigation -->
+        <!-- Solid Sticky Navigation -->
         <header class="ca-header">
-            <div class="ca-wrap ca-nav-inner">
-                <a href="#top" class="ca-brand">
-                    @if ($logoUrl !== null)
-                        <img src="{{ $logoUrl }}" alt="{{ $logoAlt }}" class="w-9 h-9 rounded-full object-cover border border-line shrink-0">
-                    @else
-                        <span class="ca-brand-mark">{{ mb_strtoupper(mb_substr($venueTitle, 0, 1)) }}</span>
-                    @endif
-                    <span class="ca-brand-name">{{ $venueTitle }}</span>
-                </a>
+            <div class="ca-wrap h-14 md:h-16 flex items-center justify-between gap-2 whitespace-nowrap">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer"
+                        aria-label="Open navigation menu"
+                        class="inline-flex md:hidden items-center justify-center min-h-11 min-w-11 shrink-0 rounded-xl border border-line bg-card text-ink active:scale-95 transition-transform duration-150">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <a href="#top" class="inline-flex items-center gap-2 min-h-11 md:min-h-12 min-w-0">
+                        @if ($logoUrl !== null)
+                            <img src="{{ $logoUrl }}" alt="{{ $logoAlt }}" class="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover border border-line shrink-0">
+                        @else
+                            <span class="ca-brand-mark shrink-0">{{ mb_strtoupper(mb_substr($venueTitle, 0, 1)) }}</span>
+                        @endif
+                        <span class="ca-brand-name truncate max-w-[10.5rem] sm:max-w-none">{{ $venueTitle }}</span>
+                    </a>
+                </div>
 
                 <nav aria-label="Primary navigation" class="ca-nav-pills">
                     <a href="#amenities">Facilities</a>
@@ -1167,40 +1221,72 @@
                 </nav>
 
                 <div class="flex items-center gap-2 shrink-0">
-                    <a href="/book" class="ca-btn ca-btn-ball min-h-12">
+                    <a href="/book" class="md:hidden inline-flex items-center justify-center min-h-11 px-4 rounded-full bg-ball text-on-ball font-label text-label-md whitespace-nowrap active:scale-95 transition-transform duration-150">
+                        Book
+                    </a>
+                    <a href="/book" class="hidden md:inline-flex ca-btn ca-btn-ball min-h-12">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M13 2 4.5 13.5h6.25L9.5 22 19.5 10.5h-6.25L13 2Z" />
                         </svg>
                         <span>Book a Court</span>
                     </a>
-                    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu"
-                        aria-label="Open menu"
-                        class="inline-flex md:hidden items-center justify-center w-12 h-12 rounded-full border border-line bg-paper text-ink transition-[transform,border-color] duration-150 hover:border-court active:scale-95">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" data-icon-open>
-                            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
-                        </svg>
-                        <svg class="hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" data-icon-close>
-                            <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" />
-                        </svg>
-                    </button>
                 </div>
             </div>
-
-            <!-- Mobile Disclosure Navigation -->
-            <nav id="mobile-menu" class="md:hidden mobile-menu-panel border-t border-line/70" data-open="false" inert aria-label="Mobile navigation">
-                <div class="px-4 py-3">
-                    <ul class="space-y-1">
-                        <li><a href="#amenities" class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist">Facilities</a></li>
-                        <li><a href="#why" class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist">How It Works</a></li>
-                        <li><a href="#stories" class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist">Stories</a></li>
-                        <li><a href="#faq" class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist">FAQ</a></li>
-                        <li><a href="/open-play" class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist">Open Play</a></li>
-                        <li><a href="/find-booking" class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist">Find Booking</a></li>
-                        <li><a href="/venue" class="flex min-h-12 items-center rounded-md px-3 font-label text-label-lg text-ink hover:bg-mist">Venue Info</a></li>
-                    </ul>
-                </div>
-            </nav>
         </header>
+
+        <!-- Mobile Slide-Over Left Drawer (< md) -->
+        <div id="mobile-drawer-backdrop" class="ca-drawer-backdrop" data-open="false" aria-hidden="true"></div>
+        <aside id="mobile-drawer" class="ca-drawer" data-open="false" inert role="dialog" aria-modal="true" aria-label="Mobile navigation">
+            <div class="flex items-center justify-between gap-2 px-4 min-h-14 border-b border-line">
+                <a href="#top" class="inline-flex items-center gap-2 min-h-11 min-w-0">
+                    @if ($logoUrl !== null)
+                        <img src="{{ $logoUrl }}" alt="{{ $logoAlt }}" class="w-8 h-8 rounded-full object-cover border border-line shrink-0">
+                    @else
+                        <span class="ca-brand-mark shrink-0">{{ mb_strtoupper(mb_substr($venueTitle, 0, 1)) }}</span>
+                    @endif
+                    <span class="ca-brand-name truncate">{{ $venueTitle }}</span>
+                </a>
+                <button type="button" id="menu-close" aria-label="Close navigation menu"
+                    class="inline-flex items-center justify-center min-h-11 min-w-11 shrink-0 rounded-xl border border-line text-ink active:scale-95">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <nav aria-label="Mobile menu links" class="flex-1 overflow-y-auto overscroll-contain p-3 space-y-1.5">
+                <a href="/book" class="min-h-12 flex items-center justify-between rounded-xl bg-ball px-4 text-label-md font-bold text-on-ball">
+                    <span>Book a court</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+                <a href="/open-play" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-label-md font-semibold text-ink hover:bg-mist">
+                    <span>Open Play</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+                <a href="/find-booking" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-label-md font-semibold text-ink hover:bg-mist">
+                    <span>Find my booking</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+                <a href="/venue" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-label-md font-semibold text-ink hover:bg-mist">
+                    <span>Venue &amp; hours</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </nav>
+
+            <div class="mt-auto border-t border-line p-3">
+                @auth
+                    <a href="{{ route('customer.dashboard') }}" class="min-h-11 flex items-center justify-between rounded-xl px-3 text-label-md font-semibold text-ink-soft hover:text-ink">
+                        <span>Player Home</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="min-h-11 flex items-center justify-between rounded-xl px-3 text-label-md font-semibold text-ink-soft hover:text-ink">
+                        <span>Log in</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                @endauth
+            </div>
+        </aside>
 
         <main id="main-content" class="flex-1 flex flex-col">
 
@@ -1686,34 +1772,35 @@
 
             var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            /* ---------- Mobile menu disclosure ---------- */
+            /* ---------- Mobile slide-over left drawer ---------- */
             var menuToggle = document.getElementById('menu-toggle');
-            var mobileMenu = document.getElementById('mobile-menu');
+            var menuClose = document.getElementById('menu-close');
+            var mobileDrawer = document.getElementById('mobile-drawer');
+            var drawerBackdrop = document.getElementById('mobile-drawer-backdrop');
 
-            function isMenuOpen() {
-                return mobileMenu && mobileMenu.getAttribute('data-open') === 'true';
+            function isDrawerOpen() {
+                return mobileDrawer && mobileDrawer.getAttribute('data-open') === 'true';
             }
 
-            function setMenu(open) {
-                if (!menuToggle || !mobileMenu) { return; }
-                mobileMenu.setAttribute('data-open', String(open));
-                mobileMenu.inert = !open;
-                menuToggle.setAttribute('aria-expanded', String(open));
-                menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-                var openIcon = menuToggle.querySelector('[data-icon-open]');
-                var closeIcon = menuToggle.querySelector('[data-icon-close]');
-                if (openIcon) { openIcon.classList.toggle('hidden', open); }
-                if (closeIcon) { closeIcon.classList.toggle('hidden', !open); }
+            function setDrawer(open) {
+                if (!mobileDrawer) { return; }
+                mobileDrawer.setAttribute('data-open', String(open));
+                mobileDrawer.inert = !open;
+                if (drawerBackdrop) { drawerBackdrop.setAttribute('data-open', String(open)); }
+                if (menuToggle) { menuToggle.setAttribute('aria-expanded', String(open)); }
+                document.body.style.overflow = open ? 'hidden' : '';
             }
 
-            if (menuToggle && mobileMenu) {
-                menuToggle.addEventListener('click', function () { setMenu(!isMenuOpen()); });
-                mobileMenu.querySelectorAll('a').forEach(function (link) {
-                    link.addEventListener('click', function () { setMenu(false); });
+            if (menuToggle && mobileDrawer) {
+                menuToggle.addEventListener('click', function () { setDrawer(!isDrawerOpen()); });
+                if (menuClose) { menuClose.addEventListener('click', function () { setDrawer(false); menuToggle.focus(); }); }
+                if (drawerBackdrop) { drawerBackdrop.addEventListener('click', function () { setDrawer(false); }); }
+                mobileDrawer.querySelectorAll('a').forEach(function (link) {
+                    link.addEventListener('click', function () { setDrawer(false); });
                 });
                 document.addEventListener('keydown', function (event) {
-                    if (event.key === 'Escape' && isMenuOpen()) {
-                        setMenu(false);
+                    if (event.key === 'Escape' && isDrawerOpen()) {
+                        setDrawer(false);
                         menuToggle.focus();
                     }
                 });

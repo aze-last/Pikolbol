@@ -87,7 +87,7 @@
         @endif
 
         <header
-            class="border-b border-[var(--line)] bg-[var(--paper)]/92 backdrop-blur-md sticky top-0 z-40"
+            class="border-b border-[var(--line)] bg-[var(--paper)] sticky top-0 z-40"
             style="padding-top: env(safe-area-inset-top);"
         >
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between min-h-14 md:min-h-16 gap-2.5">

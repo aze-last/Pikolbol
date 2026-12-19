@@ -228,7 +228,7 @@ abstract class QaRaceTestCase extends TestCase
             fwrite($pipes[0], json_encode($plan, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
             fclose($pipes[0]);
 
-            $running[$index] = ['worker' => $plan['worker'], 'process' => $process, 'pipes' => $pipes];
+            $running[$index] = ['worker' => $plan['worker'], 'process' => $process, 'pipes' => $pipes, 'plan' => $plan];
         }
 
         $workers = [];
@@ -263,7 +263,7 @@ abstract class QaRaceTestCase extends TestCase
 
             $decoded['stderr'] = $stderr;
             $decoded['exit_code'] = $exitCode;
-            $decoded['plan'] = $plan;
+            $decoded['plan'] = $entry['plan'];
             $workers[$index] = $decoded;
         }
 
