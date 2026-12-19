@@ -36,15 +36,22 @@
             <img
                 src="{{ $heroImageUrl ?? asset('images/hero-court.webp') }}"
                 alt="Pickleball paddles and pickleballs on indoor court"
-                class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-50"
+                class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-75"
             >
+            {{-- Directional dark scrim guarantees WCAG AAA contrast over bright court photography on mobile & desktop --}}
             <div
-                class="pointer-events-none absolute inset-0 bg-gradient-to-br from-[var(--court)]/95 via-[var(--court)]/80 to-[var(--court-dark)]/90"
+                class="pointer-events-none absolute inset-0 sm:hidden"
+                style="background: linear-gradient(180deg, rgba(7, 17, 32, 0.88) 0%, rgba(7, 17, 32, 0.78) 55%, rgba(7, 17, 32, 0.90) 100%);"
+                aria-hidden="true"
+            ></div>
+            <div
+                class="pointer-events-none absolute inset-0 hidden sm:block"
+                style="background: linear-gradient(95deg, rgba(7, 17, 32, 0.92) 0%, rgba(7, 17, 32, 0.82) 52%, rgba(7, 17, 32, 0.48) 100%), linear-gradient(0deg, rgba(7, 17, 32, 0.55) 0%, transparent 50%);"
                 aria-hidden="true"
             ></div>
             {{-- Signature architectural kitchen-line court overlay --}}
             <svg
-                class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12] mix-blend-screen"
+                class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.10] mix-blend-screen"
                 viewBox="0 0 1000 320"
                 fill="none"
                 preserveAspectRatio="xMidYMid slice"
@@ -60,13 +67,13 @@
 
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-w-0">
                 <div class="space-y-2 min-w-0">
-                    <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
+                    <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/25 bg-black/35 backdrop-blur-md px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
                         <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--ball)] opacity-60 motion-reduce:hidden"></span>
                             <span class="relative inline-flex h-2 w-2 rounded-full bg-[var(--ball)]"></span>
                         </span>
                         <span>Laro tayo!</span>
-                        <span aria-hidden="true" class="text-white/40">&bull;</span>
+                        <span aria-hidden="true" class="text-white/50">&bull;</span>
                         @if ($tablesReady && $totalCourts > 0)
                             @php $courtsFree = max(0, $totalCourts - $courtsInUse); @endphp
                             <span class="tabular-nums font-mono">{{ $courtsFree }} of {{ $totalCourts }} courts free</span>
@@ -75,11 +82,17 @@
                         @endif
                     </div>
 
-                    <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-[-0.03em] leading-[1.05] text-white break-words text-balance">
+                    <h1
+                        class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-[-0.03em] leading-[1.06] text-white break-words text-balance"
+                        style="text-shadow: 0 2px 14px rgba(7, 17, 32, 0.55);"
+                    >
                         {{ $headline }}
                     </h1>
 
-                    <p class="text-xs sm:text-sm text-white/85 leading-snug max-w-xl">
+                    <p
+                        class="text-xs sm:text-sm text-white/95 leading-snug max-w-xl"
+                        style="text-shadow: 0 1px 8px rgba(7, 17, 32, 0.55);"
+                    >
                         @if ($tablesReady && $firstAvailable !== null)
                             Fastest opening:
                             <strong class="font-bold text-[var(--ball)] tabular-nums">{{ \Carbon\CarbonImmutable::parse($firstAvailable['start_at_manila'])->format('D g:i A') }}</strong>
@@ -241,7 +254,7 @@
                             <p class="text-sm text-[var(--ink-soft)] max-w-sm mx-auto">Try switching court preference to Any or tap another day above to jump straight in.</p>
                         </div>
                     @else
-                        <div class="space-y-3.5">
+                        <div class="space-y-6">
                             @foreach (['morning' => 'Morning', 'afternoon' => 'Afternoon', 'evening' => 'Evening'] as $periodKey => $periodTitle)
                                 @if ($periods[$periodKey] !== [])
                                     <div class="rounded-3xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-3.5 shadow-[0_4px_18px_-14px_rgba(11,25,44,0.14)]">

@@ -146,24 +146,31 @@
                 ]"
                 class="fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-72 max-w-[85vw] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--card)] transition-transform duration-200 ease-[var(--ease-drawer)] md:sticky md:top-0"
             >
-                <div class="flex items-center justify-between border-b border-[var(--line)] px-4 min-h-16">
-                    <a href="{{ route('front-desk') }}" class="min-h-11 flex items-center gap-2.5 min-w-0" :class="railCollapsed ? 'md:justify-center md:w-full' : ''">
-                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] font-[family-name:var(--font-display)] text-sm font-extrabold">{{ mb_strtoupper(mb_substr($brandTitle, 0, 1)) }}</span>
+                <div
+                    class="flex items-center justify-between border-b border-[var(--line)] min-h-16"
+                    :class="railCollapsed ? 'px-4 md:px-2 md:justify-center' : 'px-4'"
+                >
+                    <a
+                        href="{{ route('front-desk') }}"
+                        class="min-h-11 flex items-center gap-2.5 min-w-0"
+                        :class="railCollapsed ? 'md:justify-center md:w-11 md:gap-0' : ''"
+                    >
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] font-[family-name:var(--font-display)] text-sm font-extrabold">{{ mb_strtoupper(mb_substr($brandTitle, 0, 1)) }}</span>
                         <span class="font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[var(--ink)] truncate" :class="railCollapsed ? 'md:hidden' : ''">{{ $brandTitle }}</span>
                     </a>
                     <button
                         type="button"
                         @click="drawerOpen = false"
-                        class="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-[var(--ink)] sm:hover:bg-[var(--paper)]"
+                        class="md:hidden h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-xl text-[var(--ink)] sm:hover:bg-[var(--paper)]"
                         aria-label="Close navigation"
                     >
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                     </button>
                     <button
                         type="button"
-                        @click="railCollapsed = !railCollapsed"
-                        class="hidden md:inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--ink-soft)] sm:hover:bg-[var(--paper)]"
-                        :class="railCollapsed ? 'md:hidden' : ''"
+                        @click="railCollapsed = true"
+                        x-show="!railCollapsed"
+                        class="hidden md:inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--ink-soft)] sm:hover:bg-[var(--paper)]"
                         aria-label="Collapse sidebar"
                         title="Collapse sidebar"
                     >
@@ -174,13 +181,12 @@
                     </button>
                 </div>
 
-                @if (auth()->user()?->isAdmin())
+                <!-- Collapsed Expand Toggle (desktop only, available to both Admin and Staff) -->
+                <div x-show="railCollapsed" x-cloak class="hidden md:flex justify-center pt-2.5 pb-1">
                     <button
                         type="button"
                         @click="railCollapsed = false"
-                        x-show="railCollapsed"
-                        x-cloak
-                        class="hidden md:flex mx-auto mt-2 min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--ink-soft)] sm:hover:bg-[var(--paper)]"
+                        class="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--paper)] text-[var(--ink-soft)] sm:hover:border-[var(--court)] sm:hover:text-[var(--ink)]"
                         aria-label="Expand sidebar"
                         title="Expand sidebar"
                     >
@@ -190,15 +196,19 @@
                             <line x1="4" y1="18" x2="20" y2="18" />
                         </svg>
                     </button>
-                @endif
+                </div>
 
                 <!-- Workspace Toggle -->
-                <div class="p-3 border-b border-[var(--line)]">
-                    <div class="flex gap-1.5 rounded-full bg-[var(--mist)] p-1 border border-[var(--line)]" :class="railCollapsed ? 'md:flex-col md:rounded-2xl' : ''">
+                <div class="border-b border-[var(--line)]" :class="railCollapsed ? 'p-3 md:px-2.5 md:py-2.5' : 'p-3'">
+                    <div
+                        class="flex gap-1.5 rounded-full bg-[var(--mist)] p-1 border border-[var(--line)]"
+                        :class="railCollapsed ? 'md:flex-col md:items-stretch md:rounded-2xl md:gap-1' : ''"
+                    >
                         <a
                             href="{{ route('front-desk') }}"
                             title="Front Desk workspace"
-                            class="flex-1 min-h-11 inline-flex items-center justify-center rounded-full px-2.5 text-xs font-bold transition-colors duration-150 {{ $isFrontDeskArea ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink-soft)] sm:hover:text-[var(--ink)]' }}"
+                            :class="railCollapsed ? 'md:flex-none md:h-11 md:w-full md:px-0 md:rounded-xl' : 'flex-1 px-2.5 rounded-full'"
+                            class="min-h-11 inline-flex items-center justify-center text-xs font-bold transition-colors duration-150 {{ $isFrontDeskArea ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink-soft)] sm:hover:text-[var(--ink)]' }}"
                         >
                             <span :class="railCollapsed ? 'md:hidden' : ''">Front Desk</span>
                             <span class="hidden" :class="railCollapsed ? 'md:inline' : ''">FD</span>
@@ -207,7 +217,8 @@
                             <a
                                 href="{{ route('admin.dashboard') }}"
                                 title="Admin workspace"
-                                class="flex-1 min-h-11 inline-flex items-center justify-center rounded-full px-2.5 text-xs font-bold transition-colors duration-150 {{ $isAdminArea ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink-soft)] sm:hover:text-[var(--ink)]' }}"
+                                :class="railCollapsed ? 'md:flex-none md:h-11 md:w-full md:px-0 md:rounded-xl' : 'flex-1 px-2.5 rounded-full'"
+                                class="min-h-11 inline-flex items-center justify-center text-xs font-bold transition-colors duration-150 {{ $isAdminArea ? 'bg-[var(--court)] text-white shadow-xs' : 'text-[var(--ink-soft)] sm:hover:text-[var(--ink)]' }}"
                             >
                                 <span :class="railCollapsed ? 'md:hidden' : ''">Admin</span>
                                 <span class="hidden" :class="railCollapsed ? 'md:inline' : ''">AD</span>
@@ -258,15 +269,52 @@
                     @endif
                 </nav>
 
-                <div class="border-t border-[var(--line)] p-3 space-y-1.5" :class="railCollapsed ? 'md:hidden' : ''">
-                    <a href="{{ route('admin.profile') }}" class="min-h-11 flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)] {{ request()->routeIs('admin.profile') ? 'border-[var(--court)] bg-[var(--mist)]' : '' }}">
-                        <span>My Profile</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                    <a href="{{ route('home') }}" class="min-h-11 flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)]">
-                        <span>View player site</span>
-                        <span aria-hidden="true">&nearr;</span>
-                    </a>
+                <div class="border-t border-[var(--line)] p-3 space-y-2">
+                    <div class="flex items-center gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-2.5 py-2" :class="railCollapsed ? 'md:justify-center md:px-0 md:border-0 md:bg-transparent md:py-0' : ''">
+                        <a
+                            href="{{ route('admin.profile') }}"
+                            title="My Profile"
+                            aria-label="My Profile"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-xs font-bold overflow-hidden ring-1 ring-black/5"
+                        >
+                            @if (auth()->user()?->avatarUrl())
+                                <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="h-9 w-9 rounded-full object-cover">
+                            @else
+                                {{ mb_strtoupper(mb_substr((string) auth()->user()?->name, 0, 1)) }}
+                            @endif
+                        </a>
+                        <div class="min-w-0 flex-1" :class="railCollapsed ? 'md:hidden' : ''">
+                            <p class="text-xs font-bold text-[var(--ink)] truncate">{{ auth()->user()?->name }}</p>
+                            <p class="text-[11px] font-medium text-[var(--ink-soft)] truncate">
+                                {{ auth()->user()?->isAdmin() ? 'Admin' : 'Staff' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5" :class="railCollapsed ? 'md:hidden' : ''">
+                        <a href="{{ route('admin.profile') }}" class="min-h-11 flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)] {{ request()->routeIs('admin.profile') ? 'border-[var(--court)] bg-[var(--mist)]' : '' }}">
+                            <span>My Profile</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a href="{{ route('home') }}" class="min-h-11 flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)]">
+                            <span>View player site</span>
+                            <span aria-hidden="true">&nearr;</span>
+                        </a>
+                    </div>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button
+                            type="submit"
+                            aria-label="Log out"
+                            title="Log out"
+                            :class="railCollapsed ? 'md:justify-center md:px-0' : 'justify-between px-3'"
+                            class="min-h-11 w-full flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--clay)] sm:hover:text-[var(--clay-ink)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
+                        >
+                            <span :class="railCollapsed ? 'md:hidden' : ''">Log out</span>
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
+                        </button>
+                    </form>
                 </div>
             </aside>
 
@@ -276,9 +324,9 @@
                     class="sticky top-0 z-30 border-b border-[var(--line)] chrome-translucent px-3 py-2 sm:px-5"
                     style="padding-top: max(0.5rem, env(safe-area-inset-top));"
                 >
-                    <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between min-w-0">
-                        <div class="flex items-center justify-between gap-2 min-w-0">
-                            <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4 min-w-0 w-full">
+                        <div class="flex flex-1 items-center justify-between gap-2 sm:gap-4 min-w-0">
+                            <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                                 <button
                                     type="button"
                                     @click="drawerOpen = !drawerOpen"
@@ -294,7 +342,7 @@
                                     </svg>
                                 </button>
 
-                                <span class="md:hidden font-[family-name:var(--font-display)] text-base font-extrabold tracking-tight text-[var(--ink)] truncate">
+                                <span class="md:hidden font-[family-name:var(--font-display)] text-sm font-extrabold tracking-tight text-[var(--ink)] truncate min-w-0">
                                     {{ $brandTitle }}
                                 </span>
 
@@ -326,18 +374,14 @@
                                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
                                         </button>
                                     </div>
-                                @else
-                                    <span class="hidden md:inline-flex items-center text-sm font-bold text-[var(--ink-soft)]">
-                                        {{ $brandTitle }} Admin
-                                    </span>
                                 @endif
                             </div>
 
-                            <div class="flex items-center gap-1.5 shrink-0 lg:order-3">
+                            <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 shrink-0 lg:order-3">
                                 <button
                                     type="button"
                                     @click="triggerCalendarNav('new-booking')"
-                                    class="min-h-11 px-3.5 sm:px-4 rounded-full bg-[var(--court)] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150"
+                                    class="min-h-11 px-3 sm:px-4 rounded-full bg-[var(--court)] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap sm:hover:bg-[var(--court-dark)] active:scale-[0.97] transition-[transform,background-color] duration-150 shrink-0"
                                 >
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                                     <span class="hidden sm:inline">New booking</span>
@@ -345,7 +389,7 @@
                                 </button>
                                 <a
                                     href="{{ route('front-desk.payments') }}"
-                                    class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)] sm:hover:bg-[var(--paper)] active:scale-95 transition-[transform,background-color] duration-150"
+                                    class="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink)] sm:hover:bg-[var(--paper)] active:scale-95 transition-[transform,background-color] duration-150"
                                     aria-label="Payments queue"
                                     title="Payments queue"
                                 >
@@ -354,33 +398,6 @@
                                         <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                                     </svg>
                                 </a>
-                                <a
-                                    href="{{ route('admin.profile') }}"
-                                    class="min-h-11 min-w-11 px-2.5 rounded-xl border border-[var(--line)] text-xs font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-2 sm:hover:bg-[var(--paper)]"
-                                    aria-label="My Profile"
-                                    title="My Profile"
-                                >
-                                    @if (auth()->user()?->avatarUrl())
-                                        <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="h-6 w-6 rounded-full object-cover">
-                                    @else
-                                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--court)] text-[var(--ball)] text-[11px] font-bold">
-                                            {{ mb_strtoupper(mb_substr((string) auth()->user()?->name, 0, 1)) }}
-                                        </span>
-                                    @endif
-                                    <span class="hidden xl:inline max-w-[8rem] truncate">{{ auth()->user()?->name }}</span>
-                                </a>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button
-                                        type="submit"
-                                        class="min-h-11 min-w-11 sm:px-3 rounded-xl border border-[var(--line)] text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center sm:hover:bg-[var(--paper)]"
-                                        aria-label="Log out"
-                                        title="Log out"
-                                    >
-                                        <svg class="h-4 w-4 shrink-0 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
-                                        <span class="hidden sm:inline">Log out</span>
-                                    </button>
-                                </form>
                             </div>
                         </div>
 

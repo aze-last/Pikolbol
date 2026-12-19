@@ -30,21 +30,15 @@
             </div>
         </div>
 
-        {{-- Compact Quick-Links Row --}}
-        <nav aria-label="Admin quick links" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--line)]">
+        {{-- Compact Quick-Links Row (most-used shortcuts; full directory lives in sidebar) --}}
+        <nav aria-label="Admin quick links" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-[var(--line)]">
             @foreach ([
                 ['route' => 'admin.courts', 'label' => 'Courts'],
-                ['route' => 'admin.hours', 'label' => 'Hours'],
                 ['route' => 'admin.pricing', 'label' => 'Pricing'],
-                ['route' => 'admin.rentals', 'label' => 'Rentals'],
-                ['route' => 'admin.settings', 'label' => 'Settings'],
-                ['route' => 'admin.staff', 'label' => 'Staff'],
                 ['route' => 'admin.reports', 'label' => 'Reports'],
-                ['route' => 'admin.audit-log', 'label' => 'Audit Log'],
-                ['route' => 'admin.branding', 'label' => 'Branding'],
-                ['route' => 'admin.profile', 'label' => 'My Profile'],
+                ['route' => 'admin.settings', 'label' => 'Settings'],
             ] as $ql)
-                <a href="{{ route($ql['route']) }}" class="min-h-11 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--paper)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--court)]">
+                <a href="{{ route($ql['route']) }}" class="min-h-11 shrink-0 inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--paper)] px-3.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--court)] whitespace-nowrap">
                     {{ $ql['label'] }}
                 </a>
             @endforeach

@@ -11,20 +11,65 @@
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
             <a
-                href="{{ $directionsUrl }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--ball)] px-5 text-sm font-extrabold text-[var(--ink)]"
-            >
-                Get directions
-            </a>
-            <a
                 href="{{ route('customer.book') }}"
-                class="min-h-12 inline-flex items-center justify-center rounded-full border border-white/30 px-5 text-sm font-bold text-white"
+                class="min-h-12 inline-flex items-center justify-center rounded-full bg-[var(--ball)] px-5 text-sm font-extrabold text-[var(--ink)]"
             >
                 Book now
             </a>
+            <a
+                href="{{ $directionsUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="min-h-12 inline-flex items-center justify-center rounded-full border border-white/30 px-5 text-sm font-bold text-white"
+            >
+                Get directions
+            </a>
         </div>
+    </section>
+
+    <section aria-labelledby="venue-map-heading" class="rounded-2xl border border-[var(--line)] bg-[var(--card)] overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+                <h2 id="venue-map-heading" class="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">Location map</h2>
+                <p class="text-xs text-[var(--ink-soft)] truncate">
+                    {{ $venueAddress !== '' ? $venueAddress : 'Exact coordinates not configured yet' }}
+                </p>
+            </div>
+            <a
+                href="{{ $directionsUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="min-h-11 shrink-0 inline-flex items-center justify-center rounded-full border border-[var(--line-strong)] bg-[var(--paper)] px-4 text-xs font-bold text-[var(--ink)] sm:hover:border-[var(--court)]"
+            >
+                Get directions &nearr;
+            </a>
+        </div>
+
+        @if ($mapEmbedUrl !== null)
+            <div class="relative w-full aspect-[16/9] min-h-[260px] bg-[var(--mist)]">
+                <iframe
+                    src="{{ $mapEmbedUrl }}"
+                    title="Map showing {{ $venueName }}"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    class="w-full h-full border-0"
+                    allowfullscreen
+                ></iframe>
+            </div>
+        @else
+            <div class="min-h-[200px] bg-[var(--mist)] p-6 flex flex-col items-center justify-center text-center gap-2">
+                <p class="text-sm font-bold text-[var(--ink)]">Map pin unavailable</p>
+                <p class="text-xs text-[var(--ink-soft)] max-w-sm">Configure venue coordinates or an address in Admin Settings to display an embedded map here.</p>
+                <a
+                    href="{{ $directionsUrl }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-1 min-h-11 inline-flex items-center justify-center rounded-full border border-[var(--court)] bg-white px-4 text-xs font-bold text-[var(--court)]"
+                >
+                    Open in Google Maps
+                </a>
+            </div>
+        @endif
     </section>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

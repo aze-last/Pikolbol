@@ -21,7 +21,50 @@ class VenueInfo extends Component
         $branding = $siteSettings->all();
         $venueName = $siteSettings->venueName();
         $venueAddress = (string) (($branding['address'] ?? '') !== '' ? $branding['address'] : $settings->get('venue_address', ''));
-        $directionsUrl = 'https://www.google.com/maps/search/?api=1&query='.urlencode(trim($venueName.' '.$venueAddress));
+        $rawLat = trim((string) $settings->get('venue_latitude', ''));
+        $rawLng = trim((string) $settings->get('venue_longitude', ''));
+
+        $latitude = null;
+        $longitude = null;
+        if (is_numeric($rawLat) && is_numeric($rawLng)) {
+            $latFloat = (float) $rawLat;
+            $lngFloat = (float) $rawLng;
+            if ($latFloat >= -90.0 && $latFloat <= 90.0 && $lngFloat >= -180.0 && $lngFloat <= 180.0) {
+                $latitude = $latFloat;
+                $longitude = $lngFloat;
+            }
+        }
+
+        $hasCoordinates = $latitude !== null && $longitude !== null;
+        $mapEmbedUrl = null;
+        $mapProvider = null;
+
+        if ($hasCoordinates) {
+            $deltaLat = 0.006;
+            $deltaLng = 0.008;
+            $west = $longitude - $deltaLng;
+            $south = $latitude - $deltaLat;
+            $east = $longitude + $deltaLng;
+            $north = $latitude + $deltaLat;
+            $mapEmbedUrl = sprintf(
+                'https://www.openstreetmap.org/export/embed.html?bbox=%.6F%%2C%.6F%%2C%.6F%%2C%.6F&layer=mapnik&marker=%.6F%%2C%.6F',
+                $west,
+                $south,
+                $east,
+                $north,
+                $latitude,
+                $longitude
+            );
+            $mapProvider = 'openstreetmap';
+            $directionsUrl = 'https://www.google.com/maps/search/?api=1&query='.urlencode(sprintf('%.6F,%.6F', $latitude, $longitude));
+        } else {
+            $searchQuery = trim($venueName.' '.$venueAddress);
+            $directionsUrl = 'https://www.google.com/maps/search/?api=1&query='.urlencode($searchQuery);
+            if ($searchQuery !== '') {
+                $mapEmbedUrl = 'https://maps.google.com/maps?q='.urlencode($searchQuery).'&t=&z=15&ie=UTF8&iwloc=&output=embed';
+                $mapProvider = 'address_fallback';
+            }
+        }
 
         $hours = OperatingHour::query()
             ->orderBy('day_of_week')
@@ -57,6 +100,9 @@ class VenueInfo extends Component
             'venueAddress' => $venueAddress,
             'venueContact' => (string) $settings->get('venue_contact', ''),
             'directionsUrl' => $directionsUrl,
+            'mapEmbedUrl' => $mapEmbedUrl,
+            'mapProvider' => $mapProvider,
+            'hasCoordinates' => $hasCoordinates,
             'paymentInstructions' => (string) $settings->get('payment_instructions', ''),
             'cancellationPolicy' => (string) $settings->get('cancellation_policy_text', ''),
             'houseRules' => $houseRulesText,

@@ -15,6 +15,9 @@
     --court-dark: #13294B;
     --ball: #D6F23A;
     --ball-tint: #F4FAD0;
+    --active: #16A34A;
+    --active-ink: #166534;
+    --active-tint: #DCFCE7;
     --sky: #3BA3E6;
     --sky-ink: #0C5F96;
     --sky-tint: #E7F2FF;
@@ -43,6 +46,9 @@
     --color-court-dark: var(--court-dark);
     --color-ball: var(--ball);
     --color-ball-tint: var(--ball-tint);
+    --color-active: var(--active);
+    --color-active-ink: var(--active-ink);
+    --color-active-tint: var(--active-tint);
     --color-sky: var(--sky);
     --color-sky-ink: var(--sky-ink);
     --color-sky-tint: var(--sky-tint);

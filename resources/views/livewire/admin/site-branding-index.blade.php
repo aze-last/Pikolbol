@@ -144,7 +144,22 @@
 
             {{-- Colors & Media --}}
             <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 space-y-4">
-                <h2 class="text-base font-semibold text-[var(--ink)]">Colors &amp; Visual Assets</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-semibold text-[var(--ink)]">Colors &amp; Visual Assets</h2>
+                        <p class="text-xs text-[var(--ink-soft)]">Default: <span class="font-mono font-semibold text-[var(--ink)]">#0B192C</span> primary &bull; <span class="font-mono font-semibold text-[var(--ink)]">#D6F23A</span> accent</p>
+                    </div>
+                    <button
+                        type="button"
+                        wire:click="resetColorsToDefault"
+                        wire:loading.attr="disabled"
+                        wire:target="resetColorsToDefault"
+                        class="min-h-11 inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper)] px-4 text-xs font-bold text-[var(--ink)] hover:border-[var(--court)] disabled:opacity-60"
+                    >
+                        <span wire:loading.remove wire:target="resetColorsToDefault">Reset to defaults</span>
+                        <span wire:loading wire:target="resetColorsToDefault">Resetting...</span>
+                    </button>
+                </div>
 
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>

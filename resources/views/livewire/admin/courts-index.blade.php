@@ -16,9 +16,16 @@
     </div>
 
     <section class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
-        <h2 class="text-base font-bold text-[var(--ink)]">
-            {{ $editingId ? 'Edit Court' : 'Create Court' }}
-        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-[var(--ink)]">
+                {{ $editingId ? 'Edit Court' : 'Create Court' }}
+            </h2>
+            @php $formActive = filter_var($is_active, FILTER_VALIDATE_BOOLEAN); @endphp
+            <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $formActive ? 'border-[var(--active)]/35 bg-[var(--active-tint)] text-[var(--active-ink)]' : 'border-[var(--clay)]/35 bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
+                <span class="h-1.5 w-1.5 rounded-full {{ $formActive ? 'bg-[var(--active)]' : 'bg-[var(--clay-ink)]' }}" aria-hidden="true"></span>
+                {{ $formActive ? 'Active' : 'Inactive' }}
+            </span>
+        </div>
 
         <form wire:submit="save" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <input type="hidden" wire:model="editingId" />
@@ -95,7 +102,8 @@
                             {{ ucfirst($court->type->value) }}{{ $court->surface ? ' · '.$court->surface : '' }} · Order {{ $court->sort_order }}
                         </p>
                     </div>
-                    <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $court->is_active ? 'bg-[var(--court)]/15 text-[var(--court-dark)]' : 'bg-[var(--clay)]/15 text-[var(--clay-ink)]' }}">
+                    <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $court->is_active ? 'border-[var(--active)]/35 bg-[var(--active-tint)] text-[var(--active-ink)]' : 'border-[var(--clay)]/35 bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
+                        <span class="h-1.5 w-1.5 rounded-full {{ $court->is_active ? 'bg-[var(--active)]' : 'bg-[var(--clay-ink)]' }}" aria-hidden="true"></span>
                         {{ $court->is_active ? 'Active' : 'Inactive' }}
                     </span>
                 </div>
@@ -132,7 +140,8 @@
                         <td class="px-4 py-3 text-[var(--ink-soft)]">{{ $court->surface ?? '—' }}</td>
                         <td class="px-4 py-3 tabular-nums text-[var(--ink)]">{{ $court->sort_order }}</td>
                         <td class="px-4 py-3">
-                            <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $court->is_active ? 'bg-[var(--court)]/15 text-[var(--court-dark)]' : 'bg-[var(--clay)]/15 text-[var(--clay-ink)]' }}">
+                            <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $court->is_active ? 'border-[var(--active)]/35 bg-[var(--active-tint)] text-[var(--active-ink)]' : 'border-[var(--clay)]/35 bg-[var(--clay-tint)] text-[var(--clay-ink)]' }}">
+                                <span class="h-1.5 w-1.5 rounded-full {{ $court->is_active ? 'bg-[var(--active)]' : 'bg-[var(--clay-ink)]' }}" aria-hidden="true"></span>
                                 {{ $court->is_active ? 'Active' : 'Inactive' }}
                             </span>
                         </td>

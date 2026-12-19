@@ -82,6 +82,24 @@ class SiteBrandingIndex extends Component
         $this->currentFaviconPath = $all['favicon_path'];
     }
 
+    public function resetColorsToDefault(SiteSettingService $siteSettings): void
+    {
+        $this->authorizeAdmin();
+
+        $defaults = SiteSettingService::defaults();
+        $this->primaryColor = $defaults['primary_color'];
+        $this->accentColor = $defaults['accent_color'];
+
+        $siteSettings->updateMany([
+            'primary_color' => $this->primaryColor,
+            'accent_color' => $this->accentColor,
+        ], auth()->user());
+
+        $this->resetValidation(['primaryColor', 'accentColor']);
+        $this->dispatch('branding-saved');
+        session()->flash('branding_saved', "Brand colors reset to defaults ({$this->primaryColor} / {$this->accentColor}).");
+    }
+
     public function removeLogo(SiteSettingService $siteSettings, MediaImageService $media): void
     {
         $this->authorizeAdmin();
