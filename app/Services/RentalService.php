@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\BookingRentalStatus;
+use App\Enums\BookingStatus;
 use App\Exceptions\RentalRuleException;
 use App\Models\Booking;
 use App\Models\BookingRental;
@@ -112,6 +113,14 @@ class RentalService
                 throw new RentalRuleException('Cannot attach rentals to a cancelled or expired booking.');
             }
 
+            if (
+                $lockedBooking->status === BookingStatus::PendingPayment
+                && $lockedBooking->hold_expires_at !== null
+                && CarbonImmutable::instance($lockedBooking->hold_expires_at)->utc()->lte(CarbonImmutable::now('UTC'))
+            ) {
+                throw new RentalRuleException('Booking hold has expired; gear can no longer be attached.');
+            }
+
             $this->assertStockAvailable($lockedItem, $qty, $startUtc, $resolvedDueUtc);
 
             $priceCentavos = $this->calculatePriceCentavos($lockedItem, $qty, $startUtc, $resolvedDueUtc);
@@ -162,25 +171,34 @@ class RentalService
         }
 
         $nowUtc = $now !== null ? CarbonImmutable::instance($now)->utc() : CarbonImmutable::now('UTC');
-        $bookingStartUtc = CarbonImmutable::instance($booking->start_at)->utc();
-        $bookingEndUtc = CarbonImmutable::instance($booking->end_at)->utc();
-
-        if ($nowUtc->gte($bookingEndUtc)) {
-            throw new RentalRuleException('Booking has already ended; gear can no longer be added.');
-        }
-
         $mode = (string) $this->settings->get('rental_addon_pricing_mode', 'remaining');
-        $chargeStartUtc = ($mode === 'full' || $nowUtc->lt($bookingStartUtc))
-            ? $bookingStartUtc
-            : $nowUtc;
 
-        return DB::transaction(function () use ($item, $booking, $qty, $actor, $nowUtc, $chargeStartUtc, $bookingEndUtc): BookingRental {
+        return DB::transaction(function () use ($item, $booking, $qty, $actor, $nowUtc, $mode): BookingRental {
             $lockedItem = RentalItem::query()->lockForUpdate()->findOrFail($item->id);
             $lockedBooking = Booking::query()->lockForUpdate()->findOrFail($booking->id);
 
             if (! $lockedBooking->status->holdsSlots()) {
                 throw new RentalRuleException('Cannot add gear to a cancelled or expired booking.');
             }
+
+            $bookingStartUtc = CarbonImmutable::instance($lockedBooking->start_at)->utc();
+            $bookingEndUtc = CarbonImmutable::instance($lockedBooking->end_at)->utc();
+
+            if ($nowUtc->gte($bookingEndUtc)) {
+                throw new RentalRuleException('Booking has already ended; gear can no longer be added.');
+            }
+
+            if (
+                $lockedBooking->status === BookingStatus::PendingPayment
+                && $lockedBooking->hold_expires_at !== null
+                && CarbonImmutable::instance($lockedBooking->hold_expires_at)->utc()->lte($nowUtc)
+            ) {
+                throw new RentalRuleException('Booking hold has expired; gear can no longer be added.');
+            }
+
+            $chargeStartUtc = ($mode === 'full' || $nowUtc->lt($bookingStartUtc))
+                ? $bookingStartUtc
+                : $nowUtc;
 
             $this->assertStockAvailable($lockedItem, $qty, $chargeStartUtc, $bookingEndUtc);
 

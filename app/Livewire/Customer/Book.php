@@ -656,6 +656,25 @@ class Book extends Component
             }
         }
 
+        if (
+            $this->showConfirmSheet
+            && $selectedSlot === null
+            && $this->conflictError === ''
+            && $this->selectedStartAt !== ''
+        ) {
+            $this->conflictError = 'That time is no longer available — pick a nearby time below.';
+            try {
+                $this->nearestAlternatives = $availability->nearestAlternatives(
+                    CarbonImmutable::parse($this->selectedStartAt)->utc(),
+                    $this->durationMinutes,
+                    $preferenceEnum,
+                    4
+                );
+            } catch (\Throwable) {
+                $this->nearestAlternatives = [];
+            }
+        }
+
         $activeRentalModels = RentalItem::query()
             ->where('is_active', true)
             ->orderBy('name')

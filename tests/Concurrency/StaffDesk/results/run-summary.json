@@ -1,0 +1,36 @@
+{
+    "Tests\\Concurrency\\StaffDesk\\LifecycleRaceTest::L1_cancel_vs_checkIn": {
+        "branch": "A_single_winner",
+        "status": "PASS",
+        "iterations_run": 1
+    },
+    "Tests\\Concurrency\\StaffDesk\\AutoAssignBufferRaceTest::L6_auto_assign_exhaustion": {
+        "status": "PASS",
+        "iterations_run": 1
+    },
+    "Tests\\Concurrency\\StaffDesk\\AutoAssignBufferRaceTest::L7_buffer_lock_race": {
+        "status": "PASS",
+        "iterations_run": 1
+    },
+    "Tests\\Concurrency\\StaffDesk\\AutoAssignBufferRaceTest::L8_same_slot_orphan_check": {
+        "status": "PASS",
+        "iterations_run": 1
+    },
+    "Tests\\Concurrency\\StaffDesk\\LifecycleRaceTest::L2_markNoShow_vs_checkIn": {
+        "status": "PASS",
+        "iterations_run": 1
+    },
+    "Tests\\Concurrency\\StaffDesk\\LifecycleRaceTest::L3_expireHold_vs_extend": {
+        "status": "PASS",
+        "branch": "A_expire_won",
+        "iterations_run": 1
+    },
+    "Tests\\Concurrency\\StaffDesk\\LifecycleRaceTest::L4_expireHold_vs_checkIn": {
+        "status": "PASS",
+        "iterations_run": 1
+    },
+    "Tests\\Concurrency\\StaffDesk\\LifecycleRaceTest::L5_rollback_vs_clean_hold_mail": {
+        "status": "PASS",
+        "iterations_run": 1
+    }
+}

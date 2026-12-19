@@ -612,12 +612,17 @@
 
                                 <button
                                     type="submit"
+                                    @disabled($selectedSlot === null)
                                     wire:loading.attr="disabled"
                                     wire:target="holdCourt"
-                                    class="min-h-12 w-full rounded-full bg-[var(--ball)] px-6 text-base font-extrabold text-[var(--on-ball)] shadow-[0_10px_24px_-10px_rgba(214,242,58,0.85)] sm:hover:opacity-90 disabled:opacity-60 active:scale-[0.97] transition-[transform,opacity] duration-150 ease-[var(--ease-out)]"
+                                    class="min-h-12 w-full rounded-full bg-[var(--ball)] px-6 text-base font-extrabold text-[var(--on-ball)] shadow-[0_10px_24px_-10px_rgba(214,242,58,0.85)] sm:hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.97] transition-[transform,opacity] duration-150 ease-[var(--ease-out)]"
                                 >
-                                    <span wire:loading.remove wire:target="holdCourt">Hold my court ({{ $holdMinutes }} min)</span>
-                                    <span wire:loading wire:target="holdCourt">Holding your court...</span>
+                                    @if ($selectedSlot === null)
+                                        <span>Pick an available time above</span>
+                                    @else
+                                        <span wire:loading.remove wire:target="holdCourt">Hold my court ({{ $holdMinutes }} min)</span>
+                                        <span wire:loading wire:target="holdCourt">Holding your court...</span>
+                                    @endif
                                 </button>
                             </form>
                         </div>

@@ -122,11 +122,17 @@ class BookingService
                     'slot_start' => $slotStart,
                 ]);
             } catch (QueryException $e) {
-                if (
-                    in_array((string) $e->getCode(), ['23000', '23505', '19'], true)
-                    || str_contains(strtolower($e->getMessage()), 'unique')
-                    || str_contains(strtolower($e->getMessage()), 'duplicate')
-                ) {
+                $sqlState = (string) $e->getCode();
+                $driverCode = (int) ($e->errorInfo[1] ?? 0);
+                $message = strtolower($e->getMessage());
+                $isDuplicateKey = $driverCode === 1062
+                    || $driverCode === 19
+                    || $sqlState === '23505'
+                    || $sqlState === '19'
+                    || str_contains($message, 'unique constraint')
+                    || str_contains($message, 'duplicate entry');
+
+                if ($isDuplicateKey) {
                     throw new SlotConflictException('Requested court slots are already occupied');
                 }
                 throw $e;
@@ -328,26 +334,6 @@ class BookingService
                     'Booking cannot be made more than '.$maxAdvanceDays.' days in advance'
                 );
             }
-
-            // if user_id is non-null, check active holding bookings count
-            $userId = $data['user_id'] ?? (
-                $source === BookingSource::Online && $actor !== null ? $actor->id : null
-            );
-
-            if ($userId !== null) {
-                $activeBookingsCount = Booking::where('user_id', $userId)
-                    ->where('status', BookingStatus::PendingPayment)
-                    ->where('hold_expires_at', '>', now('UTC'))
-                    ->count();
-
-                $maxActiveBookings = $this->settings->getInt('max_active_bookings_per_player', 3);
-
-                if ($activeBookingsCount >= $maxActiveBookings) {
-                    throw new BookingRuleException(
-                        "You already have {$maxActiveBookings} unpaid court holds in progress. Complete payment or cancel one in Find My Booking before holding another slot."
-                    );
-                }
-            }
         }
 
         // Store user_id
@@ -356,8 +342,9 @@ class BookingService
         );
 
         $lastConflict = null;
+        $bufferMinutes = $this->settings->getInt('buffer_minutes', 0);
 
-        foreach ($candidateCourts->take(5) as $court) {
+        foreach ($candidateCourts as $court) {
             $this->assertWindowOpen($court, $startUtc, $startUtc->copy()->addMinutes($durationMinutes));
 
             $totalCentavos = $this->pricing->quoteRangeCentavos(
@@ -375,8 +362,45 @@ class BookingService
                     $source,
                     $court,
                     $userId,
-                    $totalCentavos
+                    $totalCentavos,
+                    $bufferMinutes
                 ) {
+                    if ($bufferMinutes > 0) {
+                        Court::query()->lockForUpdate()->findOrFail($court->id);
+                        $endUtc = $startUtc->copy()->addMinutes($durationMinutes);
+                        $hasBufferOverlap = Booking::where('court_id', $court->id)
+                            ->whereIn('status', [
+                                BookingStatus::PendingPayment,
+                                BookingStatus::PendingVerification,
+                                BookingStatus::Confirmed,
+                                BookingStatus::CheckedIn,
+                            ])
+                            ->where('start_at', '<', $endUtc->addMinutes($bufferMinutes))
+                            ->where('end_at', '>', $startUtc->subMinutes($bufferMinutes))
+                            ->exists();
+
+                        if ($hasBufferOverlap) {
+                            throw new SlotConflictException('Requested court slots conflict with cleanup buffer');
+                        }
+                    }
+
+                    if ($source === BookingSource::Online && $userId !== null) {
+                        User::query()->lockForUpdate()->find($userId);
+
+                        $activeBookingsCount = Booking::where('user_id', $userId)
+                            ->where('status', BookingStatus::PendingPayment)
+                            ->where('hold_expires_at', '>', now('UTC'))
+                            ->count();
+
+                        $maxActiveBookings = $this->settings->getInt('max_active_bookings_per_player', 3);
+
+                        if ($activeBookingsCount >= $maxActiveBookings) {
+                            throw new BookingRuleException(
+                                "You already have {$maxActiveBookings} unpaid court holds in progress. Complete payment or cancel one in Find My Booking before holding another slot."
+                            );
+                        }
+                    }
+
                     $booking = Booking::create([
                         'user_id' => $userId,
                         'customer_name' => $data['customer_name'],
@@ -402,7 +426,7 @@ class BookingService
                     return $booking;
                 });
 
-                $this->notifier()->bookingCreated($created);
+                DB::afterCommit(fn () => $this->notifier()->bookingCreated($created));
 
                 return $created;
             } catch (SlotConflictException $e) {
@@ -418,17 +442,21 @@ class BookingService
 
     public function checkIn(Booking $booking, User $actor): Booking
     {
-        if ($booking->status !== BookingStatus::Confirmed) {
-            throw new BookingRuleException('Booking must be confirmed to check in');
-        }
+        return DB::transaction(function () use ($booking, $actor): Booking {
+            $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
 
-        $booking->status = BookingStatus::CheckedIn;
-        $booking->checked_in_at = now('UTC');
-        $booking->save();
+            if ($locked->status !== BookingStatus::Confirmed) {
+                throw new BookingRuleException('Booking must be confirmed to check in');
+            }
 
-        $this->audit->log($actor, 'booking.checked_in', $booking);
+            $locked->status = BookingStatus::CheckedIn;
+            $locked->checked_in_at = now('UTC');
+            $locked->save();
 
-        return $booking;
+            $this->audit->log($actor, 'booking.checked_in', $locked);
+
+            return $locked;
+        });
     }
 
     public function extend(
@@ -437,59 +465,64 @@ class BookingService
         User $actor,
         bool $overrideMax = false
     ): Booking {
-        if (! $booking->status->holdsSlots()) {
-            throw new BookingRuleException('Booking does not hold slots');
-        }
-
         if ($additionalMinutes <= 0) {
             throw new BookingRuleException('Additional minutes must be greater than 0');
         }
 
-        $maxBookingMinutes = $this->settings->getInt('max_booking_minutes', 120);
-
-        // Calculate current duration in minutes (start before end!)
-        $currentDuration = (int) $booking->start_at->diffInMinutes($booking->end_at);
-
-        if (! $overrideMax && ($currentDuration + $additionalMinutes) > $maxBookingMinutes) {
-            throw new BookingRuleException(
-                "Extended duration exceeds maximum of {$maxBookingMinutes} minutes"
-            );
+        if (! $overrideMax && ! $this->settings->getBool('extension_allowed', true)) {
+            throw new BookingRuleException('Court extensions are currently disabled.');
         }
 
-        $court = $booking->court;
-        $newEnd = CarbonImmutable::instance($booking->end_at)->utc()->addMinutes($additionalMinutes);
-
-        // Validate extended window
-        $this->assertWindowOpen($court, CarbonImmutable::instance($booking->start_at)->utc(), $newEnd);
-
-        // Quote extra centavos
-        $totalCentavos = $this->pricing->quoteRangeCentavos(
-            $court,
-            $booking->end_at,
-            $additionalMinutes
-        );
+        $maxBookingMinutes = $this->settings->getInt('max_booking_minutes', 120);
 
         return DB::transaction(function () use (
             $booking,
             $additionalMinutes,
             $actor,
-            $totalCentavos,
-            $court,
-            $newEnd
-
+            $overrideMax,
+            $maxBookingMinutes
         ) {
+            $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+
+            if (! $locked->status->holdsSlots()) {
+                throw new BookingRuleException('Booking does not hold slots');
+            }
+
+            $lockedStart = CarbonImmutable::instance($locked->start_at)->utc();
+            $lockedEnd = CarbonImmutable::instance($locked->end_at)->utc();
+            $currentDuration = (int) $lockedStart->diffInMinutes($lockedEnd);
+
+            if (! $overrideMax && ($currentDuration + $additionalMinutes) > $maxBookingMinutes) {
+                throw new BookingRuleException(
+                    "Extended duration exceeds maximum of {$maxBookingMinutes} minutes"
+                );
+            }
+
+            $court = $locked->court;
+            $newEnd = $lockedEnd->addMinutes($additionalMinutes);
+
+            // Validate extended window
+            $this->assertWindowOpen($court, $lockedStart, $newEnd);
+
+            // Quote extra centavos
+            $totalCentavos = $this->pricing->quoteRangeCentavos(
+                $court,
+                $lockedEnd,
+                $additionalMinutes
+            );
+
             // Insert new BookingSlot rows catching QueryException -> SlotConflictException
-            $this->reserveSlots($booking, $court, CarbonImmutable::instance($booking->end_at)->utc(), $additionalMinutes);
+            $this->reserveSlots($locked, $court, $lockedEnd, $additionalMinutes);
 
             // Update end_at and total_centavos
-            $booking->end_at = $newEnd;
-            $booking->total_centavos += $totalCentavos;
-            $booking->save();
+            $locked->end_at = $newEnd;
+            $locked->total_centavos += $totalCentavos;
+            $locked->save();
 
             // Log booking.extended via AuditLogger
-            $this->audit->log($actor, 'booking.extended', $booking);
+            $this->audit->log($actor, 'booking.extended', $locked);
 
-            return $booking;
+            return $locked;
         });
     }
 
@@ -597,31 +630,34 @@ class BookingService
         ?string $reason = null,
         bool $viaPublicToken = false
     ): Booking {
-        if (! $booking->status->holdsSlots()) {
-            throw new BookingRuleException('Booking does not hold slots');
-        }
-
-        $this->assertPlayerAuthorizationAndCutoff($booking, $actor, $viaPublicToken, 'Cancellation');
-
         $cancelled = DB::transaction(function () use (
             $booking,
             $actor,
-            $reason
+            $reason,
+            $viaPublicToken
         ) {
+            $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+
+            if (! $locked->status->holdsSlots()) {
+                throw new BookingRuleException('Booking does not hold slots');
+            }
+
+            $this->assertPlayerAuthorizationAndCutoff($locked, $actor, $viaPublicToken, 'Cancellation');
+
             // Set Cancelled, cancelled_at, cancel_reason
-            $booking->status = BookingStatus::Cancelled;
-            $booking->cancelled_at = now('UTC');
-            $booking->cancel_reason = $reason;
-            $booking->save();
+            $locked->status = BookingStatus::Cancelled;
+            $locked->cancelled_at = now('UTC');
+            $locked->cancel_reason = $reason;
+            $locked->save();
 
             // Delete slots
-            $booking->slots()->delete();
-            $booking->unsetRelation('slots');
+            $locked->slots()->delete();
+            $locked->unsetRelation('slots');
 
             // Log booking.cancelled via AuditLogger
-            $this->audit->log($actor, 'booking.cancelled', $booking);
+            $this->audit->log($actor, 'booking.cancelled', $locked);
 
-            return $booking;
+            return $locked;
         });
 
         $this->notifier()->bookingCancelled($cancelled, $reason);
@@ -666,21 +702,25 @@ class BookingService
 
     public function markNoShow(Booking $booking, ?User $actor = null): Booking
     {
-        if ($booking->status !== BookingStatus::Confirmed) {
-            throw new BookingRuleException('Booking must be confirmed to mark as no-show');
-        }
+        return DB::transaction(function () use ($booking, $actor): Booking {
+            $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
 
-        $booking->status = BookingStatus::NoShow;
-        $booking->save();
+            if ($locked->status !== BookingStatus::Confirmed) {
+                throw new BookingRuleException('Booking must be confirmed to mark as no-show');
+            }
 
-        // Delete slots
-        $booking->slots()->delete();
-        $booking->unsetRelation('slots');
+            $locked->status = BookingStatus::NoShow;
+            $locked->save();
 
-        // Log booking.no_show via AuditLogger (actor = $actor, which can be null)
-        $this->audit->log($actor, 'booking.no_show', $booking);
+            // Delete slots atomically with the status change
+            $locked->slots()->delete();
+            $locked->unsetRelation('slots');
 
-        return $booking;
+            // Log booking.no_show via AuditLogger (actor = $actor, which can be null)
+            $this->audit->log($actor, 'booking.no_show', $locked);
+
+            return $locked;
+        });
     }
 
     public function expireHold(Booking $booking): Booking

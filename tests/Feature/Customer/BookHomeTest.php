@@ -239,6 +239,42 @@ class BookHomeTest extends TestCase
         $this->assertNotEmpty($conflict->get('nearestAlternatives'));
     }
 
+    public function test_poll_refresh_keeps_confirm_sheet_open_with_alternatives_when_slot_disappears(): void
+    {
+        $startUtc = CarbonImmutable::parse('2026-01-13 00:00:00', 'UTC');
+        $startIso = $startUtc->toIso8601String();
+
+        $component = Livewire::actingAs(User::factory()->create())->test(Book::class)
+            ->set('selectedDate', '2026-01-13')
+            ->call('selectTime', $startIso)
+            ->call('openConfirmSheet');
+
+        // Simulate both courts being booked before the next wire:poll.30s refresh
+        $bookingService = app(BookingService::class);
+        $bookingService->createBooking([
+            'customer_name' => 'Racer 1',
+            'customer_phone' => '09170001111',
+            'court_id' => $this->courtIndoor->id,
+            'start_at' => $startUtc,
+            'duration_minutes' => 60,
+        ]);
+        $bookingService->createBooking([
+            'customer_name' => 'Racer 2',
+            'customer_phone' => '09170002222',
+            'court_id' => $this->courtOutdoor->id,
+            'start_at' => $startUtc,
+            'duration_minutes' => 60,
+        ]);
+
+        // Trigger a re-render simulating wire:poll.30s
+        $component->call('$refresh')
+            ->assertSet('showConfirmSheet', true)
+            ->assertSee('no longer available')
+            ->assertSee('Pick an available time above');
+
+        $this->assertNotEmpty($component->get('nearestAlternatives'));
+    }
+
     public function test_guest_confirm_requires_login_and_stashes_reservation(): void
     {
         $startIso = CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC')->toIso8601String();

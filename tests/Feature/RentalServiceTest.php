@@ -221,4 +221,52 @@ class RentalServiceTest extends TestCase
             CarbonImmutable::parse('2026-01-13 01:30:00', 'UTC')
         ));
     }
+
+    public function test_expired_pending_hold_rejects_attach_and_late_addon_without_mutating_totals(): void
+    {
+        $rentals = app(RentalService::class);
+        $now = CarbonImmutable::parse('2026-01-13 00:30:00', 'UTC');
+        $this->travelTo($now);
+
+        $court = Court::factory()->create();
+
+        $expiredHold = Booking::factory()->pendingPayment()->online()->create([
+            'court_id' => $court->id,
+            'start_at' => CarbonImmutable::parse('2026-01-13 02:00:00', 'UTC'),
+            'end_at' => CarbonImmutable::parse('2026-01-13 03:00:00', 'UTC'),
+            'hold_expires_at' => CarbonImmutable::parse('2026-01-13 00:00:00', 'UTC'),
+            'total_centavos' => 60000,
+            'paid_centavos' => 0,
+        ]);
+
+        try {
+            $rentals->attachToBooking($this->paddle, $expiredHold, 1, $this->staff);
+            $this->fail('Expected RentalRuleException when attaching rental to an expired hold.');
+        } catch (RentalRuleException $e) {
+            $this->assertStringContainsString('expired', $e->getMessage());
+        }
+
+        try {
+            $rentals->attachLateAddon($this->paddle, $expiredHold, 1, $this->staff, $now);
+            $this->fail('Expected RentalRuleException when adding late gear to an expired hold.');
+        } catch (RentalRuleException $e) {
+            $this->assertStringContainsString('expired', $e->getMessage());
+        }
+
+        try {
+            $rentals->attachLateAddon(
+                $this->paddle,
+                $expiredHold,
+                1,
+                $this->staff,
+                CarbonImmutable::parse('2026-01-13 03:05:00', 'UTC')
+            );
+            $this->fail('Expected RentalRuleException when adding late gear to an ended booking.');
+        } catch (RentalRuleException $e) {
+            $this->assertStringContainsString('ended', $e->getMessage());
+        }
+
+        $this->assertSame(0, BookingRental::query()->where('booking_id', $expiredHold->id)->count());
+        $this->assertSame(60000, $expiredHold->fresh()->total_centavos);
+    }
 }
