@@ -22,6 +22,7 @@ use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\StaffLogin;
 use App\Livewire\Customer\Book;
 use App\Livewire\Customer\BookingPass;
+use App\Livewire\Customer\Dashboard as CustomerDashboard;
 use App\Livewire\Customer\FindBooking;
 use App\Livewire\Customer\OpenPlayBoard;
 use App\Livewire\Customer\PayBooking;
@@ -72,6 +73,7 @@ Route::get('/sitemap.xml', function (): Response {
     return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
 })->name('sitemap');
 Route::get('/venue/payment-qr', VenuePaymentQrController::class)->name('customer.payment-qr');
+Route::get('/dashboard', CustomerDashboard::class)->middleware('auth')->name('customer.dashboard');
 Route::get('/profile', Profile::class)->middleware('auth')->name('customer.profile');
 Route::get('/bookings/{token}/pay', PayBooking::class)->name('customer.pay');
 Route::get('/bookings/{token}/calendar.ics', BookingIcsController::class)->name('customer.ics');

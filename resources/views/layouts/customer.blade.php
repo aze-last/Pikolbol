@@ -102,6 +102,14 @@
 
                 {{-- Desktop Navigation --}}
                 <nav aria-label="Customer navigation" class="hidden md:flex items-center gap-1.5">
+                    @auth
+                        <a
+                            href="{{ route('customer.dashboard') }}"
+                            class="min-h-12 inline-flex items-center px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-150 {{ request()->routeIs('customer.dashboard') ? 'bg-[var(--ball)] text-[var(--ink)] font-bold' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
+                        >
+                            Home
+                        </a>
+                    @endauth
                     <a
                         href="{{ route('customer.book') }}"
                         class="min-h-12 inline-flex items-center px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-150 {{ request()->routeIs('customer.book') ? 'bg-[var(--ball)] text-[var(--ink)] font-bold' : 'text-[var(--ink)] sm:hover:bg-black/5' }}"
@@ -195,6 +203,12 @@
                 x-transition:leave-end="opacity-0 -translate-y-2"
                 class="md:hidden border-t border-[var(--line)] bg-[var(--card)] px-4 py-3 space-y-1.5 shadow-lg"
             >
+                @auth
+                    <a href="{{ route('customer.dashboard') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.dashboard') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
+                        <span>Home</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                @endauth
                 <a href="{{ route('customer.book') }}" @click="mobileMenuOpen = false" class="min-h-12 flex items-center justify-between rounded-xl px-4 text-base font-bold {{ request()->routeIs('customer.book') ? 'bg-[var(--ball)] text-[var(--ink)]' : 'text-[var(--ink)]' }}">
                     <span>Book a court</span>
                     <span aria-hidden="true">&rarr;</span>
@@ -237,7 +251,7 @@
             </div>
         </header>
 
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 sm:pt-6 sm:pb-12 min-w-0">
+        <main class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-6 pb-28 sm:pt-8 sm:pb-14 min-w-0">
             {{ $slot }}
         </main>
 

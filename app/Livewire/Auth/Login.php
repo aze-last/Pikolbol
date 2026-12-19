@@ -66,7 +66,7 @@ class Login extends Component
         session()->regenerate();
 
         $this->redirect(
-            session()->has('resume_booking') ? route('customer.book', absolute: false) : route('home', absolute: false),
+            session()->has('resume_booking') ? route('customer.book', absolute: false) : route('customer.dashboard', absolute: false),
             navigate: false,
         );
     }
