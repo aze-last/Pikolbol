@@ -275,9 +275,8 @@ class Book extends Component
         $next = $this->durationMinutes + $this->slotStep;
         if ($next <= $this->maxDuration) {
             $this->durationMinutes = $next;
-            $this->selectedStartAt = '';
             $this->conflictError = '';
-            $this->resetRentalSelections();
+            $this->nearestAlternatives = [];
         }
     }
 
@@ -286,9 +285,8 @@ class Book extends Component
         $prev = $this->durationMinutes - $this->slotStep;
         if ($prev >= $this->minDuration) {
             $this->durationMinutes = $prev;
-            $this->selectedStartAt = '';
             $this->conflictError = '';
-            $this->resetRentalSelections();
+            $this->nearestAlternatives = [];
         }
     }
 
@@ -653,6 +651,35 @@ class Book extends Component
                 $selectedSlot = $slot;
                 break;
             }
+        }
+
+        // Compute half-open session range [selectedStartUtc, selectedEndUtc) for multi-slot highlighting
+        $selectedStartUtc = null;
+        $selectedEndUtc = null;
+        if ($selectedSlot !== null) {
+            try {
+                $selectedStartUtc = CarbonImmutable::parse($selectedSlot['start_at'])->utc();
+                $selectedEndUtc = $selectedStartUtc->addMinutes($this->durationMinutes);
+            } catch (\Throwable) {
+                $selectedStartUtc = null;
+                $selectedEndUtc = null;
+            }
+        }
+
+        foreach (['morning', 'afternoon', 'evening'] as $periodKey) {
+            foreach ($dayData['periods'][$periodKey] as &$slotItem) {
+                $state = 'default';
+                if ($selectedStartUtc !== null && $selectedEndUtc !== null) {
+                    $slotStartUtc = CarbonImmutable::parse($slotItem['start_at'])->utc();
+                    if ($slotStartUtc->eq($selectedStartUtc)) {
+                        $state = 'start';
+                    } elseif ($slotStartUtc->gt($selectedStartUtc) && $slotStartUtc->lt($selectedEndUtc)) {
+                        $state = 'covered';
+                    }
+                }
+                $slotItem['selection_state'] = $state;
+            }
+            unset($slotItem);
         }
 
         if (

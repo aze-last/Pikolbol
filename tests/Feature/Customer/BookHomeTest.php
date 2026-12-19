@@ -275,6 +275,26 @@ class BookHomeTest extends TestCase
         $this->assertNotEmpty($component->get('nearestAlternatives'));
     }
 
+    public function test_selecting_430pm_with_120min_duration_highlights_start_covered_and_leaves_boundary_default(): void
+    {
+        // 4:30 PM Manila on 2026-01-13 = 08:30:00 UTC
+        $startIso = CarbonImmutable::parse('2026-01-13 08:30:00', 'UTC')->toIso8601String();
+
+        $component = Livewire::test(Book::class)
+            ->set('selectedDate', '2026-01-13')
+            ->call('increaseDuration') // 60 -> 90
+            ->call('increaseDuration') // 90 -> 120
+            ->call('selectTime', $startIso);
+
+        $html = $component->html();
+
+        $this->assertMatchesRegularExpression('/data-slot-time="4:30 PM"\s+data-slot-state="start"/', $html);
+        $this->assertMatchesRegularExpression('/data-slot-time="5:00 PM"\s+data-slot-state="covered"/', $html);
+        $this->assertMatchesRegularExpression('/data-slot-time="5:30 PM"\s+data-slot-state="covered"/', $html);
+        $this->assertMatchesRegularExpression('/data-slot-time="6:00 PM"\s+data-slot-state="covered"/', $html);
+        $this->assertMatchesRegularExpression('/data-slot-time="6:30 PM"\s+data-slot-state="default"/', $html);
+    }
+
     public function test_guest_confirm_requires_login_and_stashes_reservation(): void
     {
         $startIso = CarbonImmutable::parse('2026-01-13 01:00:00', 'UTC')->toIso8601String();

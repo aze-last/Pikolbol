@@ -212,7 +212,11 @@
                                 </span>
                                 <span class="inline-flex items-center gap-1.5">
                                     <span class="h-2.5 w-2.5 rounded-sm border border-[var(--court)] bg-[var(--ball)]" aria-hidden="true"></span>
-                                    Selected
+                                    Start
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="h-2.5 w-2.5 rounded-sm border border-[var(--court)]/45 bg-[var(--ball-tint)]" aria-hidden="true"></span>
+                                    Included
                                 </span>
                             </div>
                         </div>
@@ -241,19 +245,27 @@
                                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                                 @foreach ($periods[$periodKey] as $slot)
                                                     @php
-                                                        $isSlotSelected = $selectedStartAt === $slot['start_at'];
-                                                        $slotStartManila = \Carbon\CarbonImmutable::parse($slot['start_at_manila']);
+                                                        $slotState = $slot['selection_state'] ?? ($selectedStartAt === $slot['start_at'] ? 'start' : 'default');
+                                                        $isSlotSelected = $slotState === 'start';
+                                                        $isSlotCovered = $slotState === 'covered';
                                                         $slotEndManila = \Carbon\CarbonImmutable::parse($slot['end_at_manila']);
                                                         $slotEndLabel = $slotEndManila->format('g:i A');
                                                         $openCourts = (int) ($slot['available_courts_count'] ?? 0);
                                                         $spansBoundary = ($periodKey === 'morning' && (int) $slotEndManila->format('H') >= 12)
                                                             || ($periodKey === 'afternoon' && (int) $slotEndManila->format('H') >= 17);
+                                                        $slotClasses = match ($slotState) {
+                                                            'start' => 'border-[var(--court)] bg-[var(--ball)] text-[var(--ink)] ring-2 ring-[var(--court)] shadow-xs',
+                                                            'covered' => 'border-[var(--court)]/45 bg-[var(--ball-tint)] text-[var(--ink)] ring-1 ring-[var(--court)]/25',
+                                                            default => 'border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] sm:hover:border-[var(--court)]',
+                                                        };
                                                     @endphp
                                                     <button
                                                         type="button"
                                                         wire:click="selectTime('{{ $slot['start_at'] }}')"
+                                                        data-slot-time="{{ $slot['label'] }}"
+                                                        data-slot-state="{{ $slotState }}"
                                                         aria-pressed="{{ $isSlotSelected ? 'true' : 'false' }}"
-                                                        class="min-h-16 w-full rounded-2xl px-3.5 py-2.5 border text-left flex flex-col justify-between gap-1 transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] active:scale-[0.97] {{ $isSlotSelected ? 'border-[var(--court)] bg-[var(--ball)] text-[var(--ink)] ring-2 ring-[var(--court)] shadow-xs' : 'border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] sm:hover:border-[var(--court)]' }}"
+                                                        class="min-h-16 w-full rounded-2xl px-3.5 py-2.5 border text-left flex flex-col justify-between gap-1 transition-[transform,background-color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] active:scale-[0.97] {{ $slotClasses }}"
                                                     >
                                                         <div class="flex items-baseline justify-between gap-1.5 w-full">
                                                             <span class="font-[family-name:var(--font-display)] text-sm sm:text-base font-extrabold tabular-nums whitespace-nowrap leading-none">{{ $slot['label'] }}</span>
@@ -262,12 +274,16 @@
                                                             </span>
                                                         </div>
                                                         <div class="flex items-center justify-between gap-1.5 w-full">
-                                                            <p class="text-[11px] font-medium tabular-nums truncate {{ $isSlotSelected ? 'text-[var(--ink)]/80' : 'text-[var(--ink-soft)]' }}">
+                                                            <p class="text-[11px] font-medium tabular-nums truncate {{ ($isSlotSelected || $isSlotCovered) ? 'text-[var(--ink)]/85' : 'text-[var(--ink-soft)]' }}">
                                                                 &rarr; {{ $slotEndLabel }}
                                                             </p>
                                                             @if ($isSlotSelected && $spansBoundary)
                                                                 <span class="shrink-0 rounded-full bg-[var(--court)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[var(--ball)]">
                                                                     {{ $periodKey === 'afternoon' ? 'Into Eve' : 'Into PM' }}
+                                                                </span>
+                                                            @elseif ($isSlotCovered)
+                                                                <span class="shrink-0 rounded-full border border-[var(--court)]/25 bg-[var(--card)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[var(--court)]">
+                                                                    Included
                                                                 </span>
                                                             @elseif ($openCourts === 1)
                                                                 <span class="shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase {{ $isSlotSelected ? 'bg-[var(--court)] text-[var(--ball)]' : 'bg-[var(--amber-tint)] text-[var(--amber-ink)]' }}">
